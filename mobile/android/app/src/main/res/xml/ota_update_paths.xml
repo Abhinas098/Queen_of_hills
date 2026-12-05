@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where the in-app updater (ota_update) saves the downloaded APK: <app files dir>/ota_update/.
+     The provider in AndroidManifest.xml needs this to hand the file to the system installer. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <files-path name="internal_apk_storage" path="ota_update/" />
+</paths>

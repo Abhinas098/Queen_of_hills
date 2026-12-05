@@ -1,0 +1,56 @@
+{
+ "success": true,
+ "status": 200,
+ "message": "Repeated Customer Report fetched successfully",
+ "count": 2,
+ "data": [
+  {
+   "name": "Sharma Traders",
+   "mobile": "9855555555",
+   "visitCount": 1,
+   "firstVisit": "2026-10-01",
+   "lastVisit": "2026-10-01",
+   "totalBills": 1,
+   "totalSales": 854.7,
+   "totalDiscount": 0,
+   "avgBillValue": 854.7,
+   "visits": [
+    {
+     "date": "2026-10-01",
+     "billNo": "TA-DEMO-3",
+     "tableNo": "Take Away",
+     "waiter": "—",
+     "amount": 854.7,
+     "paymentMode": "btc"
+    }
+   ]
+  },
+  {
+   "name": "Priya Roy",
+   "mobile": "9866666666",
+   "visitCount": 1,
+   "firstVisit": "2026-10-01",
+   "lastVisit": "2026-10-01",
+   "totalBills": 1,
+   "totalSales": 1328.25,
+   "totalDiscount": 50,
+   "avgBillValue": 1328.25,
+   "visits": [
+    {
+     "date": "2026-10-01",
+     "billNo": "DL-DEMO-1",
+     "tableNo": "Delivery",
+     "waiter": "—",
+     "amount": 1328.25,
+     "paymentMode": "upi"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "totalUniqueCustomers": 2,
+  "repeatedCustomers": 0,
+  "totalVisitsByRepeated": 0,
+  "totalSalesFromRepeated": 0
+ }
+}

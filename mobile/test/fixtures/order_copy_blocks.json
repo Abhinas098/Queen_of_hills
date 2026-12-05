@@ -1,0 +1,822 @@
+[
+ {
+  "config": {
+   "restaurant": {
+    "name": "Kaiser",
+    "address": "DLF Phase-4",
+    "city": "Gurugram",
+    "gstin": "06ABCDE1234F1Z5",
+    "fssai": "10824005000000"
+   },
+   "receiptType": "order-copy",
+   "platformName": "Swiggy",
+   "platformOrderId": "201613134964108",
+   "outletName": "Kaiser Bar",
+   "orderNoLabel": "#ON12",
+   "orderTypeLabel": "DELIVERY",
+   "customerName": "Test Guest",
+   "dateStr": "04/12/2026",
+   "timeStr": "01:15 pm",
+   "cashierName": "Counter",
+   "customerNote": "Don't send cutlery",
+   "items": [
+    {
+     "name": "Chicken Biryani",
+     "quantity": 2,
+     "price": 329,
+     "lineTotal": 658,
+     "note": ""
+    },
+    {
+     "name": "Butter Chicken Boneless Full Portion",
+     "quantity": 1,
+     "price": 349,
+     "lineTotal": 349,
+     "note": "Less spicy"
+    }
+   ],
+   "subtotal": 1007,
+   "gstRegistered": false,
+   "taxAmount": 0,
+   "roundOff": 0,
+   "grandTotalRounded": 1007,
+   "taxByPlatform": true,
+   "orderCopyPayment": "Paid via Online [Swiggy]",
+   "whiteBill": false
+  },
+  "blocks": [
+   {
+    "type": "text",
+    "text": "KAISER",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "DLF Phase-4",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Gurugram",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "GSTIN: 06ABCDE1234F1Z5",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "FSSAI: 10824005000000",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "From Swiggy [201613134964108]",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "Kaiser Bar",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "ORDER COPY",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Name",
+    "right": "Test Guest",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Date",
+    "right": "04/12/2026 01:15 pm",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "DELIVERY",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Cashier",
+    "right": "Counter",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Order No",
+    "right": "#ON12",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "ITEM  (QTY x RATE)",
+    "right": "AMOUNT",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "Chicken Biryani",
+    "align": "left",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "   2 x 329.00",
+    "right": "658.00",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Butter Chicken Boneless Full Portion",
+    "align": "left",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "   1 x 349.00",
+    "right": "349.00",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "   Less spicy",
+    "align": "left",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Total Qty",
+    "right": "3",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "Sub Total",
+    "right": "Rs.1,007.00",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "rule",
+    "strong": true
+   },
+   {
+    "type": "row",
+    "left": "Grand Total",
+    "right": "Rs.1007",
+    "size": 34,
+    "weight": 800
+   },
+   {
+    "type": "rule",
+    "strong": true
+   },
+   {
+    "type": "text",
+    "text": "Paid via Online [Swiggy]",
+    "align": "center",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "Customer Notes: Don't send cutlery",
+    "align": "left",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "Tax to be paid under section 9(5) by ECO",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "space",
+    "height": 10
+   },
+   {
+    "type": "barcode",
+    "data": "201613134964108"
+   },
+   {
+    "type": "text",
+    "text": "201613134964108",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Not a tax invoice",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Thanks",
+    "align": "center",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "space",
+    "height": 10
+   },
+   {
+    "type": "text",
+    "text": "— end of receipt —",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   }
+  ]
+ },
+ {
+  "config": {
+   "restaurant": {
+    "name": "Kaiser",
+    "address": "DLF Phase-4",
+    "city": "Gurugram",
+    "gstin": "06ABCDE1234F1Z5",
+    "fssai": "10824005000000"
+   },
+   "receiptType": "order-copy",
+   "platformName": "Swiggy",
+   "platformOrderId": "",
+   "outletName": "",
+   "orderNoLabel": "#ON12",
+   "orderTypeLabel": "DELIVERY",
+   "customerName": "Test Guest",
+   "dateStr": "04/12/2026",
+   "timeStr": "01:15 pm",
+   "cashierName": "Counter",
+   "customerNote": "Don't send cutlery",
+   "items": [
+    {
+     "name": "Chicken Biryani",
+     "quantity": 2,
+     "price": 329,
+     "lineTotal": 658,
+     "note": ""
+    },
+    {
+     "name": "Butter Chicken Boneless Full Portion",
+     "quantity": 1,
+     "price": 349,
+     "lineTotal": 349,
+     "note": "Less spicy"
+    }
+   ],
+   "subtotal": 1007,
+   "gstRegistered": false,
+   "taxAmount": 0,
+   "roundOff": 0,
+   "grandTotalRounded": 1007,
+   "taxByPlatform": false,
+   "orderCopyPayment": "Cash on Delivery - Collect",
+   "whiteBill": true
+  },
+  "blocks": [
+   {
+    "type": "text",
+    "text": "KAISER",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "DLF Phase-4",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Gurugram",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "GSTIN: 06ABCDE1234F1Z5",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "FSSAI: 10824005000000",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "From Swiggy",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "ORDER COPY",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Name",
+    "right": "Test Guest",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Date",
+    "right": "04/12/2026 01:15 pm",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "DELIVERY",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Cashier",
+    "right": "Counter",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Order No",
+    "right": "#ON12",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "ITEM",
+    "right": "QTY",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Chicken Biryani",
+    "right": "2",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Butter Chicken Boneless Full Portion",
+    "right": "1",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "   Less spicy",
+    "align": "left",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Total Qty",
+    "right": "3",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "rule",
+    "strong": true
+   },
+   {
+    "type": "text",
+    "text": "Cash on Delivery - Collect",
+    "align": "center",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "Customer Notes: Don't send cutlery",
+    "align": "left",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "Not a tax invoice",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Thanks",
+    "align": "center",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "space",
+    "height": 10
+   },
+   {
+    "type": "text",
+    "text": "— end of receipt —",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   }
+  ]
+ },
+ {
+  "config": {
+   "restaurant": {
+    "name": "Kaiser",
+    "address": "DLF Phase-4",
+    "city": "Gurugram",
+    "gstin": "06ABCDE1234F1Z5",
+    "fssai": "10824005000000"
+   },
+   "receiptType": "order-copy",
+   "platformName": "Swiggy",
+   "platformOrderId": "201613134964108",
+   "outletName": "Kaiser Bar",
+   "orderNoLabel": "#ON12",
+   "orderTypeLabel": "DELIVERY",
+   "customerName": "Test Guest",
+   "dateStr": "04/12/2026",
+   "timeStr": "01:15 pm",
+   "cashierName": "Counter",
+   "customerNote": "Don't send cutlery",
+   "items": [
+    {
+     "name": "Chicken Biryani",
+     "quantity": 2,
+     "price": 329,
+     "lineTotal": 658,
+     "note": ""
+    },
+    {
+     "name": "Butter Chicken Boneless Full Portion",
+     "quantity": 1,
+     "price": 349,
+     "lineTotal": 349,
+     "note": "Less spicy"
+    }
+   ],
+   "subtotal": 1007,
+   "gstRegistered": true,
+   "taxAmount": 50.35,
+   "roundOff": -0.35,
+   "grandTotalRounded": 1057,
+   "taxByPlatform": false,
+   "orderCopyPayment": "Paid via Online [Swiggy]",
+   "whiteBill": false
+  },
+  "blocks": [
+   {
+    "type": "text",
+    "text": "KAISER",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "DLF Phase-4",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Gurugram",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "GSTIN: 06ABCDE1234F1Z5",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "FSSAI: 10824005000000",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "From Swiggy [201613134964108]",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "Kaiser Bar",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "ORDER COPY",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Name",
+    "right": "Test Guest",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Date",
+    "right": "04/12/2026 01:15 pm",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "DELIVERY",
+    "align": "center",
+    "size": 30,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Cashier",
+    "right": "Counter",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "row",
+    "left": "Order No",
+    "right": "#ON12",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "ITEM  (QTY x RATE)",
+    "right": "AMOUNT",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "text",
+    "text": "Chicken Biryani",
+    "align": "left",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "   2 x 329.00",
+    "right": "658.00",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Butter Chicken Boneless Full Portion",
+    "align": "left",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "   1 x 349.00",
+    "right": "349.00",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "   Less spicy",
+    "align": "left",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "row",
+    "left": "Total Qty",
+    "right": "3",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "Sub Total",
+    "right": "Rs.1,007.00",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "CGST",
+    "right": "Rs.25.18",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "SGST",
+    "right": "Rs.25.18",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "row",
+    "left": "Round Off",
+    "right": "-0.35",
+    "size": 24,
+    "weight": 600
+   },
+   {
+    "type": "rule",
+    "strong": true
+   },
+   {
+    "type": "row",
+    "left": "Grand Total",
+    "right": "Rs.1057",
+    "size": 34,
+    "weight": 800
+   },
+   {
+    "type": "rule",
+    "strong": true
+   },
+   {
+    "type": "text",
+    "text": "Paid via Online [Swiggy]",
+    "align": "center",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "text",
+    "text": "Customer Notes: Don't send cutlery",
+    "align": "left",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "rule"
+   },
+   {
+    "type": "space",
+    "height": 10
+   },
+   {
+    "type": "barcode",
+    "data": "201613134964108"
+   },
+   {
+    "type": "text",
+    "text": "201613134964108",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Not a tax invoice",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   },
+   {
+    "type": "text",
+    "text": "Thanks",
+    "align": "center",
+    "size": 24,
+    "weight": 800
+   },
+   {
+    "type": "space",
+    "height": 10
+   },
+   {
+    "type": "text",
+    "text": "— end of receipt —",
+    "align": "center",
+    "size": 20,
+    "weight": 600
+   }
+  ]
+ }
+]

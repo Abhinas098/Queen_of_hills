@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ServeOps network security (docs/release/SECURITY_AUDIT.md §Network).
+
+  * Production API traffic is HTTPS-only — enforced in code (AppConfig.prodBaseUrl ignores any
+    non-https API_URL in FLAVOR=prod builds).
+  * Clear-text HTTP must stay permitted at the platform level for ONE production feature: the
+    Print Agent / KOT printer PC on the restaurant's own LAN is addressed by IP
+    (http://192.168.x.x:port). Android cannot whitelist private IP ranges here, so blocking
+    clear-text would break shop printing. Local LAN test builds (FLAVOR=dev) also use it.
+  * Only the system certificate store is trusted: user-installed CAs are NOT trusted, so a
+    proxy/MITM certificate added to the phone cannot read API traffic.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

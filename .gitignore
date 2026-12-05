@@ -1,0 +1,8 @@
+/.idea
+/docs
+/dist
+/dist.zip
+/server/offline-updates
+/server/mobile-updates
+# Session notes stay local from now
+/.claude/session-notes/

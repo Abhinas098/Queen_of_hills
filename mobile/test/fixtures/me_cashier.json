@@ -1,0 +1,365 @@
+{
+ "_id": "6abe6589717cb15092b1ace1",
+ "empId": "EMP002",
+ "name": "Cash Ier",
+ "email": "cashier@serveops.local",
+ "phone": "9000000001",
+ "tz": "Asia/Kolkata",
+ "role": "cashier",
+ "active": true,
+ "createdAt": "2026-10-01T13:52:09.130Z",
+ "accessControl": {
+  "availableRoles": [
+   "super admin",
+   "manager",
+   "cashier",
+   "waiter",
+   "chef"
+  ],
+  "permissions": [
+   {
+    "key": "dashboard",
+    "title": "Dashboard",
+    "description": "Restaurant overview, sales pulse, and live shift summary.",
+    "route": "/dashboard",
+    "menuItemId": "dashboard-page",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "banquet",
+    "title": "Banquet",
+    "description": "Banquet reservation, event planning, and billing workspace.",
+    "route": "/banquet",
+    "menuItemId": "banquet-page",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "hotel",
+    "title": "Hotel Management",
+    "description": "Hotel front office — room status, bookings, checkout billing, and hotel reports.",
+    "route": "/hotel/dashboard",
+    "menuItemId": "hotel-management",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "pos",
+    "title": "POS",
+    "description": "Point of sale checkout, billing, and transaction tools.",
+    "route": "/pos",
+    "menuItemId": "pos-page",
+    "defaultRoles": [
+     "super admin",
+     "manager",
+     "cashier"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager",
+     "cashier"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "kitchen",
+    "title": "Kitchen",
+    "description": "Kitchen tickets, prep flow, and order execution board.",
+    "route": "/kitchen",
+    "menuItemId": "kitchen-page",
+    "defaultRoles": [
+     "super admin",
+     "manager",
+     "chef"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager",
+     "chef"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "table",
+    "title": "Table",
+    "description": "Floor tables, reservations, and active dine-in operations.",
+    "route": "/table",
+    "menuItemId": "table-page",
+    "defaultRoles": [
+     "super admin",
+     "manager",
+     "cashier",
+     "waiter"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager",
+     "cashier",
+     "waiter"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "order",
+    "title": "Order",
+    "description": "Order tracking, edits, and payment state management.",
+    "route": "/order",
+    "menuItemId": "order-page",
+    "defaultRoles": [
+     "super admin",
+     "manager",
+     "cashier"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager",
+     "cashier"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "menu-management",
+    "title": "Menu Item",
+    "description": "Menu catalog, pricing, and stock availability control.",
+    "route": "/menu",
+    "menuItemId": "menu-page",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "inventory",
+    "title": "Inventory",
+    "description": "Inventory and stock planning workspace.",
+    "route": "/inventory",
+    "menuItemId": "inventory-page",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "staff",
+    "title": "Staff",
+    "description": "Team directory, staffing overview, and role assignment area.",
+    "route": "/staff",
+    "menuItemId": "staff-page",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "access-control",
+    "title": "Access Control",
+    "description": "Super admin control center for menu and module permissions.",
+    "route": "/access-control",
+    "menuItemId": "access-control-page",
+    "defaultRoles": [
+     "super admin"
+    ],
+    "allowedRoles": [
+     "super admin"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "restaurant-report",
+    "title": "Restaurant Report",
+    "description": "KOT register, billing register, and GST-wise guest reports.",
+    "route": "/report",
+    "menuItemId": "restaurant-report",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "deleted-bills-report",
+    "title": "Cancelled Bills Report",
+    "description": "Cross-module audit of cancelled/voided bills — Restaurant, Hotel, and Banquet.",
+    "route": "/report/deleted-bills-report",
+    "menuItemId": "deleted-bills-report",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "print-settings",
+    "title": "Print Agent Settings",
+    "description": "Update the local Print Agent's LAN address and security key when the restaurant's router reassigns a new IP.",
+    "route": "/print-settings",
+    "menuItemId": "print-settings-page",
+    "defaultRoles": [
+     "super admin",
+     "manager"
+    ],
+    "allowedRoles": [
+     "super admin",
+     "manager"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "restaurant-edit-kot",
+    "title": "Edit KOT",
+    "description": "Allow staff to edit existing Kitchen Order Tickets from the table operations menu.",
+    "route": null,
+    "menuItemId": null,
+    "defaultRoles": [],
+    "allowedRoles": [
+     "super admin"
+    ],
+    "updatedAt": null
+   },
+   {
+    "key": "bill-cancel-access",
+    "title": "Cancel / Delete Bill",
+    "description": "Allow cancelling or deleting a settled bill, including one that already has a GST e-invoice.",
+    "route": null,
+    "menuItemId": null,
+    "defaultRoles": [],
+    "allowedRoles": [
+     "super admin"
+    ],
+    "updatedAt": null
+   }
+  ],
+  "allowedKeys": [
+   "pos",
+   "table",
+   "order"
+  ],
+  "allowedMenuIds": [
+   "pos-page",
+   "table-page",
+   "order-page"
+  ],
+  "allowedRoutes": [
+   "/pos",
+   "/table",
+   "/order"
+  ]
+ },
+ "tenantId": "local-demo",
+ "printConfig": {
+  "logo": null,
+  "name": "Local Demo Restaurant",
+  "address": "",
+  "city": "",
+  "pin": "",
+  "tel": "",
+  "gstin": "",
+  "fssai": "",
+  "tagline": "",
+  "stateName": "",
+  "stateCode": "",
+  "email": "",
+  "headerAlignment": "center",
+  "guestDeclarationEnabled": true,
+  "guestDeclarationText": "I hereby declare that the particulars furnished above are true and correct to the best of my knowledge. I agree to abide by the rules and regulations of the hotel. I am aware that the hotel has the right to take any action deemed necessary in case of any misbehaviour or violation of hotel policies. In case of foreign guests — The above particulars are correct as per the travel documents produced.",
+  "reservationTermsEnabled": true,
+  "reservationTermsText": "Hotel reserves the right of admission.\nStandard check-in and check-out times apply as per hotel policy. Early check-in / late check-out is subject to availability and may be chargeable.\nThe room rate shown above is inclusive of applicable GST — this is the amount payable by the guest.\nThis reservation is confirmed subject to guarantee, either by advance payment or credit arrangement as agreed with the hotel.\nAny cancellation or no-show may attract charges as per the hotel's cancellation policy.\nThis confirmation is subject to the hotel's standard terms and conditions.",
+  "gstRegistered": false,
+  "vatRegistered": false,
+  "whiteBillEnabled": false,
+  "additionalGuestNamesOnBillEnabled": false,
+  "ncEnabled": false,
+  "kotShortNameEnabled": false,
+  "hideHsnOnBillEnabled": false,
+  "wbtdclBillFormatEnabled": false,
+  "paymentQrEnabled": false,
+  "paymentUpiId": "",
+  "reviewQrEnabled": false,
+  "reviewQrImage": "",
+  "reviewQrLinkEnabled": false,
+  "reviewQrLink": "",
+  "staffDiscountEnabled": false,
+  "staffDiscountPercent": 0,
+  "discountReasonMandatory": false,
+  "paxMandatoryOnKotEnabled": false,
+  "serviceChargeEnabled": true,
+  "serviceChargePercent": 0,
+  "copyKotEnabled": true,
+  "dineInBarMenuEnabled": false,
+  "barDineInMenuEnabled": true,
+  "rateOptionsEnabled": false,
+  "itemCodeEnabled": false,
+  "itemUomEnabled": false,
+  "banquetPrefix": "BQT",
+  "fyFormat": "full",
+  "separateBarBillSequence": false,
+  "einvoiceEnabled": false,
+  "printerName": "",
+  "printDensity": "normal",
+  "printAgentUrl": "",
+  "printAgentKey": "",
+  "printMethod": "agent",
+  "printLogoEnabled": false,
+  "a4LogoEnabled": false,
+  "a4LogoPosition": "left"
+ },
+ "modules": [
+  "hotel",
+  "restaurant",
+  "takeaway",
+  "banquet",
+  "pos",
+  "staff",
+  "reports",
+  "restaurant-inventory",
+  "portion-control",
+  "restaurant-inventory-ledger",
+  "kitchen"
+ ],
+ "offlineMode": false
+}

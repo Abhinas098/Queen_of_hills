@@ -1,0 +1,98 @@
+[
+ {
+  "sl": 1,
+  "date": "2026-10-01T14:01:14.405Z",
+  "kotNo": "ORD-D3/001",
+  "tableName": "Table 3",
+  "tableCode": "D3",
+  "area": "Indoor",
+  "arrivalTime": "2026-10-01T14:01:14.405Z",
+  "departureTime": "2026-10-01T14:01:14.469Z",
+  "particulars": "Gulab Jamun ×2",
+  "pax": 2,
+  "amount": 180,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "cancelled",
+  "remark": "Walked out",
+  "orderId": "6abe67aaf41960310eddd56a",
+  "editLog": [
+   {
+    "at": "2026-10-01T14:01:14.405Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   },
+   {
+    "at": "2026-10-01T14:01:14.469Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "Order cancelled — Walked out"
+   }
+  ]
+ },
+ {
+  "sl": 2,
+  "date": "2026-10-01T14:00:57.533Z",
+  "kotNo": "ORD-D4/002",
+  "tableName": "Table 4",
+  "tableCode": "D4",
+  "area": "Indoor",
+  "arrivalTime": "2026-10-01T14:00:57.533Z",
+  "departureTime": "2026-10-01T14:00:57.581Z",
+  "particulars": "Cold Coffee ×1",
+  "pax": 1,
+  "amount": 120,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "cancelled",
+  "remark": "cleanup",
+  "orderId": "6abe6799f41960310eddd538",
+  "editLog": [
+   {
+    "at": "2026-10-01T14:00:57.533Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   },
+   {
+    "at": "2026-10-01T14:00:57.581Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "Order cancelled — cleanup"
+   }
+  ]
+ },
+ {
+  "sl": 3,
+  "date": "2026-10-01T14:00:57.327Z",
+  "kotNo": "ORD-D4/001",
+  "tableName": "Table 4",
+  "tableCode": "D4",
+  "area": "Indoor",
+  "arrivalTime": "2026-10-01T14:00:57.327Z",
+  "departureTime": "2026-10-01T14:00:57.505Z",
+  "particulars": "Cold Coffee ×1",
+  "pax": 2,
+  "amount": 120,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "cancelled",
+  "remark": "status test",
+  "orderId": "6abe6799f41960310eddd525",
+  "editLog": [
+   {
+    "at": "2026-10-01T14:00:57.327Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   },
+   {
+    "at": "2026-10-01T14:00:57.505Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "Order cancelled — status test"
+   }
+  ]
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "success": true,
+ "status": 200,
+ "message": "Daily sales report fetched successfully",
+ "count": 1,
+ "data": [
+  {
+   "date": "2026-10-01",
+   "foodSale": 3350,
+   "beverageSale": 0,
+   "grossSale": 3534.25,
+   "netSale": 3350,
+   "tax": 184.25,
+   "pax": 4,
+   "billCount": 4,
+   "cash": 646.8,
+   "card": 1039.5,
+   "upi": 1328.25,
+   "btc": 854.7,
+   "apc": 883.56
+  }
+ ],
+ "mtd": 3534.25,
+ "apd": 3534.25
+}

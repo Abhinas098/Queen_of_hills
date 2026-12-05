@@ -1,0 +1,170 @@
+{
+ "success": true,
+ "status": 200,
+ "message": "Waiter Report fetched successfully",
+ "count": 2,
+ "data": [
+  {
+   "waiterName": "Unassigned",
+   "totalKot": 4,
+   "totalItems": 24,
+   "totalBills": 4,
+   "cancelledKot": 3,
+   "cancelledBills": 0,
+   "discountGiven": 50,
+   "complimentaryBills": 0,
+   "grossSale": 3534.25,
+   "gst": 184.25,
+   "netSale": 3350,
+   "cash": 646.8,
+   "card": 1039.5,
+   "upi": 1328.25,
+   "bankTransfer": 0,
+   "btc": 854.7,
+   "hoAdvance": 0,
+   "other": 0,
+   "items": {
+    "Veg Biryani": {
+     "qty": 2,
+     "rate": 240,
+     "gross": 480,
+     "net": 480
+    },
+    "Masala Chai": {
+     "qty": 2,
+     "rate": 40,
+     "gross": 80,
+     "net": 80
+    },
+    "Butter Chicken": {
+     "qty": 2,
+     "rate": 340,
+     "gross": 680,
+     "net": 680
+    },
+    "Butter Naan": {
+     "qty": 4,
+     "rate": 55,
+     "gross": 220,
+     "net": 220
+    },
+    "Paneer Butter Masala": {
+     "qty": 2,
+     "rate": 280,
+     "gross": 560,
+     "net": 560
+    },
+    "Tandoori Roti": {
+     "qty": 6,
+     "rate": 30,
+     "gross": 180,
+     "net": 180
+    },
+    "Chicken Biryani": {
+     "qty": 3,
+     "rate": 320,
+     "gross": 960,
+     "net": 920
+    },
+    "Fresh Lime Soda": {
+     "qty": 3,
+     "rate": 80,
+     "gross": 240,
+     "net": 230
+    }
+   },
+   "cashBillCount": 1,
+   "cardBillCount": 1,
+   "btcBillCount": 1,
+   "upiBillCount": 1,
+   "itemWise": [
+    {
+     "name": "Chicken Biryani",
+     "qty": 3,
+     "rate": 320,
+     "gross": 960,
+     "discount": 40,
+     "net": 920
+    },
+    {
+     "name": "Butter Chicken",
+     "qty": 2,
+     "rate": 340,
+     "gross": 680,
+     "discount": 0,
+     "net": 680
+    },
+    {
+     "name": "Paneer Butter Masala",
+     "qty": 2,
+     "rate": 280,
+     "gross": 560,
+     "discount": 0,
+     "net": 560
+    },
+    {
+     "name": "Veg Biryani",
+     "qty": 2,
+     "rate": 240,
+     "gross": 480,
+     "discount": 0,
+     "net": 480
+    },
+    {
+     "name": "Fresh Lime Soda",
+     "qty": 3,
+     "rate": 80,
+     "gross": 240,
+     "discount": 10,
+     "net": 230
+    },
+    {
+     "name": "Butter Naan",
+     "qty": 4,
+     "rate": 55,
+     "gross": 220,
+     "discount": 0,
+     "net": 220
+    },
+    {
+     "name": "Tandoori Roti",
+     "qty": 6,
+     "rate": 30,
+     "gross": 180,
+     "discount": 0,
+     "net": 180
+    },
+    {
+     "name": "Masala Chai",
+     "qty": 2,
+     "rate": 40,
+     "gross": 80,
+     "discount": 0,
+     "net": 80
+    }
+   ]
+  },
+  {
+   "waiterName": "Anita Das",
+   "totalKot": 4,
+   "totalItems": 26,
+   "totalBills": 0,
+   "cancelledKot": 0,
+   "cancelledBills": 0,
+   "discountGiven": 0,
+   "complimentaryBills": 0,
+   "grossSale": 0,
+   "gst": 0,
+   "netSale": 0,
+   "cash": 0,
+   "card": 0,
+   "upi": 0,
+   "bankTransfer": 0,
+   "btc": 0,
+   "hoAdvance": 0,
+   "other": 0,
+   "items": {},
+   "itemWise": []
+  }
+ ]
+}

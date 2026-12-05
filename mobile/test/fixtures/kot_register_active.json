@@ -1,0 +1,194 @@
+[
+ {
+  "sl": 1,
+  "date": "2026-10-01T13:54:30.796Z",
+  "kotNo": "DL-1790862870795-991",
+  "tableName": "Delivery",
+  "tableCode": "DL",
+  "area": "—",
+  "arrivalTime": "2026-10-01T13:54:30.796Z",
+  "departureTime": "2026-10-01T13:54:30.796Z",
+  "particulars": "Chicken Biryani ×3, Fresh Lime Soda ×3",
+  "pax": 1,
+  "amount": 1328.25,
+  "hoAdvance": 0,
+  "orderType": "delivery",
+  "status": "completed",
+  "remark": "",
+  "orderId": "6abe6616f41960310eddd489",
+  "editLog": []
+ },
+ {
+  "sl": 2,
+  "date": "2026-10-01T13:54:23.488Z",
+  "kotNo": "TA-1790862863487-144",
+  "tableName": "Take Away",
+  "tableCode": "TA",
+  "area": "—",
+  "arrivalTime": "2026-10-01T13:54:23.488Z",
+  "departureTime": "2026-10-01T13:54:23.488Z",
+  "particulars": "Paneer Butter Masala ×2, Tandoori Roti ×6",
+  "pax": 1,
+  "amount": 854.7,
+  "hoAdvance": 0,
+  "orderType": "take-away",
+  "status": "completed",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd485",
+  "editLog": []
+ },
+ {
+  "sl": 3,
+  "date": "2026-10-01T13:54:23.459Z",
+  "kotNo": "TA-1790862863457-519",
+  "tableName": "Take Away",
+  "tableCode": "TA",
+  "area": "—",
+  "arrivalTime": "2026-10-01T13:54:23.459Z",
+  "departureTime": "2026-10-01T13:54:23.459Z",
+  "particulars": "Butter Chicken ×2, Butter Naan ×4",
+  "pax": 1,
+  "amount": 1039.5,
+  "hoAdvance": 0,
+  "orderType": "take-away",
+  "status": "completed",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd481",
+  "editLog": []
+ },
+ {
+  "sl": 4,
+  "date": "2026-10-01T13:54:23.410Z",
+  "kotNo": "TA-1790862863409-900",
+  "tableName": "Take Away",
+  "tableCode": "TA",
+  "area": "—",
+  "arrivalTime": "2026-10-01T13:54:23.410Z",
+  "departureTime": "2026-10-01T13:54:23.410Z",
+  "particulars": "Veg Biryani ×2, Masala Chai ×2",
+  "pax": 1,
+  "amount": 646.8,
+  "hoAdvance": 0,
+  "orderType": "take-away",
+  "status": "completed",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd47d",
+  "editLog": []
+ },
+ {
+  "sl": 5,
+  "date": "2026-10-01T13:54:23.331Z",
+  "kotNo": "ORD-B1/001",
+  "tableName": "Bar 1",
+  "tableCode": "B1",
+  "area": "Bar",
+  "arrivalTime": "2026-10-01T13:54:23.331Z",
+  "departureTime": null,
+  "particulars": "Cold Coffee ×2, Ice Cream ×2",
+  "pax": 2,
+  "amount": 460,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "cooking",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd470",
+  "editLog": [
+   {
+    "at": "2026-10-01T13:54:23.331Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   }
+  ]
+ },
+ {
+  "sl": 6,
+  "date": "2026-10-01T13:54:23.221Z",
+  "kotNo": "ORD-O1/001",
+  "tableName": "Outdoor 1",
+  "tableCode": "O1",
+  "area": "Outdoor",
+  "arrivalTime": "2026-10-01T13:54:23.221Z",
+  "departureTime": null,
+  "particulars": "Chicken 65 ×1, Mutton Rogan Josh ×1, Butter Naan ×3, Gulab Jamun ×3",
+  "pax": 3,
+  "amount": 1145,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "served",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd44a",
+  "editLog": [
+   {
+    "at": "2026-10-01T13:54:23.221Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   }
+  ]
+ },
+ {
+  "sl": 7,
+  "date": "2026-10-01T13:54:23.097Z",
+  "kotNo": "ORD-D2/001",
+  "tableName": "Table 2",
+  "tableCode": "D2",
+  "area": "Indoor",
+  "arrivalTime": "2026-10-01T13:54:23.097Z",
+  "departureTime": "2026-10-01T13:55:18.846Z",
+  "particulars": "Veg Biryani ×1, Dal Makhani ×1, Tandoori Roti ×3, Masala Chai ×2",
+  "pax": 2,
+  "amount": 630,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "completed",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd424",
+  "editLog": [
+   {
+    "at": "2026-10-01T13:54:23.097Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   },
+   {
+    "at": "2026-10-01T13:55:18.847Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "Status changed: ready → completed"
+   }
+  ]
+ },
+ {
+  "sl": 8,
+  "date": "2026-10-01T13:54:23.005Z",
+  "kotNo": "ORD-D1/001",
+  "tableName": "Table 1",
+  "tableCode": "D1",
+  "area": "Indoor",
+  "arrivalTime": "2026-10-01T13:54:23.005Z",
+  "departureTime": null,
+  "particulars": "Paneer Tikka ×2, Butter Chicken ×1, Butter Naan ×4",
+  "pax": 4,
+  "amount": 1080,
+  "hoAdvance": 0,
+  "orderType": "dine-in",
+  "status": "cooking",
+  "remark": "",
+  "orderId": "6abe660ff41960310eddd40e",
+  "editLog": [
+   {
+    "at": "2026-10-01T13:54:23.005Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "KOT created"
+   },
+   {
+    "at": "2026-10-01T14:01:14.330Z",
+    "by": "Local Super Admin",
+    "source": "system",
+    "summary": "Item cancelled — Fresh Lime Soda ×4 — Guest changed mind"
+   }
+  ]
+ }
+]

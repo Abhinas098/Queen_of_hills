@@ -1,0 +1,36 @@
+{
+ "success": true,
+ "status": 200,
+ "message": "Cashier Report fetched successfully",
+ "count": 1,
+ "data": [
+  {
+   "cashierId": "6abe5fb13e91fa11b4397063",
+   "cashierName": "Local Super Admin",
+   "totalBills": 4,
+   "cancelledBills": 0,
+   "discountGiven": 50,
+   "complimentaryBills": 0,
+   "refund": 0,
+   "grossSale": 3534.25,
+   "gst": 184.25,
+   "netSale": 3350,
+   "cash": 646.8,
+   "card": 1039.5,
+   "upi": 1328.25,
+   "bankTransfer": 0,
+   "btc": 854.7,
+   "hoAdvance": 0,
+   "other": 0,
+   "cashBillCount": 1,
+   "cardBillCount": 1,
+   "btcBillCount": 1,
+   "upiBillCount": 1,
+   "openingCash": 0,
+   "cashPaidOut": 0,
+   "expectedCash": 646.8,
+   "actualCash": null,
+   "cashShortExcess": null
+  }
+ ]
+}

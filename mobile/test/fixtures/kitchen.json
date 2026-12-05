@@ -1,0 +1,276 @@
+[
+ {
+  "_id": "6abe660ff41960310eddd477",
+  "ticketNo": "B1/0001",
+  "order": {
+   "_id": "6abe660ff41960310eddd470",
+   "orderNo": "ORD-B1/001",
+   "guests": 2,
+   "status": "cooking"
+  },
+  "table": {
+   "_id": "6abe5c1c2df3b900c5d007e2",
+   "area": "Bar",
+   "code": "B1",
+   "name": "Bar 1",
+   "status": "Occupied"
+  },
+  "tableCode": "B1",
+  "tableName": "Bar 1",
+  "area": "General",
+  "orderType": "dine-in",
+  "status": "cooking",
+  "items": [
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007f4",
+    "itemId": "6abe5c1c2df3b900c5d007f4",
+    "name": "Cold Coffee",
+    "prepTimeLabel": "",
+    "quantity": 2,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd478"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007f1",
+    "itemId": "6abe5c1c2df3b900c5d007f1",
+    "name": "Ice Cream",
+    "prepTimeLabel": "",
+    "quantity": 2,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd479"
+   }
+  ],
+  "sentAt": "2026-10-01T13:54:23.382Z",
+  "completedAt": null,
+  "sentByName": "Local Super Admin",
+  "createdAt": "2026-10-01T13:54:23.383Z",
+  "updatedAt": "2026-10-01T13:54:23.383Z",
+  "__v": 0
+ },
+ {
+  "_id": "6abe660ff41960310eddd457",
+  "ticketNo": "O1/0001",
+  "order": {
+   "_id": "6abe660ff41960310eddd44a",
+   "orderNo": "ORD-O1/001",
+   "guests": 3,
+   "status": "served"
+  },
+  "table": {
+   "_id": "6abe5c1c2df3b900c5d007df",
+   "area": "Outdoor",
+   "code": "O1",
+   "name": "Outdoor 1",
+   "status": "Occupied"
+  },
+  "tableCode": "O1",
+  "tableName": "Outdoor 1",
+  "area": "General",
+  "orderType": "dine-in",
+  "status": "served",
+  "items": [
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007e7",
+    "itemId": "6abe5c1c2df3b900c5d007e7",
+    "name": "Chicken 65",
+    "prepTimeLabel": "",
+    "quantity": 1,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd458"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007eb",
+    "itemId": "6abe5c1c2df3b900c5d007eb",
+    "name": "Mutton Rogan Josh",
+    "prepTimeLabel": "",
+    "quantity": 1,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd459"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007ec",
+    "itemId": "6abe5c1c2df3b900c5d007ec",
+    "name": "Butter Naan",
+    "prepTimeLabel": "",
+    "quantity": 3,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd45a"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007f0",
+    "itemId": "6abe5c1c2df3b900c5d007f0",
+    "name": "Gulab Jamun",
+    "prepTimeLabel": "",
+    "quantity": 3,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd45b"
+   }
+  ],
+  "sentAt": "2026-10-01T13:54:23.270Z",
+  "completedAt": "2026-10-01T13:54:23.300Z",
+  "sentByName": "Local Super Admin",
+  "createdAt": "2026-10-01T13:54:23.272Z",
+  "updatedAt": "2026-10-01T13:54:23.300Z",
+  "__v": 0
+ },
+ {
+  "_id": "6abe660ff41960310eddd431",
+  "ticketNo": "D2/0001",
+  "order": {
+   "_id": "6abe660ff41960310eddd424",
+   "orderNo": "ORD-D2/001",
+   "guests": 2,
+   "status": "completed"
+  },
+  "table": {
+   "_id": "6abe5c1c2df3b900c5d007da",
+   "area": "Indoor",
+   "code": "D2",
+   "name": "Table 2",
+   "status": "Available"
+  },
+  "tableCode": "D2",
+  "tableName": "Table 2",
+  "area": "General",
+  "orderType": "dine-in",
+  "status": "ready",
+  "items": [
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007ee",
+    "itemId": "6abe5c1c2df3b900c5d007ee",
+    "name": "Veg Biryani",
+    "prepTimeLabel": "",
+    "quantity": 1,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd432"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007e9",
+    "itemId": "6abe5c1c2df3b900c5d007e9",
+    "name": "Dal Makhani",
+    "prepTimeLabel": "",
+    "quantity": 1,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd433"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007ed",
+    "itemId": "6abe5c1c2df3b900c5d007ed",
+    "name": "Tandoori Roti",
+    "prepTimeLabel": "",
+    "quantity": 3,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd434"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007f3",
+    "itemId": "6abe5c1c2df3b900c5d007f3",
+    "name": "Masala Chai",
+    "prepTimeLabel": "",
+    "quantity": 2,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd435"
+   }
+  ],
+  "sentAt": "2026-10-01T13:54:23.146Z",
+  "completedAt": null,
+  "sentByName": "Local Super Admin",
+  "createdAt": "2026-10-01T13:54:23.148Z",
+  "updatedAt": "2026-10-01T13:54:23.174Z",
+  "__v": 0
+ },
+ {
+  "_id": "6abe660ff41960310eddd41b",
+  "ticketNo": "D1/0001",
+  "order": {
+   "_id": "6abe660ff41960310eddd40e",
+   "orderNo": "ORD-D1/001",
+   "guests": 4,
+   "status": "cooking"
+  },
+  "table": {
+   "_id": "6abe5c1c2df3b900c5d007d9",
+   "area": "Indoor",
+   "code": "D1",
+   "name": "Table 1",
+   "status": "Occupied"
+  },
+  "tableCode": "D1",
+  "tableName": "Table 1",
+  "area": "General",
+  "orderType": "dine-in",
+  "status": "cooking",
+  "items": [
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007e5",
+    "itemId": "6abe5c1c2df3b900c5d007e5",
+    "name": "Paneer Tikka",
+    "prepTimeLabel": "",
+    "quantity": 2,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd41c"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007e8",
+    "itemId": "6abe5c1c2df3b900c5d007e8",
+    "name": "Butter Chicken",
+    "prepTimeLabel": "",
+    "quantity": 1,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd41d"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007ec",
+    "itemId": "6abe5c1c2df3b900c5d007ec",
+    "name": "Butter Naan",
+    "prepTimeLabel": "",
+    "quantity": 4,
+    "done": false,
+    "price": 0,
+    "cancelled": false,
+    "_id": "6abe660ff41960310eddd41e"
+   },
+   {
+    "menuItem": "6abe5c1c2df3b900c5d007f2",
+    "itemId": "6abe5c1c2df3b900c5d007f2",
+    "name": "Fresh Lime Soda",
+    "prepTimeLabel": "",
+    "quantity": 4,
+    "done": false,
+    "price": 0,
+    "cancelled": true,
+    "_id": "6abe660ff41960310eddd41f"
+   }
+  ],
+  "sentAt": "2026-10-01T13:54:23.068Z",
+  "completedAt": null,
+  "sentByName": "Local Super Admin",
+  "createdAt": "2026-10-01T13:54:23.070Z",
+  "updatedAt": "2026-10-01T14:01:14.341Z",
+  "__v": 0
+ }
+]

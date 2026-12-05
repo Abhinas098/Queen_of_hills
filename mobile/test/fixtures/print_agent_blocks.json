@@ -1,0 +1,8586 @@
+{
+ "server": "https://srv.example",
+ "receipts": [
+  {
+   "name": "bill with discount, hsn, happy hour and UPI QR",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "customerName": "Anil Kumar",
+    "customerPhone": "9000000001",
+    "companyBillDetails": {
+     "enabled": true,
+     "companyName": "Urja Techniques India Private Limited",
+     "gstin": "19AAAAA0000A1Z5",
+     "billingAddress": "221 Long Street, Industrial Area Phase Two",
+     "billingState": "West Bengal",
+     "billingStateCode": "19",
+     "billingPincode": "734001"
+    }
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "CUSTOMER BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Name",
+     "right": "Anil Kumar",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Ph",
+     "right": "9000000001",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Company: Urja Techniques India Private Limited",
+     "align": "left",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "GSTIN",
+     "right": "19AAAAA0000A1Z5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Address: 221 Long Street, Industrial Area Phase Two",
+     "align": "left",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "State",
+     "right": "West Bengal (19)",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "PIN",
+     "right": "734001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** BILL COPY ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "qr",
+     "data": "upi://pay?pa=brew.pub%40okbank&pn=Error%20Brew%20%26%20Pub's&am=1037.00&cu=INR"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Pay via UPI",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "paid split receipt with review QRs",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "paid",
+    "isPaid": true,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "split",
+    "splitPayments": [
+     {
+      "method": "cash",
+      "amount": 500
+     },
+     {
+      "method": "banktransfer",
+      "amount": 537
+     }
+    ],
+    "billCopyLabel": "ORIGINAL"
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT RECEIPT",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** ORIGINAL ***",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: SPLIT",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "CASH",
+     "right": "Rs.500.00",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "BANK TRANSFER",
+     "right": "Rs.537.00",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** PAID ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Thank you for visiting!",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/review.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "Scan to Leave a Review",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "qr",
+     "data": "https://g.page/r/abc?x=1&y=2"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Leave a Review",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "paid by UPI",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "paid",
+    "isPaid": true,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "upi",
+    "upiDetails": {
+     "app": "GPay",
+     "transactionId": "TXN123"
+    }
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT RECEIPT",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: UPI",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "GPay · Txn: TXN123",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** PAID ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Thank you for visiting!",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/review.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "Scan to Leave a Review",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "qr",
+     "data": "https://g.page/r/abc?x=1&y=2"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Leave a Review",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "paid by card",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "paid",
+    "isPaid": true,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "card",
+    "cardDetails": {
+     "cardNo": "1234",
+     "utrId": "U9"
+    }
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": ""
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT RECEIPT",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: CARD",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Card: 1234 · UTR: U9",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** PAID ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Thank you for visiting!",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "paid by bank transfer",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "paid",
+    "isPaid": true,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "banktransfer",
+    "bankTransferDetails": {
+     "bankName": "State Bank of India",
+     "utrId": "SBIN000123456789"
+    }
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": ""
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT RECEIPT",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: BANK TRANSFER",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Bank: State Bank of India · UTR: SBIN000123456789",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** PAID ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Thank you for visiting!",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "paid with no method",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "paid",
+    "isPaid": true,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037,
+    "grandTotalRounded": 1037,
+    "roundOff": 0,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": ""
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": ""
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT RECEIPT",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.68",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.68",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,036.96",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "+0.04",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: CASH",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "*** PAID ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Thank you for visiting!",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "due bill",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "due",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "btc"
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "SETTLEMENT DUE",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: BTC — SETTLEMENT PENDING",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "*** DUE ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Please settle the amount at earliest convenience.",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "qr",
+     "data": "upi://pay?pa=brew.pub%40okbank&pn=Error%20Brew%20%26%20Pub's&am=1037.00&cu=INR"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Pay via UPI",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "estimate, merged tables",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "estimate",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "mergedTableNames": [
+     "T6",
+     "T7"
+    ],
+    "customerName": "Solo"
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "** NOT FOR PAYMENT **",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "ESTIMATED BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5 + T6, T7",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Name",
+     "right": "Solo",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.24.71",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,037.42",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "-0.42",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.1037",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** ESTIMATE ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "bar bill with VAT, service charge, decimals, large amounts",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "BAR",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 123456,
+    "taxAmount": 12345.6,
+    "taxLabel": "VAT (10%)",
+    "gstRegistered": false,
+    "discountAmount": 0,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 9256.5,
+    "scPct": 7.5,
+    "grandTotal": 145058.1,
+    "grandTotalRounded": 145058,
+    "roundOff": 0,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "vatRegistered": true,
+    "vatAmount": 12345.6,
+    "finalAmountDecimals": true,
+    "customerPhone": "9000000002",
+    "roomNumber": "317"
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": ""
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "CUSTOMER BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Room No",
+     "right": "317",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Phone",
+     "right": "9000000002",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00   HSN 996331",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,23,456.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Svc Chg(7.5%)",
+     "right": "Rs.9,256.50",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "VAT (10%)",
+     "right": "Rs.12,345.60",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.1,45,058.00",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** BILL COPY ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "plain GST bill, per item tax split",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "A",
+      "quantity": 1,
+      "price": 33.33,
+      "lineTotal": 33.33
+     },
+     {
+      "name": "B",
+      "quantity": 1,
+      "price": 33.33,
+      "lineTotal": 33.33
+     },
+     {
+      "name": "C",
+      "quantity": 1,
+      "price": 33.34,
+      "lineTotal": 33.34
+     }
+    ],
+    "subtotal": 100,
+    "taxAmount": 5,
+    "taxLabel": "GST (5%)",
+    "gstRegistered": true,
+    "discountAmount": 0,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 105,
+    "grandTotalRounded": 105,
+    "roundOff": 0,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": ""
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "CUSTOMER BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "A",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1 x 33.33",
+     "right": "33.33",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "B",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1 x 33.33",
+     "right": "33.33",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "C",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1 x 33.34",
+     "right": "33.34",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.100.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "CGST (2.5%)",
+     "right": "Rs.2.49",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "SGST (2.5%)",
+     "right": "Rs.2.49",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.104.98",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "+0.02",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "Net Payable",
+     "right": "Rs.105",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** BILL COPY ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "qr",
+     "data": "upi://pay?pa=brew.pub%40okbank&pn=Error%20Brew%20%26%20Pub's&am=105.00&cu=INR"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Pay via UPI",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "non GST bill",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 0,
+    "gstRegistered": false,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 988,
+    "grandTotalRounded": 988,
+    "roundOff": 0,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": ""
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": "",
+    "hideHsnOnBillEnabled": true
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "CUSTOMER BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00",
+     "right": "560.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "180.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Subtotal",
+     "right": "Rs.1,040.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Staff Discount",
+     "right": "-Rs.52.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "GRAND TOTAL",
+     "right": "Rs.988",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "You saved Rs.140.00 (Happy Hour)",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** BILL COPY ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "kitchen ticket with station and short names",
+   "config": {
+    "tableName": "T2",
+    "orderNoLabel": "#ORD-T2/004",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:31 pm",
+    "receiptType": "kot",
+    "items": [
+     {
+      "name": "Chicken Biryani",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "shortName": "CHK BIR",
+      "note": "no onion"
+     },
+     {
+      "name": "Tea",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "rateLabel": "300ml"
+     },
+     {
+      "name": "Whisky",
+      "quantity": 60,
+      "price": 0,
+      "lineTotal": 0,
+      "selectedUom": "ml"
+     }
+    ],
+    "waiterName": "Ravi",
+    "pax": 0,
+    "enteredByName": "Boss",
+    "stationName": "Main Kitchen"
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": true,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "KITCHEN ORDER TICKET",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "MAIN KITCHEN",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:31 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T2",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T2/004",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Entered By",
+     "right": "Boss",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM",
+     "right": "QTY",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "CHK BIR",
+     "right": "2",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "   no onion",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Tea",
+     "right": "1",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "   300ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Whisky",
+     "right": "60 ml",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** KOT COPY ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "room service KOT reprint",
+   "config": {
+    "tableName": "Room 12",
+    "orderNoLabel": "#ORD-R/9",
+    "orderTypeLabel": "ROOM SERVICE",
+    "roomNumber": "12",
+    "dateStr": "03/12/2026",
+    "timeStr": "09:00 am",
+    "receiptType": "latest-kot",
+    "items": [
+     {
+      "name": "Chicken Biryani",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "shortName": "CHK BIR",
+      "note": "no onion"
+     },
+     {
+      "name": "Tea",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "rateLabel": "300ml"
+     },
+     {
+      "name": "Whisky",
+      "quantity": 60,
+      "price": 0,
+      "lineTotal": 0,
+      "selectedUom": "ml"
+     }
+    ],
+    "waiterName": "",
+    "pax": 2,
+    "enteredByName": ""
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": ""
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "ROOM SERVICE",
+     "align": "center",
+     "size": 35,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Room No: 12",
+     "align": "center",
+     "size": 20,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "KITCHEN ORDER TICKET",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** REPRINT ***",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "09:00 am",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "Room 12",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Room No",
+     "right": "12",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-R/9",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "2",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM",
+     "right": "QTY",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Chicken Biryani",
+     "right": "2",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "   no onion",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Tea",
+     "right": "1",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "   300ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Whisky",
+     "right": "60 ml",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** REPRINT ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "white bill",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "whiteBill": true
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "WHITE BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM",
+     "right": "QTY",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "right": "2",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Rum",
+     "right": "1.5 peg",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Mojito",
+     "right": "2",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** WHITE BILL ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Prices not shown — for verification only",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "white bill with rates",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "whiteBill": true,
+    "whiteBillShowRate": true
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": ""
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "WHITE BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "TOTAL",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 280.00",
+     "right": "0.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   less oil",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Rum",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   1.5 peg x 120.00",
+     "right": "0.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   60 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "0.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** WHITE BILL ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Prices not shown — for verification only",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "section bill",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "bill",
+    "isPaid": false,
+    "items": [],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 3814,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "sectionBill": {
+     "sections": [
+      {
+       "name": "Food",
+       "items": [
+        {
+         "name": "Thali",
+         "quantity": 2,
+         "price": 1250,
+         "lineTotal": 2500,
+         "hsn": "996331"
+        },
+        {
+         "name": "Naan",
+         "quantity": 4,
+         "price": 40,
+         "lineTotal": 160
+        }
+       ],
+       "quantity": 6,
+       "gross": 2660,
+       "discount": 266,
+       "discountPct": 10,
+       "taxable": 2394,
+       "taxes": [
+        {
+         "label": "CGST",
+         "rate": 2.5,
+         "amount": 59.85
+        },
+        {
+         "label": "SGST",
+         "rate": 2.5,
+         "amount": 59.85
+        }
+       ],
+       "roundOff": 0.3,
+       "total": 2514
+      },
+      {
+       "name": "Liquor",
+       "items": [
+        {
+         "name": "Beer",
+         "quantity": 3,
+         "price": 300,
+         "lineTotal": 900,
+         "rateLabel": "650 ml",
+         "note": "chilled"
+        },
+        {
+         "name": "Mojito",
+         "quantity": 2,
+         "price": 150,
+         "lineTotal": 300,
+         "happyHourOffers": [
+          {
+           "offerId": "o1",
+           "name": "Happy"
+          }
+         ],
+         "regularPrice": 220,
+         "unitPrice": 150
+        }
+       ],
+       "quantity": 5,
+       "gross": 1200,
+       "discount": 0,
+       "discountPct": 0,
+       "taxable": 1200,
+       "taxes": [],
+       "roundOff": 0,
+       "total": 1200
+      }
+     ],
+     "serviceCharge": 100,
+     "scPct": 5,
+     "roundOff": 0,
+     "netBill": 3814,
+     "amountInWords": "Three Thousand Eight Hundred Fourteen"
+    }
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "CUSTOMER BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Food #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Thali",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 1,250.00   HSN 996331",
+     "right": "2,500.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Naan",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   4 x 40.00",
+     "right": "160.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 6 Gross",
+     "right": "2,660.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Less Discount @ 10.00%",
+     "right": "266.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Total",
+     "right": "2,394.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% CGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% SGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "+0.30",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Food Bill",
+     "right": "2,514.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Liquor #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Beer",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   3 x 300.00",
+     "right": "900.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   650 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   chilled",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 5 Gross",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Liquor Bill",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Service Charge (5%)",
+     "right": "100.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "NET BILL",
+     "right": "Rs.3,814.00",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Rupees Three Thousand Eight Hundred Fourteen Only",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** BILL COPY ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "qr",
+     "data": "upi://pay?pa=brew.pub%40okbank&pn=Error%20Brew%20%26%20Pub's&am=3814.00&cu=INR"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Pay via UPI",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "section bill paid by split",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "paid",
+    "isPaid": true,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 3814,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "split",
+    "sectionBill": {
+     "sections": [
+      {
+       "name": "Food",
+       "items": [
+        {
+         "name": "Thali",
+         "quantity": 2,
+         "price": 1250,
+         "lineTotal": 2500,
+         "hsn": "996331"
+        },
+        {
+         "name": "Naan",
+         "quantity": 4,
+         "price": 40,
+         "lineTotal": 160
+        }
+       ],
+       "quantity": 6,
+       "gross": 2660,
+       "discount": 266,
+       "discountPct": 10,
+       "taxable": 2394,
+       "taxes": [
+        {
+         "label": "CGST",
+         "rate": 2.5,
+         "amount": 59.85
+        },
+        {
+         "label": "SGST",
+         "rate": 2.5,
+         "amount": 59.85
+        }
+       ],
+       "roundOff": 0.3,
+       "total": 2514
+      },
+      {
+       "name": "Liquor",
+       "items": [
+        {
+         "name": "Beer",
+         "quantity": 3,
+         "price": 300,
+         "lineTotal": 900,
+         "rateLabel": "650 ml",
+         "note": "chilled"
+        },
+        {
+         "name": "Mojito",
+         "quantity": 2,
+         "price": 150,
+         "lineTotal": 300,
+         "happyHourOffers": [
+          {
+           "offerId": "o1",
+           "name": "Happy"
+          }
+         ],
+         "regularPrice": 220,
+         "unitPrice": 150
+        }
+       ],
+       "quantity": 5,
+       "gross": 1200,
+       "discount": 0,
+       "discountPct": 0,
+       "taxable": 1200,
+       "taxes": [],
+       "roundOff": 0,
+       "total": 1200
+      }
+     ],
+     "serviceCharge": 100,
+     "scPct": 5,
+     "roundOff": 0,
+     "netBill": 3814,
+     "amountInWords": "Three Thousand Eight Hundred Fourteen"
+    },
+    "splitPayments": [
+     {
+      "method": "cash",
+      "amount": 3814
+     }
+    ]
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT RECEIPT",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Food #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Thali",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 1,250.00   HSN 996331",
+     "right": "2,500.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Naan",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   4 x 40.00",
+     "right": "160.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 6 Gross",
+     "right": "2,660.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Less Discount @ 10.00%",
+     "right": "266.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Total",
+     "right": "2,394.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% CGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% SGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "+0.30",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Food Bill",
+     "right": "2,514.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Liquor #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Beer",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   3 x 300.00",
+     "right": "900.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   650 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   chilled",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 5 Gross",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Liquor Bill",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Service Charge (5%)",
+     "right": "100.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "NET BILL",
+     "right": "Rs.3,814.00",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Rupees Three Thousand Eight Hundred Fourteen Only",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: SPLIT",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "CASH",
+     "right": "Rs.3,814.00",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** PAID ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Thank you for visiting!",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/review.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "Scan to Leave a Review",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "qr",
+     "data": "https://g.page/r/abc?x=1&y=2"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Leave a Review",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "section estimate without HSN",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "estimate",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 1037,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "sectionBill": {
+     "sections": [
+      {
+       "name": "Food",
+       "items": [
+        {
+         "name": "Thali",
+         "quantity": 2,
+         "price": 1250,
+         "lineTotal": 2500,
+         "hsn": "996331"
+        },
+        {
+         "name": "Naan",
+         "quantity": 4,
+         "price": 40,
+         "lineTotal": 160
+        }
+       ],
+       "quantity": 6,
+       "gross": 2660,
+       "discount": 266,
+       "discountPct": 10,
+       "taxable": 2394,
+       "taxes": [
+        {
+         "label": "CGST",
+         "rate": 2.5,
+         "amount": 59.85
+        },
+        {
+         "label": "SGST",
+         "rate": 2.5,
+         "amount": 59.85
+        }
+       ],
+       "roundOff": 0.3,
+       "total": 2514
+      },
+      {
+       "name": "Liquor",
+       "items": [
+        {
+         "name": "Beer",
+         "quantity": 3,
+         "price": 300,
+         "lineTotal": 900,
+         "rateLabel": "650 ml",
+         "note": "chilled"
+        },
+        {
+         "name": "Mojito",
+         "quantity": 2,
+         "price": 150,
+         "lineTotal": 300,
+         "happyHourOffers": [
+          {
+           "offerId": "o1",
+           "name": "Happy"
+          }
+         ],
+         "regularPrice": 220,
+         "unitPrice": 150
+        }
+       ],
+       "quantity": 5,
+       "gross": 1200,
+       "discount": 0,
+       "discountPct": 0,
+       "taxable": 1200,
+       "taxes": [],
+       "roundOff": 0,
+       "total": 1200
+      }
+     ],
+     "serviceCharge": 100,
+     "scPct": 5,
+     "roundOff": 0,
+     "netBill": 3814,
+     "amountInWords": "Three Thousand Eight Hundred Fourteen"
+    },
+    "billCopyLabel": "DUPLICATE"
+   },
+   "restaurant": {
+    "name": "Chai Point",
+    "address": "",
+    "city": "",
+    "pin": "",
+    "tel": "",
+    "hideHsnOnBillEnabled": true
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "** NOT FOR PAYMENT **",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "CHAI POINT",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "ESTIMATED BILL",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "*** DUPLICATE ***",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Food #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Thali",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 1,250.00",
+     "right": "2,500.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Naan",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   4 x 40.00",
+     "right": "160.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 6 Gross",
+     "right": "2,660.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Less Discount @ 10.00%",
+     "right": "266.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Total",
+     "right": "2,394.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% CGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% SGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "+0.30",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Food Bill",
+     "right": "2,514.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Liquor #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Beer",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   3 x 300.00",
+     "right": "900.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   650 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   chilled",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 5 Gross",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Liquor Bill",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Service Charge (5%)",
+     "right": "100.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "NET BILL",
+     "right": "Rs.3,814.00",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Rupees Three Thousand Eight Hundred Fourteen Only",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "*** ESTIMATE ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "name": "section bill due",
+   "config": {
+    "tableName": "T5",
+    "orderNoLabel": "#ORD-T5/001",
+    "orderTypeLabel": "DINE-IN",
+    "dateStr": "03/12/2026",
+    "timeStr": "02:30 pm",
+    "receiptType": "due",
+    "isPaid": false,
+    "items": [
+     {
+      "name": "Paneer Butter Masala Extra Spicy With A Very Long Name",
+      "quantity": 2,
+      "price": 280,
+      "lineTotal": 560,
+      "hsn": "996331",
+      "note": "less oil"
+     },
+     {
+      "name": "Rum",
+      "quantity": 1.5,
+      "price": 120,
+      "lineTotal": 180,
+      "selectedUom": "peg",
+      "rateLabel": "60 ml"
+     },
+     {
+      "name": "Mojito",
+      "quantity": 2,
+      "price": 150,
+      "lineTotal": 300,
+      "happyHourOffers": [
+       {
+        "offerId": "o1",
+        "name": "Happy"
+       }
+      ],
+      "regularPrice": 220,
+      "unitPrice": 150
+     }
+    ],
+    "subtotal": 1040,
+    "taxAmount": 49.4,
+    "gstRegistered": true,
+    "cgstAmount": 24.7,
+    "sgstAmount": 24.7,
+    "discountAmount": 52,
+    "discountLabel": "Staff Discount",
+    "serviceChargeAmt": 0,
+    "scPct": 0,
+    "grandTotal": 1037.4,
+    "grandTotalRounded": 3814,
+    "roundOff": -0.4,
+    "waiterName": "Ravi",
+    "pax": 4,
+    "receiptLabel": "FBSLG/26/1780",
+    "paymentMethod": "",
+    "sectionBill": {
+     "sections": [
+      {
+       "name": "Food",
+       "items": [
+        {
+         "name": "Thali",
+         "quantity": 2,
+         "price": 1250,
+         "lineTotal": 2500,
+         "hsn": "996331"
+        },
+        {
+         "name": "Naan",
+         "quantity": 4,
+         "price": 40,
+         "lineTotal": 160
+        }
+       ],
+       "quantity": 6,
+       "gross": 2660,
+       "discount": 266,
+       "discountPct": 10,
+       "taxable": 2394,
+       "taxes": [
+        {
+         "label": "CGST",
+         "rate": 2.5,
+         "amount": 59.85
+        },
+        {
+         "label": "SGST",
+         "rate": 2.5,
+         "amount": 59.85
+        }
+       ],
+       "roundOff": 0.3,
+       "total": 2514
+      },
+      {
+       "name": "Liquor",
+       "items": [
+        {
+         "name": "Beer",
+         "quantity": 3,
+         "price": 300,
+         "lineTotal": 900,
+         "rateLabel": "650 ml",
+         "note": "chilled"
+        },
+        {
+         "name": "Mojito",
+         "quantity": 2,
+         "price": 150,
+         "lineTotal": 300,
+         "happyHourOffers": [
+          {
+           "offerId": "o1",
+           "name": "Happy"
+          }
+         ],
+         "regularPrice": 220,
+         "unitPrice": 150
+        }
+       ],
+       "quantity": 5,
+       "gross": 1200,
+       "discount": 0,
+       "discountPct": 0,
+       "taxable": 1200,
+       "taxes": [],
+       "roundOff": 0,
+       "total": 1200
+      }
+     ],
+     "serviceCharge": 100,
+     "scPct": 5,
+     "roundOff": 0,
+     "netBill": 3814,
+     "amountInWords": "Three Thousand Eight Hundred Fourteen"
+    }
+   },
+   "restaurant": {
+    "name": "Error Brew & Pub's",
+    "logo": "/uploads/logo.png",
+    "printLogoEnabled": true,
+    "address": "12 Hill Cart Road\nNear Clock Tower",
+    "city": "Siliguri",
+    "pin": "734001",
+    "stateName": "West Bengal",
+    "tel": "9999999999",
+    "email": "hello@example.com",
+    "gstin": "19ABCDE1234F1Z5",
+    "fssai": "12345678901234",
+    "paymentQrEnabled": true,
+    "paymentUpiId": "brew.pub@okbank",
+    "reviewQrEnabled": true,
+    "reviewQrImage": "/uploads/review.png",
+    "reviewQrLinkEnabled": true,
+    "reviewQrLink": "https://g.page/r/abc?x=1&y=2",
+    "kotShortNameEnabled": false,
+    "hideHsnOnBillEnabled": false
+   },
+   "blocks": [
+    {
+     "type": "logo",
+     "url": "https://srv.example/uploads/logo.png",
+     "fallback": ""
+    },
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB'S",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "12 Hill Cart Road Near Clock Tower",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Siliguri",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "PIN: 734001",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "State: West Bengal",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Tel: 9999999999",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Email: hello@example.com",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "GSTIN: 19ABCDE1234F1Z5",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "FSSAI: 12345678901234",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "SETTLEMENT DUE",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "02:30 pm",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Date",
+     "right": "03/12/2026",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Bill No",
+     "right": "FBSLG/26/1780",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order No",
+     "right": "#ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Waiter",
+     "right": "Ravi",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Pax",
+     "right": "4",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Food #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Thali",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 1,250.00   HSN 996331",
+     "right": "2,500.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Naan",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   4 x 40.00",
+     "right": "160.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 6 Gross",
+     "right": "2,660.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Less Discount @ 10.00%",
+     "right": "266.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Total",
+     "right": "2,394.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% CGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Add @ 2.50% SGST",
+     "right": "59.85",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Round Off",
+     "right": "+0.30",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Food Bill",
+     "right": "2,514.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "# Liquor #",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "ITEM  (QTY x RATE)",
+     "right": "AMT",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Beer",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   3 x 300.00",
+     "right": "900.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   650 ml",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   chilled",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Mojito",
+     "align": "left",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "   2 x 150.00",
+     "right": "300.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "   Happy Hour (normal Rs.220.00)",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Quantity: 5 Gross",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "row",
+     "left": "Liquor Bill",
+     "right": "1,200.00",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Service Charge (5%)",
+     "right": "100.00",
+     "size": 24,
+     "weight": 600
+    },
+    {
+     "type": "rule",
+     "strong": true
+    },
+    {
+     "type": "row",
+     "left": "NET BILL",
+     "right": "Rs.3,814.00",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Rupees Three Thousand Eight Hundred Fourteen Only",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "PAYMENT: BTC — SETTLEMENT PENDING",
+     "align": "center",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "*** DUE ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Please settle the amount at earliest convenience.",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "qr",
+     "data": "upi://pay?pa=brew.pub%40okbank&pn=Error%20Brew%20%26%20Pub's&am=3814.00&cu=INR"
+    },
+    {
+     "type": "text",
+     "text": "Scan to Pay via UPI",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "POWERED BY SOFTYNEX",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "— end of receipt —",
+     "align": "center",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  }
+ ],
+ "slips": [
+  {
+   "kind": "cancel",
+   "itemName": "Paneer Tikka",
+   "quantity": 2,
+   "tableName": "T5",
+   "orderNoLabel": "ORD-T5/001",
+   "reason": "Guest changed mind",
+   "cancelledBy": "Ravi",
+   "time": "03/12/2026 02:30 pm",
+   "restaurantName": "Error Brew & Pub",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "*** ITEM CANCELLED ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Paneer Tikka",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Qty: 2",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Table",
+     "right": "T5",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Order",
+     "right": "ORD-T5/001",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "03/12/2026 02:30 pm",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Reason: Guest changed mind",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    },
+    {
+     "type": "text",
+     "text": "Cancelled by: Ravi",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "kind": "cancel",
+   "itemName": "Tea",
+   "quantity": 1,
+   "tableName": "",
+   "orderNoLabel": "",
+   "reason": "Wrong entry",
+   "cancelledBy": "",
+   "time": "03/12/2026 02:30 pm",
+   "restaurantName": "Error Brew & Pub",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "*** ITEM CANCELLED ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Tea",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Qty: 1",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "03/12/2026 02:30 pm",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Reason: Wrong entry",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "kind": "transfer",
+   "itemName": "Beer",
+   "quantity": 3,
+   "fromTable": "T1",
+   "toTable": "T9",
+   "orderNoLabel": "ORD-T9/002",
+   "transferredBy": "Boss",
+   "time": "03/12/2026 02:30 pm",
+   "restaurantName": "Error Brew & Pub",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "*** ITEM TRANSFERRED ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Beer",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Qty: 3",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "From Table",
+     "right": "T1",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "To Table",
+     "right": "T9",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "New Order",
+     "right": "ORD-T9/002",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "03/12/2026 02:30 pm",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "text",
+     "text": "Transferred by: Boss",
+     "align": "left",
+     "size": 20,
+     "weight": 600
+    }
+   ]
+  },
+  {
+   "kind": "transfer",
+   "itemName": "Beer",
+   "quantity": 1,
+   "fromTable": "T1",
+   "toTable": "T9",
+   "orderNoLabel": "",
+   "transferredBy": "",
+   "time": "03/12/2026 02:30 pm",
+   "restaurantName": "Error Brew & Pub",
+   "blocks": [
+    {
+     "type": "text",
+     "text": "ERROR BREW & PUB",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "*** ITEM TRANSFERRED ***",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "space",
+     "height": 10
+    },
+    {
+     "type": "text",
+     "text": "Beer",
+     "align": "center",
+     "size": 34,
+     "weight": 800
+    },
+    {
+     "type": "text",
+     "text": "Qty: 1",
+     "align": "center",
+     "size": 30,
+     "weight": 800
+    },
+    {
+     "type": "rule"
+    },
+    {
+     "type": "row",
+     "left": "From Table",
+     "right": "T1",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "To Table",
+     "right": "T9",
+     "size": 24,
+     "weight": 800
+    },
+    {
+     "type": "row",
+     "left": "Time",
+     "right": "03/12/2026 02:30 pm",
+     "size": 24,
+     "weight": 800
+    }
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "name": "each station has its printer (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p1",
+     "kot": "p1",
+     "stations": {
+      "s-kitchen": "p2",
+      "s-bar": "p3"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [
+    {
+     "use": "kot",
+     "printerId": "p2",
+     "title": "KOT · Kitchen · T3",
+     "stationName": "Kitchen",
+     "items": [
+      "Rice",
+      "Dal"
+     ]
+    },
+    {
+     "use": "kot",
+     "printerId": "p3",
+     "title": "KOT · Bar · T3",
+     "stationName": "Bar",
+     "items": [
+      "Beer"
+     ]
+    },
+    {
+     "use": "kot",
+     "printerId": "p1",
+     "title": "KOT · Other items · T3",
+     "stationName": "Other items",
+     "items": [
+      "Water"
+     ]
+    }
+   ],
+   "leftover": [],
+   "skipped": []
+  },
+  {
+   "name": "each station has its printer (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p1",
+     "kot": "p1",
+     "stations": {
+      "s-kitchen": "p2",
+      "s-bar": "p3"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [
+    {
+     "use": "receipt",
+     "printerId": "p1",
+     "title": "Bill · B1 · T3",
+     "stationName": "",
+     "items": []
+    }
+   ],
+   "leftover": [],
+   "skipped": []
+  },
+  {
+   "name": "one printer takes everything (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p1",
+     "kot": "p1",
+     "stations": {}
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [
+    {
+     "use": "kot",
+     "printerId": "p1",
+     "title": "KOT · Kitchen · T3",
+     "stationName": "Kitchen",
+     "items": [
+      "Rice",
+      "Dal"
+     ]
+    },
+    {
+     "use": "kot",
+     "printerId": "p1",
+     "title": "KOT · Bar · T3",
+     "stationName": "Bar",
+     "items": [
+      "Beer"
+     ]
+    },
+    {
+     "use": "kot",
+     "printerId": "p1",
+     "title": "KOT · Other items · T3",
+     "stationName": "Other items",
+     "items": [
+      "Water"
+     ]
+    }
+   ],
+   "leftover": [],
+   "skipped": []
+  },
+  {
+   "name": "one printer takes everything (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p1",
+     "kot": "p1",
+     "stations": {}
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [
+    {
+     "use": "receipt",
+     "printerId": "p1",
+     "title": "Bill · B1 · T3",
+     "stationName": "",
+     "items": []
+    }
+   ],
+   "leftover": [],
+   "skipped": []
+  },
+  {
+   "name": "bar set to do not print (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "",
+     "kot": "p1",
+     "stations": {
+      "s-bar": "off"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [
+    {
+     "use": "kot",
+     "printerId": "p1",
+     "title": "KOT · Kitchen · T3",
+     "stationName": "Kitchen",
+     "items": [
+      "Rice",
+      "Dal"
+     ]
+    },
+    {
+     "use": "kot",
+     "printerId": "p1",
+     "title": "KOT · Other items · T3",
+     "stationName": "Other items",
+     "items": [
+      "Water"
+     ]
+    }
+   ],
+   "leftover": [],
+   "skipped": [
+    "Bar"
+   ]
+  },
+  {
+   "name": "bar set to do not print (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "",
+     "kot": "p1",
+     "stations": {
+      "s-bar": "off"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [],
+   "leftover": [
+    []
+   ],
+   "skipped": []
+  },
+  {
+   "name": "only the bar has a printer (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p1",
+     "kot": "",
+     "stations": {
+      "s-bar": "p3"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [
+    {
+     "use": "kot",
+     "printerId": "p3",
+     "title": "KOT · Bar · T3",
+     "stationName": "Bar",
+     "items": [
+      "Beer"
+     ]
+    }
+   ],
+   "leftover": [
+    [
+     "Rice",
+     "Water",
+     "Dal"
+    ]
+   ],
+   "skipped": []
+  },
+  {
+   "name": "only the bar has a printer (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p1",
+     "kot": "",
+     "stations": {
+      "s-bar": "p3"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [
+    {
+     "use": "receipt",
+     "printerId": "p1",
+     "title": "Bill · B1 · T3",
+     "stationName": "",
+     "items": []
+    }
+   ],
+   "leftover": [],
+   "skipped": []
+  },
+  {
+   "name": "nothing assigned (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "",
+     "kot": "",
+     "stations": {}
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [],
+   "leftover": [
+    [
+     "Rice",
+     "Beer",
+     "Water",
+     "Dal"
+    ]
+   ],
+   "skipped": []
+  },
+  {
+   "name": "nothing assigned (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "",
+     "kot": "",
+     "stations": {}
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [],
+   "leftover": [
+    []
+   ],
+   "skipped": []
+  },
+  {
+   "name": "other items off (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p2",
+     "kot": "off",
+     "stations": {
+      "s-kitchen": "p2"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [
+    {
+     "use": "kot",
+     "printerId": "p2",
+     "title": "KOT · Kitchen · T3",
+     "stationName": "Kitchen",
+     "items": [
+      "Rice",
+      "Dal"
+     ]
+    }
+   ],
+   "leftover": [],
+   "skipped": [
+    "Bar",
+    "Other items"
+   ]
+  },
+  {
+   "name": "other items off (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "p2",
+     "kot": "off",
+     "stations": {
+      "s-kitchen": "p2"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [
+    {
+     "use": "receipt",
+     "printerId": "p2",
+     "title": "Bill · B1 · T3",
+     "stationName": "",
+     "items": []
+    }
+   ],
+   "leftover": [],
+   "skipped": []
+  },
+  {
+   "name": "all off (kot)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "",
+     "kot": "off",
+     "stations": {
+      "s-kitchen": "off",
+      "s-bar": "off"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "kot",
+    "tableName": "T3",
+    "items": [
+     {
+      "name": "Rice",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     },
+     {
+      "name": "Beer",
+      "quantity": 2,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-bar",
+       "name": "Bar"
+      }
+     },
+     {
+      "name": "Water",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0
+     },
+     {
+      "name": "Dal",
+      "quantity": 1,
+      "price": 0,
+      "lineTotal": 0,
+      "kotStation": {
+       "_id": "s-kitchen",
+       "name": "Kitchen"
+      }
+     }
+    ]
+   },
+   "jobs": [],
+   "leftover": [],
+   "skipped": [
+    "Kitchen",
+    "Bar",
+    "Other items"
+   ]
+  },
+  {
+   "name": "all off (bill)",
+   "counter": {
+    "id": "c1",
+    "name": "Counter",
+    "paired": true,
+    "online": true,
+    "printers": [
+     {
+      "printerId": "p1",
+      "name": "p1"
+     },
+     {
+      "printerId": "p2",
+      "name": "p2"
+     },
+     {
+      "printerId": "p3",
+      "name": "p3"
+     }
+    ],
+    "assignments": {
+     "receipt": "",
+     "kot": "off",
+     "stations": {
+      "s-kitchen": "off",
+      "s-bar": "off"
+     }
+    }
+   },
+   "stations": [
+    {
+     "id": "s-kitchen",
+     "name": "Kitchen"
+    },
+    {
+     "id": "s-bar",
+     "name": "Bar"
+    }
+   ],
+   "config": {
+    "receiptType": "bill",
+    "tableName": "T3",
+    "receiptLabel": "B1",
+    "items": []
+   },
+   "jobs": [],
+   "leftover": [
+    []
+   ],
+   "skipped": []
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+// paper & background
+$paper: #ffffff;
+
+// primary
+$primaryLight: #ffedd5;
+$primaryMain: #ff6b35;
+$primaryDark: #ea580c;
+$primary200: #fdba74;
+$primary800: #c2410c;
+
+// secondary
+$secondaryLight: #e2e8f0;
+$secondaryMain: #1e293b;
+$secondaryDark: #0f172a;
+$secondary200: #cbd5e1;
+$secondary800: #020617;
+
+// success Colors
+$successLight: #dcfce7;
+$success200: #86efac;
+$successMain: #22c55e;
+$successDark: #15803d;
+
+// error
+$errorLight: #fee2e2;
+$errorMain: #ef4444;
+$errorDark: #b91c1c;
+
+// orange
+$orangeLight: #ffedd5;
+$orangeMain: #ff6b35;
+$orangeDark: #c2410c;
+
+// warning
+$warningLight: #fef3c7;
+$warningMain: #f59e0b;
+$warningDark: #b45309;
+
+// grey
+$grey50: #f8fafc;
+$grey100: #f1f5f9;
+$grey200: #e2e8f0;
+$grey300: #cbd5e1;
+$grey500: #64748b;
+$grey600: #475569;
+$grey700: #334155;
+$grey900: #0f172a;
+
+// ==============================|| DARK THEME VARIANTS ||============================== //
+
+// paper & background
+$darkBackground: #0f172a; // level 3
+$darkPaper: #020617; // level 4
+
+// dark 800 & 900
+$darkLevel1: #162033; // level 1
+$darkLevel2: #111827; // level 2
+
+// primary dark
+$darkPrimaryLight: #ffedd5;
+$darkPrimaryMain: #ff6b35;
+$darkPrimaryDark: #ea580c;
+$darkPrimary200: #fdba74;
+$darkPrimary800: #c2410c;
+
+// secondary dark
+$darkSecondaryLight: #334155;
+$darkSecondaryMain: #1e293b;
+$darkSecondaryDark: #0f172a;
+$darkSecondary200: #475569;
+$darkSecondary800: #020617;
+
+// text variants
+$darkTextTitle: #e2e8f0;
+$darkTextPrimary: #f8fafc;
+$darkTextSecondary: #94a3b8;
+
+// ==============================|| JAVASCRIPT ||============================== //
+
+:export {
+    // paper & background
+    paper: $paper;
+
+    // primary
+    primaryLight: $primaryLight;
+    primary200: $primary200;
+    primaryMain: $primaryMain;
+    primaryDark: $primaryDark;
+    primary800: $primary800;
+
+    // secondary
+    secondaryLight: $secondaryLight;
+    secondary200: $secondary200;
+    secondaryMain: $secondaryMain;
+    secondaryDark: $secondaryDark;
+    secondary800: $secondary800;
+
+    // success
+    successLight: $successLight;
+    success200: $success200;
+    successMain: $successMain;
+    successDark: $successDark;
+
+    // error
+    errorLight: $errorLight;
+    errorMain: $errorMain;
+    errorDark: $errorDark;
+
+    // orange
+    orangeLight: $orangeLight;
+    orangeMain: $orangeMain;
+    orangeDark: $orangeDark;
+
+    // warning
+    warningLight: $warningLight;
+    warningMain: $warningMain;
+    warningDark: $warningDark;
+
+    // grey
+    grey50: $grey50;
+    grey100: $grey100;
+    grey200: $grey200;
+    grey300: $grey300;
+    grey500: $grey500;
+    grey600: $grey600;
+    grey700: $grey700;
+    grey900: $grey900;
+
+    // ==============================|| DARK THEME VARIANTS ||============================== //
+
+    // paper & background
+    darkPaper: $darkPaper;
+    darkBackground: $darkBackground;
+
+    // dark 800 & 900
+    darkLevel1: $darkLevel1;
+    darkLevel2: $darkLevel2;
+
+    // text variants
+    darkTextTitle: $darkTextTitle;
+    darkTextPrimary: $darkTextPrimary;
+    darkTextSecondary: $darkTextSecondary;
+
+    // primary dark
+    darkPrimaryLight: $darkPrimaryLight;
+    darkPrimaryMain: $darkPrimaryMain;
+    darkPrimaryDark: $darkPrimaryDark;
+    darkPrimary200: $darkPrimary200;
+    darkPrimary800: $darkPrimary800;
+
+    // secondary dark
+    darkSecondaryLight: $darkSecondaryLight;
+    darkSecondaryMain: $darkSecondaryMain;
+    darkSecondaryDark: $darkSecondaryDark;
+    darkSecondary200: $darkSecondary200;
+    darkSecondary800: $darkSecondary800;
+}
