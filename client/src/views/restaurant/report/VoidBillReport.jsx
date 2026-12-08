@@ -62,7 +62,8 @@ const EXPORT_COLUMNS = [
   { key: 'billDate',    header: 'Bill Date',    align: 'center', width: 12 },
   { key: 'cancelledAt', header: 'Cancelled At', align: 'center', width: 18 },
   { key: 'billNo',      header: 'Bill No',      align: 'left',   width: 16 },
-  { key: 'orderNo',     header: 'Order No',     align: 'left',   width: 14 },
+  // Order No column commented out (2026-12-08, client requirement): only the Bill No shows.
+  // { key: 'orderNo',     header: 'Order No',     align: 'left',   width: 14 },
   { key: 'table',       header: 'Table / Room', align: 'left',   width: 14 },
   { key: 'guest',       header: 'Guest Name',   align: 'left',   width: 18 },
   { key: 'particulars', header: 'Particulars',  align: 'left',   width: 24 },
@@ -463,7 +464,8 @@ export default function VoidBillReport() {
                 <TableCell align="center" sx={{ width: 105 }}>Bill Date</TableCell>
                 <TableCell align="center" sx={{ width: 140 }}>Cancelled At</TableCell>
                 <TableCell sx={{ width: 125 }}>Bill No</TableCell>
-                <TableCell sx={{ width: 110 }}>Order No</TableCell>
+                {/* Order No column commented out (2026-12-08)
+                <TableCell sx={{ width: 110 }}>Order No</TableCell> */}
                 <TableCell sx={{ width: 120 }}>Table / Room</TableCell>
                 <TableCell sx={{ width: 130 }}>Guest</TableCell>
                 <TableCell>Particular</TableCell>
@@ -475,7 +477,7 @@ export default function VoidBillReport() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 8 }}>
                     <CircularProgress size={36} sx={{ color: BRAND }} />
                     <Typography variant="body2" sx={{ mt: 1.5, color: '#64748B', fontWeight: 500 }}>
                       Loading void bill records...
@@ -484,7 +486,7 @@ export default function VoidBillReport() {
                 </TableRow>
               ) : paginated.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 8 }}>
                     <CancelPresentationRoundedIcon sx={{ fontSize: 44, color: '#CBD5E1', mb: 1 }} />
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#475569' }}>
                       No cancelled bills found
@@ -519,9 +521,10 @@ export default function VoidBillReport() {
                     <TableCell sx={{ color: BRAND, fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem' }}>
                       {row.billNo || '—'}
                     </TableCell>
+                    {/* Order No cell commented out (2026-12-08)
                     <TableCell sx={{ color: '#0F172A', fontWeight: 600, fontFamily: 'monospace', fontSize: '0.82rem' }}>
                       {row.orderNo || '—'}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell sx={{ fontWeight: 600, color: '#1E293B' }}>
                       <Stack direction="row" alignItems="center" spacing={0.8}>
                         <TableBarRoundedIcon sx={{ fontSize: 16, color: '#94A3B8' }} />

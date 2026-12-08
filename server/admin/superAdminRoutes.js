@@ -27,6 +27,7 @@ const {
   updatePlatformSettings,
 } = require("./superAdminController");
 const { runSyncNow, getCursorStatus } = require("./bookingChannelSyncController");
+const { listTenantAdmins, listAdminAccounts, createAdminAccount, updateAdminAccount, deleteAdminAccount } = require("./adminAccountController");
 
 // Public
 router.post("/auth/login", login);
@@ -47,6 +48,13 @@ router.patch("/companies/:tenantId/toggle", toggleCompanyStatus);
 router.delete("/companies/:tenantId", deleteCompany);
 router.get("/companies/:tenantId/numbering/next", getNextNumberPreview);
 router.patch("/companies/:tenantId/numbering/set-next", setNextNumber);
+
+// One admin, several restaurants (admin/adminAccountModel.js)
+router.get("/companies/:tenantId/admins", listTenantAdmins);
+router.get("/admin-accounts", listAdminAccounts);
+router.post("/admin-accounts", createAdminAccount);
+router.patch("/admin-accounts/:id", updateAdminAccount);
+router.delete("/admin-accounts/:id", deleteAdminAccount);
 
 // Groups (multi-property) — see docs/FUTURE-PLAN-multi-property.md
 router.get("/groups", listGroups);

@@ -14,6 +14,12 @@ const catchAsync = require("../middlewares/catchAyncError");
 const ErrorHandler = require("../middlewares/errorHandler");
 const { voidAutoConsumption } = require("../utils/autoPortionConsumption");
 const { assertTableNotBillLocked } = require("../utils/finalBillLock");
+const OrderTicket = require("../models/OrderTicket");
+const { ticketsEnabled, syncOrderTicketsQuietly, transferTickets, cancelTickets } = require("../utils/ticketDocuments");
+
+const { onDutyByTable } = require("../utils/tableWaiters");
+
+const cleanDraftKey = (value) => (/^[A-Za-z0-9_-]{8,64}$/.test(String(value || "")) ? String(value) : "");
 
 // A table's next, new occupancy must always start clean (RestaurantTable.js billDraft comment) —
 // every site that resets billPrinted:false/reservedBillNo:"" must reset this alongside them.
@@ -287,9 +293,18 @@ const createOrder = catchAsync(async (req, res, next) => {
   let waiter = null;
   if (req.body.waiter) {
     waiter = await StaffMember.findById(req.body.waiter);
+  } else if (!req.body.waiterName && table?.assignedWaiters?.length) {
+    // Nobody was picked and the table has exactly one waiter on duty: the order is theirs.
+    const onDuty = (await onDutyByTable([table._id])).get(String(table._id));
+    if (onDuty?.length === 1) waiter = onDuty[0];
   }
 
+  // The web screen shows a new order before it is saved, under an id it made itself. An id already in
+  // use is refused by the database, so this can never overwrite another order.
+  const clientOrderId = /^[a-f0-9]{24}$/i.test(String(req.body.clientOrderId || "")) ? req.body.clientOrderId : null;
+
   const baseOrderData = {
+    ...(clientOrderId && { _id: clientOrderId }),
     table: table?._id || null,
     tableCode: req.body.tableCode || table?.code || "",
     tableName: req.body.tableName || table?.name || "",
@@ -310,6 +325,7 @@ const createOrder = catchAsync(async (req, res, next) => {
     items,
     notes: String(req.body.notes || "").trim(),
     kotPrinted: Boolean(req.body.kotPrinted),
+    ...(cleanDraftKey(req.body.ticketDraftKey) && { ticketDraftKey: cleanDraftKey(req.body.ticketDraftKey) }),
     hotelRoomNumber: String(req.body.hotelRoomNumber || "").trim(),
     hotelGuestName:  String(req.body.hotelGuestName  || "").trim(),
     hotelBookingId:  req.body.hotelBookingId || null,
@@ -342,6 +358,8 @@ const createOrder = catchAsync(async (req, res, next) => {
     order = await Order.create({ ...baseOrderData, orderNo });
   } catch (firstErr) {
     if (firstErr.code !== 11000) throw firstErr;
+    // The same order sent twice: a new number would not help.
+    if (firstErr.keyPattern?._id) return next(new ErrorHandler("This order has already been saved. Please refresh.", 409));
     const fallbackNo = transferFromOrderNo
       ? await generateTransferOrderNo(transferFromOrderNo)
       : await generateTableOrderNo(tableCode, table?._id || null);
@@ -352,6 +370,13 @@ const createOrder = catchAsync(async (req, res, next) => {
 
   if (table) {
     await recalculateTableTotals(table._id);
+  }
+
+  if (transferFromOrderNo) {
+    await transferTickets(req, transferFromOrderNo, order._id).catch((error) => console.error("[tickets] transfer failed:", error.message));
+  } else if (order.kotPrinted) {
+    // Room service saves its order as already sent to the kitchen.
+    await syncOrderTicketsQuietly(req, order._id);
   }
 
   res.status(201).json({
@@ -374,6 +399,14 @@ const getOrders = catchAsync(async (req, res) => {
   else if (req.query.active === "true") filter.status = { $nin: ["completed", "cancelled"] };
   if (req.query.orderType) filter.orderType = req.query.orderType;
   if (req.query.table) filter.table = req.query.table;
+  // recent=true: the open orders plus those of the last 24 hours, for a screen that shows one table's
+  // sitting and its cancelled or copied KOTs without loading the table's whole history.
+  if (req.query.recent === "true" && !filter.status) {
+    filter.$or = [
+      { status: { $nin: ["completed", "cancelled"] } },
+      { startedAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+    ];
+  }
   if (req.query.search) filter.$text = { $search: String(req.query.search).trim() };
   // An online order nobody has answered yet lives only in the ringing alert (Accept / Reject); it is
   // not an order of the restaurant until it is accepted.
@@ -428,6 +461,8 @@ const updateOrder = catchAsync(async (req, res, next) => {
   delete updates.happyHourOff;
   delete updates.happyHourSnapshot;
   delete updates.happyHourGraceUntil;
+  delete updates.ticketRev;
+  delete updates.ticketDraftKey;
   if (updates.items) {
     const happyHourOff = Boolean(existing.happyHourOff) || (await isTableHappyHourOff(existing.table));
     const graceOn = existing.happyHourGraceUntil > new Date() || (await isTableGraceOn(existing.table));
@@ -462,6 +497,14 @@ const updateOrder = catchAsync(async (req, res, next) => {
 
   if (existing.table && String(existing.table) !== String(order.table?._id)) {
     await recalculateTableTotals(existing.table);
+    // Table transfer / merge: the order's tickets follow it to the new table.
+    if (ticketsEnabled(req)) {
+      await OrderTicket.updateMany({ order: order._id }, { table: order.table?._id || null, tableName: order.tableName || "" });
+    }
+  }
+  // Quantities taken off an order are cancelled on its tickets. New quantities wait for Send KOT.
+  if (updates.items) {
+    await syncOrderTicketsQuietly(req, order._id, { mode: "adjust", reason: String(req.body.editRemark || "").trim() || "Order edited" });
   }
 
   const recounted = updates.items
@@ -536,6 +579,8 @@ const cancelOrder = catchAsync(async (req, res, next) => {
   // truth, so delete it here exactly like clearTable() does, instead of leaving a "cancelled"
   // ticket the KDS board doesn't know how to render.
   await KitchenTicket.deleteMany({ order: order._id });
+  // KOT / BOT documents stay in their registers, marked cancelled.
+  await syncOrderTicketsQuietly(req, order._id, { mode: "adjust", reason: remark });
 
   // Portion Control auto-consumption (brain.md §142) — a cancelled order's already-sent items
   // never actually get served, so void every auto-consumption row this order produced.
@@ -610,6 +655,7 @@ const cancelOrderItem = catchAsync(async (req, res, next) => {
   if (order.table) {
     await recalculateTableTotals(order.table);
   }
+  await syncOrderTicketsQuietly(req, order._id, { mode: "adjust", reason });
 
   res.status(200).json({
     success: true,
@@ -639,6 +685,7 @@ const deleteOrder = catchAsync(async (req, res, next) => {
   // draft orders only", but voiding is a cheap no-op when nothing was ever recorded, so it's a
   // safety net rather than an assumption that a sent order can never reach here.
   await voidAutoConsumption(order._id);
+  await cancelTickets([order._id], "Order discarded", req.user?.name || "");
   await Order.findByIdAndDelete(order._id);
 
   if (order.table) {
@@ -844,6 +891,11 @@ const updateItemNotes = catchAsync(async (req, res, next) => {
 });
 
 module.exports = {
+  // Shared with qrOrderController.js, which creates a table order from a customer's QR order.
+  buildItems,
+  calculateTotals,
+  generateTableOrderNo,
+  recalculateTableTotals,
   updateItemNotes,
   getRunningHappyHour,
   setTableHappyHour,

@@ -1,4 +1,5 @@
 const express = require('express');
+const microCache = require('../middlewares/microCache');
 const router = express.Router();
 const { getKotRegister, getBillingRegister, getCategorySale, getNcReport, getVoidBillReport, getDeletedBillsReport, getDashboardSummary, getDailySalesReport, getWaiterReport, getCashierReport, getCashierCashRecord, saveCashierCashRecord, addCashierPaidOut, getRepeatCustomerReport, getReceiptRegister, getAdvanceReceiptReport, getCashierSummaryReport } = require('../controller/reportController');
 const { getPartyLedger, getPartyLedgerParties, getPartyLedgerSummary, getThirdPartyLedger, getThirdPartyLedgerSummary } = require('../controller/partyLedgerController');
@@ -9,7 +10,19 @@ const { getModifiedBillsReport } = require('../controller/modifiedBillsReportCon
 const { getModifiedKotReport } = require('../controller/modifiedKotReportController');
 const { isAuth } = require('../middlewares/auth');
 const { checkAccess } = require('../middlewares/rbac');
+const { getRestaurantDayEnd } = require('../controller/restaurantDayEndController');
+const { restaurantScope, getGstReportSummary, getGstReportDetails, getGstReportExport, getMissingHsnCsv } = require('../controller/gstReportController');
 const { ROLES } = require('../utils/roles');
+
+// Restaurant Day End: restaurant and bar bills only.
+router.get('/day-end', isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKeys: ['restaurant-report'] }), getRestaurantDayEnd);
+
+// Restaurant GST Reports: the same GSTR-1 style reports as the hotel's, over restaurant and bar bills only.
+const gst = [isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER], { permissionKeys: ['restaurant-report'] }), restaurantScope];
+router.get('/gst/summary', ...gst, getGstReportSummary);
+router.get('/gst/details', ...gst, getGstReportDetails);
+router.get('/gst/export', ...gst, getGstReportExport);
+router.get('/gst/missing-hsn-csv', ...gst, getMissingHsnCsv);
 
 router.get(
   '/kot-register',
@@ -124,6 +137,7 @@ router.get(
   '/dashboard-summary',
   isAuth,
   checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKeys: ['restaurant-report'] }),
+  microCache(10),
   getDashboardSummary
 );
 
@@ -131,6 +145,7 @@ router.get(
   '/daily-sales',
   isAuth,
   checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKeys: ['restaurant-report'] }),
+  microCache(10),
   getDailySalesReport
 );
 
@@ -203,7 +218,7 @@ router.get(
   getModifiedBillsReport
 );
 
-// Modified KOT Report (2026-11-24) — KOT edits and cancels with user + remark.
+// Modified Orders Report (2026-11-24) — order / KOT / BOT edits and cancels with user + remark.
 router.get(
   '/modified-kot-report',
   isAuth,

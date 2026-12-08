@@ -321,7 +321,9 @@ function getReservationTimestamp(res) {
 
   // Format table name & area subtitle
   const tableName = table.name || table.code || 'T1';
-  const areaLabel = `${table.area || 'Dining'} · ${table.seats || 4}s`;
+  const waiterNames = (table.assignedWaiters || []).map((waiter) => waiter.name.split(' ')[0]).filter(Boolean);
+  const waiterLabel = waiterNames.length > 1 ? `${waiterNames[0]} +${waiterNames.length - 1}` : waiterNames[0];
+  const areaLabel = [table.area || 'Dining', `${table.seats || 4}s`, waiterLabel].filter(Boolean).join(' · ');
 
   // Chef Hat SVG Icon matching the screenshot
   const ChefHatIcon = (
@@ -747,7 +749,7 @@ function getReservationTimestamp(res) {
               </IconButton>
             </>
           ) : isAvailable ? (
-            /* Available: Add KOT Primary Action + Reservation Action + 3-Dot */
+            /* Available: New Order Primary Action + Reservation Action + 3-Dot */
             <>
               <Button
                 variant="outlined"
@@ -778,7 +780,7 @@ function getReservationTimestamp(res) {
                   }
                 }}
               >
-                Add KOT
+                New Order
               </Button>
 
               <Tooltip title="Reserve Table">
@@ -826,7 +828,7 @@ function getReservationTimestamp(res) {
               </IconButton>
             </>
           ) : isReserved ? (
-            /* Reserved: Add KOT Primary Action + Quick Plus + 3-Dot */
+            /* Reserved: New Order Primary Action + Quick Plus + 3-Dot */
             <>
               <Button
                 variant="outlined"
@@ -856,7 +858,7 @@ function getReservationTimestamp(res) {
                   }
                 }}
               >
-                Add KOT
+                New Order
               </Button>
 
               <Tooltip title="Add New Reservation">
@@ -936,7 +938,7 @@ function getReservationTimestamp(res) {
                   }
                 }}
               >
-                Table Ops
+                {isBillPrinted && !isSplitPrinted ? 'Settle Bill' : 'Table Ops'}
               </Button>
 
               {isBillPrinted ? (

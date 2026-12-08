@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../auth/auth_state.dart';
 import '../../online_orders/online_orders_state.dart';
+import '../../qr_orders/qr_orders_state.dart';
 
 /// More hub — native grouped lists (Settings-style), not a web dashboard
 /// grid. Profile hero on top, then one white card per section with
@@ -19,6 +20,7 @@ class MoreScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final waiting = ref.watch(onlineAlertProvider.select((s) => s.orders.length));
+    final fromTables = ref.watch(qrAlertProvider.select((s) => s.waiting));
     bool open(String route) {
       final g = gateForPath(route);
       return user == null || g == null || user.allows(g);
@@ -31,6 +33,9 @@ class MoreScreen extends ConsumerWidget {
           if (open('/pos'))
             _M('POS Counter', 'Fast billing terminal',
                 Icons.point_of_sale_rounded, '/pos'),
+          if (open('/qr-orders'))
+            _M('QR Table Orders', fromTables > 0 ? '$fromTables waiting' : 'Orders and calls from guests',
+                Icons.qr_code_2_rounded, '/qr-orders'),
           if (open('/online-orders'))
             _M('Online Orders', waiting > 0 ? '$waiting new order${waiting == 1 ? '' : 's'} waiting' : 'Zomato & Swiggy orders',
                 Icons.delivery_dining_rounded, '/online-orders'),

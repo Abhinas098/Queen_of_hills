@@ -29,9 +29,6 @@ export default function CompanySelector() {
   const [inputValue, setInputValue] = useState('');
   const debounceRef = useRef(null);
 
-  // Only render for super admin
-  if (!user?.isSuperAdmin) return null;
-
   const fetchCompanies = async (search = '') => {
     setLoading(true);
     try {
@@ -47,8 +44,11 @@ export default function CompanySelector() {
   };
 
   useEffect(() => {
-    fetchCompanies();
-  }, []);
+    if (user?.isSuperAdmin) fetchCompanies();
+  }, [user?.isSuperAdmin]);
+
+  // Only render for super admin — after all hooks, so hook order never changes.
+  if (!user?.isSuperAdmin) return null;
 
   const handleInputChange = (_, value) => {
     setInputValue(value);

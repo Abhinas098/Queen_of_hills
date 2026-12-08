@@ -1,6 +1,7 @@
 const StaffMember = require("../models/StaffMember");
 const User = require("../models/User");
 const DesignationMaster = require("../models/DesignationMaster");
+const RestaurantTable = require("../models/RestaurantTable");
 const catchAsync = require("../middlewares/catchAyncError");
 const ErrorHandler = require("../middlewares/errorHandler");
 const { normalizeRole, ROLES } = require("../utils/roles");
@@ -120,6 +121,19 @@ function mergeStaffWithUser(staffMember, user) {
   };
 }
 
+// The tables chosen on the staff form. Only a waiter holds tables; any other role gives them all up.
+// `tableIds` left out means "leave the assignment as it is".
+async function saveStaffTables(staffId, role, tableIds) {
+  if (normalizeRole(role) !== ROLES.WAITER) {
+    await RestaurantTable.updateMany({ assignedWaiters: staffId }, { $pull: { assignedWaiters: staffId } });
+    return;
+  }
+  if (!Array.isArray(tableIds)) return;
+  const ids = tableIds.filter((id) => /^[a-f0-9]{24}$/i.test(String(id)));
+  await RestaurantTable.updateMany({ assignedWaiters: staffId, _id: { $nin: ids } }, { $pull: { assignedWaiters: staffId } });
+  if (ids.length) await RestaurantTable.updateMany({ _id: { $in: ids }, isActive: true }, { $addToSet: { assignedWaiters: staffId } });
+}
+
 const getNextEmpId = catchAsync(async (req, res) => {
   const staffCodes = await StaffMember.find({ employeeCode: { $regex: /^EMP\d+$/i }, active: true })
     .select("employeeCode").lean();
@@ -185,6 +199,8 @@ const createStaffMember = catchAsync(async (req, res, next) => {
     role,
   });
 
+  await saveStaffTables(staffMember._id, role, req.body.tableIds);
+
   res.status(201).json({
     success: true,
     status: 201,
@@ -210,6 +226,14 @@ const getStaffMembers = catchAsync(async (req, res) => {
 
   const staffMembers = await StaffMember.find(filter).sort({ role: 1, name: 1 });
   const staffByPhone = new Map(staffMembers.map((entry) => [String(entry.phoneNumber || "").trim(), entry]));
+  // One read for the employee codes, instead of one query per user inside the loop below.
+  const codes = [...new Set(users.map((user) => String(user.empId || "").trim().toUpperCase()).filter(Boolean))];
+  const staffByCode = new Map();
+  if (codes.length) {
+    for (const entry of await StaffMember.find({ employeeCode: { $in: codes }, active: true })) {
+      if (!staffByCode.has(entry.employeeCode)) staffByCode.set(entry.employeeCode, entry);
+    }
+  }
 
   for (const user of users) {
     const phoneNumber = String(user.phone || "").trim();
@@ -217,7 +241,7 @@ const getStaffMembers = catchAsync(async (req, res) => {
     let staffMember = staffByPhone.get(phoneNumber);
 
     if (!staffMember && empId) {
-      staffMember = await StaffMember.findOne({ employeeCode: empId, active: true });
+      staffMember = staffByCode.get(empId) || null;
       if (staffMember) {
         staffByPhone.set(phoneNumber, staffMember);
       }
@@ -235,6 +259,7 @@ const getStaffMembers = catchAsync(async (req, res) => {
       });
       staffMembers.push(staffMember);
       staffByPhone.set(phoneNumber, staffMember);
+      if (empId) staffByCode.set(empId, staffMember);
       continue;
     }
 
@@ -332,6 +357,8 @@ const updateStaffMember = catchAsync(async (req, res, next) => {
     role: nextRole,
   });
 
+  await saveStaffTables(staffMember._id, nextRole, req.body.tableIds);
+
   res.status(200).json({
     success: true,
     status: 200,
@@ -343,6 +370,8 @@ const updateStaffMember = catchAsync(async (req, res, next) => {
 const deleteStaffMember = catchAsync(async (req, res, next) => {
   const staffMember = await StaffMember.findByIdAndUpdate(req.params.id, { active: false }, { new: true });
   if (!staffMember) return next(new ErrorHandler("Staff member not found", 404));
+
+  await RestaurantTable.updateMany({ assignedWaiters: staffMember._id }, { $pull: { assignedWaiters: staffMember._id } });
 
   const user = await findLinkedUser({
     phoneNumber: String(staffMember.phoneNumber || "").trim(),

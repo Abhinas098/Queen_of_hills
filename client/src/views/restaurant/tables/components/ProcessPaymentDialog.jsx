@@ -72,6 +72,8 @@ import { formatCurrency, printReceiptInBrowser, tableIsBar, withAbsoluteLogo, ha
 import { fetchNextBillNo, fetchCompanyLookup, fetchCustomerAccountBalance } from '../../../../api/restaurant';
 import { checkPinelabsConfig, initiatePinelabs, pollPinelabsStatus, cancelPinelabs } from '../../../../api/pinlabsPayment';
 import BillReceiptDialog from './BillReceiptDialog';
+import QrPaymentNote, { useQrPaymentNote } from './QrPaymentNote';
+import { ticketCount, TicketChip, TicketList, ticketsOfLine, useOrderTickets } from './TicketHistory';
 import { itemDiscountKeys, restoredItemDiscounts, savedItemDiscounts } from '../itemDiscountDraft';
 import { formatInput, formatName, formatPhone, formatSentences } from '../customerInput';
 import { computeRestaurantTax } from '../restaurantTax';
@@ -222,6 +224,7 @@ export default function ProcessPaymentDialog({
   // it here stops the reopened dialog from burning a fresh number off the shared sequence for a
   // bill that was already handed to the guest.
   initialBillNo = '',
+  billPart = '',
   onDiscountChange = null,
   // Room Service order-time Dine/Bar hint (2026-08-10) — pre-fills rsBarBillChoice below from
   // whatever the staff picked in OrderPanel while adding items, so they don't have to re-pick the
@@ -267,6 +270,11 @@ export default function ProcessPaymentDialog({
   // Payment Date default source (2026-10-29, user-reported bug) — the server's own business date
   // (verified store path, same as DayEndReport.jsx), not the browser's local/UTC clock.
   const businessDateToday = useSelector((s) => s.businessDate.date);
+  const botEnabled = !!printConfig?.botEnabled;
+  // Separate KOT / BOT: food and drinks carry their own numbers, shown in place of the order number.
+  const tickets = useOrderTickets(open && botEnabled, tableOrders, orderItems.map((item) => `${item.itemId}:${item.quantity}`).join(','));
+  const ticketed = tickets.length > 0;
+  const qrNote = useQrPaymentNote(open && !!printConfig?.qrOrderingEnabled, tableOrders);
   const gstRegistered = !!(printConfig?.gstRegistered);
   const vatRegistered = !!(printConfig?.vatRegistered);
   const whiteBillEnabled = !!(printConfig?.whiteBillEnabled);
@@ -1210,7 +1218,9 @@ export default function ProcessPaymentDialog({
   const ensureBillNo = async () => {
     if (billNo) return billNo;
     try {
-      const no = await fetchNextBillNo({ isBar: orderType === 'bar' || tableIsBar(table) || (orderType === 'room-service' && rsBarBillChoice) });
+      // A part bill takes its series from what it covers: the bar bill from the bar series.
+      const isBar = billPart ? billPart === 'bar' : orderType === 'bar' || tableIsBar(table) || (orderType === 'room-service' && rsBarBillChoice);
+      const no = await fetchNextBillNo({ isBar });
       setBillNo(no);
       onBillNoReserved?.(no);
       return no;
@@ -1529,6 +1539,9 @@ export default function ProcessPaymentDialog({
   );
 
   // ── Step 0: Bill Review ──
+  // Per Item adds a column, so HSN gives up its room; with no HSN on the bill there is no column at all.
+  const showHsn = discountTab !== 1 && adjustedRows.some((row) => row.hsn);
+
   const renderBillReview = () => (
     <Stack spacing={1.5}>
       {/* ── KOT History ── */}
@@ -1549,10 +1562,10 @@ export default function ProcessPaymentDialog({
           <Stack direction="row" spacing={1} alignItems="center">
             <HistoryRoundedIcon sx={{ color: '#6366f1', fontSize: 18 }} />
             <Typography variant="subtitle2" fontWeight={700} sx={{ color: '#1e293b' }}>
-              KOT History
+              {botEnabled ? 'KOT / BOT History' : 'KOT History'}
             </Typography>
             <Chip
-              label={`${kotGroups.length} KOT${kotGroups.length !== 1 ? 's' : ''}`}
+              label={ticketed ? ticketCount(tickets) : `${kotGroups.length} KOT${kotGroups.length !== 1 ? 's' : ''}`}
               size="small"
               sx={{ height: 20, fontSize: 10, fontWeight: 700, bgcolor: 'rgba(99,102,241,0.12)', color: '#6366f1' }}
             />
@@ -1563,7 +1576,8 @@ export default function ProcessPaymentDialog({
         </Stack>
 
         <Collapse in={kotHistoryOpen}>
-          <Stack spacing={0} divider={<Divider />}>
+          {ticketed && <TicketList tickets={tickets} />}
+          <Stack spacing={0} divider={<Divider />} sx={ticketed ? { display: 'none' } : undefined}>
             {kotGroups.map(({ kotNo, items }) => {
               const order = kotOrderMap[kotNo];
               const orderDate = order?.sentAt || order?.startedAt || order?.createdAt;
@@ -1640,18 +1654,17 @@ export default function ProcessPaymentDialog({
           Bill History
         </Typography>
         <TableContainer sx={{ maxHeight: 300, borderRadius: 2, border: '1px solid rgba(148,163,184,0.2)' }}>
-          <Table size="small" stickyHeader sx={discountTab === 1 ? { '& .MuiTableCell-root': { px: 0.75 } } : undefined}>
+          {/* Narrow cells and the number under the item, so every column fits without scrolling sideways. */}
+          <Table size="small" stickyHeader sx={{ '& .MuiTableCell-root': { px: 0.75 }, '& .MuiTableCell-root:first-of-type': { pl: 1.25 }, '& .MuiTableCell-root:last-of-type': { pr: 1.25 } }}>
             <TableHead>
               <TableRow>
                 {[
-                  { label: 'S.No',   width: 48,  align: 'left'   },
-                  { label: 'KOT No', width: null, align: 'left'  },
-                  { label: 'Item',   width: null, align: 'left'  },
-                  // Per Item adds a column, so HSN gives up its room to the item name.
-                  ...(discountTab === 1 ? [] : [{ label: 'HSN', width: 72, align: 'left' }]),
-                  { label: 'Qty',    width: 52,  align: 'center' },
-                  { label: 'Rate',   width: 76,  align: 'right'  },
-                  { label: 'Amount', width: 90,  align: 'right'  },
+                  { label: '#',      width: 32,  align: 'left'   },
+                  { label: botEnabled ? 'Item · KOT / BOT No' : 'Item · KOT No', width: null, align: 'left' },
+                  ...(showHsn ? [{ label: 'HSN', width: 64, align: 'left' }] : []),
+                  { label: 'Qty',    width: 40,  align: 'center' },
+                  { label: 'Rate',   width: 72,  align: 'right'  },
+                  { label: 'Amount', width: 82,  align: 'right'  },
                   ...(discountTab === 1 ? [{ label: 'Disc %', width: 76, align: 'center' }] : [])
                 ].map(({ label, width, align }) => (
                   <TableCell
@@ -1675,17 +1688,15 @@ export default function ProcessPaymentDialog({
                     }}
                   >
                     <TableCell sx={{ py: 0.75, color: '#94a3b8', fontSize: 12 }}>{row._sl}</TableCell>
-                    <TableCell sx={{ py: 0.75 }}>
-                      {iIdx === 0 ? (
-                        <Chip
-                          label={kotNo}
-                          size="small"
-                          sx={{ height: 20, fontSize: 10, fontWeight: 700, bgcolor: 'rgba(99,102,241,0.1)', color: '#6366f1' }}
-                        />
-                      ) : null}
+                    <TableCell sx={{ py: 0.75, fontWeight: 600, color: '#1e293b', overflowWrap: 'anywhere' }}>
+                      {row.name}
+                      <Stack direction="row" flexWrap="wrap" useFlexGap spacing={0.5} sx={{ mt: 0.25 }}>
+                        {ticketed
+                          ? ticketsOfLine(tickets, kotOrderMap[kotNo], row).map((ticket) => <TicketChip key={ticket.id} ticket={ticket} />)
+                          : iIdx === 0 && <TicketChip ticket={{ ticketNo: kotNo }} />}
+                      </Stack>
                     </TableCell>
-                    <TableCell sx={{ py: 0.75, fontWeight: 500, color: '#1e293b' }}>{row.name}</TableCell>
-                    {discountTab !== 1 && <TableCell sx={{ py: 0.75 }} style={{ color: '#475569', fontSize: 11 }}>{row.hsn || '—'}</TableCell>}
+                    {showHsn && <TableCell sx={{ py: 0.75 }} style={{ color: '#475569', fontSize: 11 }}>{row.hsn || '—'}</TableCell>}
                     <TableCell align="center" sx={{ py: 0.75, color: '#000', fontWeight: 600 }}>{row.quantity}</TableCell>
                     <TableCell align="right" sx={{ py: 0.75 }} style={{ color: '#000', fontSize: 12, fontWeight: 600 }}>
                       ₹{(row.price || 0).toFixed(2)}
@@ -1732,7 +1743,7 @@ export default function ProcessPaymentDialog({
               )}
               <TableRow sx={{ bgcolor: 'rgba(30,41,59,0.04)' }}>
                 <TableCell
-                  colSpan={discountTab === 1 ? 5 : 6}
+                  colSpan={showHsn ? 5 : 4}
                   align="right"
                   sx={{ py: 1, fontWeight: 700, color: '#000', fontSize: 12, borderTop: '2px solid rgba(148,163,184,0.2)' }}
                 >
@@ -2080,6 +2091,20 @@ export default function ProcessPaymentDialog({
       {/* Bill Summary recap removed (2026-11-19, UI only) — moved into the header bar above
           (same Subtotal/tax/Grand Total numbers), so this panel no longer repeats it. */}
 
+      <QrPaymentNote
+        note={qrNote}
+        selected={isSplit ? '' : selectedMethod}
+        onChoose={(method) => {
+          setSelectedMethod(method);
+          setIsSplit(false);
+        }}
+        onUseRef={(ref) => {
+          setSelectedMethod('upi');
+          setIsSplit(false);
+          setUpiTransactionId(ref);
+        }}
+      />
+
       {/* BTC validation warning */}
       {isBtcMode && !btcCustomerValid && (
         <Alert
@@ -2158,6 +2183,11 @@ export default function ProcessPaymentDialog({
                   sx={{ color: isSelected ? method.color : '#334155', textAlign: 'left', lineHeight: 1.2, fontSize: 12.5, minWidth: 0 }}
                 >
                   {method.label}
+                  {qrNote?.payBy === method.id && (
+                    <Box component="span" sx={{ display: 'block', fontSize: 10.5, fontWeight: 800, color: method.color }}>
+                      Guest&apos;s choice
+                    </Box>
+                  )}
                 </Typography>
                 {isSelected && (
                   <Box
@@ -2879,7 +2909,7 @@ export default function ProcessPaymentDialog({
         }
       }}
       PaperProps={{
-        sx: { borderRadius: isMobile ? 0 : 4, height: isMobile ? '100vh' : '96vh', maxHeight: isMobile ? '100vh' : '96vh', width: isMobile ? '100%' : '98vw', maxWidth: isMobile ? '100%' : '98vw', m: isMobile ? 0 : 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }
+        sx: { p: 0, borderRadius: isMobile ? 0 : 4, height: isMobile ? '100vh' : '96vh', maxHeight: isMobile ? '100vh' : '96vh', width: isMobile ? '100%' : '98vw', maxWidth: isMobile ? '100%' : '98vw', m: isMobile ? 0 : 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }
       }}
     >
       {/* ── Header ── */}
@@ -2902,7 +2932,7 @@ export default function ProcessPaymentDialog({
               <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.55)' }}>
                 {orderItems.length} item{orderItems.length !== 1 ? 's' : ''}
                 {' · '}
-                {(tableOrders?.length || 0)} KOT{(tableOrders?.length || 0) !== 1 ? 's' : ''}
+                {ticketed ? ticketCount(tickets) : `${tableOrders?.length || 0} KOT${(tableOrders?.length || 0) !== 1 ? 's' : ''}`}
               </Typography>
               {billNo && (
                 <Chip
@@ -3005,7 +3035,7 @@ export default function ProcessPaymentDialog({
             gap: 1.5,
             height: { lg: '100%' },
             alignItems: { xs: 'start', lg: 'stretch' },
-            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1.45fr) minmax(0, 0.95fr) minmax(0, 1.25fr)' },
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 1.2fr)' },
             gridTemplateRows: { lg: 'minmax(0, 1fr)' },
             '& > *': { minWidth: 0, minHeight: 0, overflowY: { lg: 'auto' } },
             // Thin scrollbars, so a column that scrolls loses little width.
@@ -3278,7 +3308,7 @@ export default function ProcessPaymentDialog({
       // Original/Duplicate Bill Watermark (2026-11-29) — table.billPrinted is the existing transient
       // flag (reset when the table clears) already used to fix Bill Generated Date on first print;
       // reused here as "has Print Final Bill already been clicked once for this occupancy".
-      billAlreadyPrinted={billPrintedBefore || !!table?.billPrinted}
+      billAlreadyPrinted={billPrintedBefore || (!billPart && !!table?.billPrinted)}
       onPrinted={() => { if (!billPreviewWhiteMode && !billPreviewNcMode) onBillCopyPrinted?.(); }}
       receiptLabel={billNo}
       discountAmount={overallDiscAmt}

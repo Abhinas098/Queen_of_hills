@@ -4,6 +4,7 @@
 import { fetchKotNumber } from '../../../api/kotNumber';
 import { fetchRestaurantData } from '../../../store/slices/restaurant';
 import { printAsBrowser, printJobsDirect, withAbsoluteLogo } from '../tables/utils';
+import { fetchTicketSlips, isSavedId } from '../tables/ticketPrint';
 import { expandCombosForKot, mergeKotLines } from '../tables/comboKot';
 import { planReceipts } from '../printing/printPlan';
 import { addNotice, connectedCounters, deviceCounter, getPrintState, needsCounterChoice, refreshPrintOverview } from '../printing/printAgentStore';
@@ -47,7 +48,7 @@ function counterOrNotice(rule, title, configs) {
 }
 
 function sendKot(config, order, rule, requestKey) {
-  const title = ['KOT', config.tableName].join(' · ');
+  const title = [config.ticketKind || 'KOT', config.tableName].join(' · ');
   const counter = counterOrNotice(rule, title, [config]);
   if (!counter) return;
   if (rule.kot === 'off') return;
@@ -159,6 +160,22 @@ async function kotConfig(order, { store, printConfig, userName, reprint }) {
   };
 }
 
+// With separate KOT / BOT the food and the drinks each print as their own numbered ticket. If the
+// numbers cannot be fetched, one ordinary kitchen ticket prints: the kitchen is never held up.
+async function sendKots(order, rule, context, requestKey) {
+  const config = await kotConfig(order, context);
+  const orderId = String(order.id || order._id || '');
+  let slips = [];
+  if (context.printConfig?.botEnabled && isSavedId(orderId)) {
+    slips = await fetchTicketSlips(config, { orderIds: [orderId] }, { reprint: context.reprint }).catch((error) => {
+      console.error('[Print] KOT / BOT not received:', error);
+      return [];
+    });
+  }
+  if (!slips.length) sendKot(config, order, rule, requestKey);
+  else slips.forEach((slip) => sendKot(slip, order, rule, requestKey && `${requestKey}-${slip.ticketNo.replace(/\//g, '-')}`));
+}
+
 const paymentLine = (order) => {
   if (order.paymentMode === 'prepaid') return `Paid via Online [${plain(order.source)}]`;
   return order.paymentMode === 'cod' ? 'Cash on Delivery - Collect' : '';
@@ -219,7 +236,7 @@ export async function printAcceptedOrder(order, context) {
   if (!rule) return false;
   if (rule.autoKot) {
     try {
-      sendKot(await kotConfig(order, { ...context, reprint: false }), order, rule, `k-${order.id}`);
+      await sendKots(order, rule, { ...context, reprint: false }, `k-${order.id}`);
     } catch (error) {
       failed(`KOT · ${order.orderNo}`, error);
     }
@@ -246,7 +263,7 @@ export async function printOrderKot(order, context, { reprint = true } = {}) {
     return;
   }
   try {
-    sendKot(await kotConfig(order, { ...context, reprint }), order, rule);
+    await sendKots(order, rule, { ...context, reprint });
   } catch (error) {
     failed(`KOT · ${order.orderNo}`, error);
   }

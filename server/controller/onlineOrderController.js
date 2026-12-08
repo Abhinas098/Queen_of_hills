@@ -4,11 +4,12 @@ const ErrorHandler = require("../middlewares/errorHandler");
 const Order = require("../models/Order");
 const MenuItem = require("../models/MenuItem");
 const KitchenTicket = require("../models/KitchenTicket");
+const { syncOrderTicketsQuietly } = require("../utils/ticketDocuments");
 const PosTransaction = require("../models/PosTransaction");
 const OnlineOrderSetting = require("../models/OnlineOrderSetting");
 const AggregatorOrder = require("../models/AggregatorOrder");
 const AggregatorItemMap = require("../models/AggregatorItemMap");
-const { generateTicketNo, buildUnsyncedItems } = require("./kitchenController");
+const { generateTicketNo, buildUnsyncedItems, markDrinkLines } = require("./kitchenController");
 const { checkoutOrder, drawBillNo } = require("./posController");
 const { recordAutoConsumption } = require("../utils/autoPortionConsumption");
 const { batchMenuData, buildTaxedItems } = require("../utils/restaurantBillItems");
@@ -162,7 +163,7 @@ const acceptOnlineOrder = catchAsync(async (req, res) => {
           area: "Online",
           orderType: order.orderType,
           status: "cooking",
-          items: unsyncedItems,
+          items: await markDrinkLines(req, unsyncedItems),
           sentAt: new Date(),
           sentByName: req.user?.name || "",
         });
@@ -171,6 +172,7 @@ const acceptOnlineOrder = catchAsync(async (req, res) => {
         order.items = nextOrderItems;
         await order.save();
         await recordAutoConsumption({ order, sentItems: unsyncedItems, req });
+        await syncOrderTicketsQuietly(req, order._id);
       }
     } catch (err) {
       kitchenWarning = "Order accepted, but the kitchen ticket could not be created. Send the KOT from the order.";

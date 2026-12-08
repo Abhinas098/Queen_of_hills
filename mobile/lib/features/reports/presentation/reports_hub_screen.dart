@@ -20,6 +20,10 @@ class ReportsHubScreen extends ConsumerWidget {
         'items': [
           _R('Billing Register', 'All settled & pending bills',
               Icons.receipt_long_rounded, '/reports/billing'),
+          _R('BOT Register', 'Bar order tickets', Icons.local_bar_rounded, '/reports/bot-register'),
+          _R('Food Billing Register', 'Food bills only', Icons.restaurant_rounded, '/reports/food-billing'),
+          _R('Liquor Billing Register', 'Liquor bills only', Icons.wine_bar_rounded, '/reports/liquor-billing'),
+          _R('Online Orders Report', 'Zomato / Swiggy', Icons.delivery_dining_rounded, '/reports/online-orders-report'),
           _R('KOT Register', 'Kitchen tickets fired',
               Icons.soup_kitchen_rounded, '/reports/kot'),
           _R('Cancel KOT Report', 'Full + item cancellations',
@@ -39,10 +43,15 @@ class ReportsHubScreen extends ConsumerWidget {
       {
         'title': 'SALES',
         'items': [
+          _R('Restaurant Day End', 'Sales, taxes and collections',
+              Icons.nightlight_round, '/reports/day-end'),
+          _R('GST Report', 'Restaurant GST summary',
+              Icons.percent_rounded, '/reports/gst'),
           _R('Sale Dashboard', 'Channels & categories',
               Icons.dashboard_rounded, 'sale-dashboard'),
           _R('Daily Sales Report', 'Day-wise MTD/APD trend',
               Icons.calendar_month_rounded, 'daily-sales'),
+          _R('All Item Sales', 'Every item sold', Icons.list_alt_rounded, 'all-item-sale'),
           _R('Food Sale', 'Food category', Icons.lunch_dining_rounded,
               'food-sale'),
           _R('Beverage Sale', 'Beverages', Icons.local_cafe_rounded,

@@ -12,6 +12,9 @@ import '../../../shared/widgets/states.dart';
 import '../../auth/auth_state.dart';
 import '../../kitchen/data/ops_models.dart';
 import '../staff_roles.dart';
+import '../../tables/floor_state.dart';
+import '../../tables/table_order.dart';
+import '../../tables/presentation/assign_chips.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../shared/widgets/app_sheet.dart';
 
@@ -336,6 +339,8 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
         if (empId.text.isEmpty) empId.text = v;
       }).catchError((_) {});
     }
+    // Null until the tables are changed here, so saving a profile never undoes an assignment.
+    Set<String>? tableIds;
     Widget lbl(String t) =>
         FieldLabel(t, padding: const EdgeInsets.only(bottom: 4, top: 10));
     showAppSheet(
@@ -413,6 +418,21 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                           onPressed: () =>
                               setS(() => showPw = !showPw),
                         ))),
+                if (role == 'waiter')
+                  Consumer(builder: (_, sheetRef, _) {
+                    final tables = sortFloorTables(sheetRef.watch(floorProvider).tables);
+                    if (tables.isEmpty) return const SizedBox.shrink();
+                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      lbl('Tables (optional)'),
+                      AssignChips(
+                        options: [for (final t in tables) (id: t.id, label: t.name.isEmpty ? t.code : t.name)],
+                        selected: tableIds ?? {for (final t in tables) if (s != null && t.looksAfter(s.id)) t.id},
+                        onChanged: (v) => setS(() => tableIds = v),
+                        empty: 'No tables created yet.',
+                      ),
+                      const Text('This waiter gets the alerts of these tables.', style: AppText.caption),
+                    ]);
+                  }),
                 const SizedBox(height: 16),
                 FilledButton(
                   onPressed: () async {
@@ -447,6 +467,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         'role': role,
                         'department': d,
                         if (password.text.isNotEmpty) 'password': password.text,
+                        if (role == 'waiter' && tableIds != null) 'tableIds': tableIds!.toList(),
                       };
                       if (s == null) {
                         await repo.createStaff({
@@ -458,6 +479,7 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                         await repo.updateStaff(s.id, body);
                       }
                       ref.invalidate(_staffProvider);
+                      if (ref.exists(floorProvider)) ref.read(floorProvider.notifier).load();
                       if (ctx.mounted) Navigator.of(ctx).pop();
                     } catch (err) {
                       if (ctx.mounted) showAppSnack(ctx, errorMessage(err), error: true);

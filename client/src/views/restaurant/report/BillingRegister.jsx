@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
@@ -15,6 +15,7 @@ import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
 import FilterAltOffRoundedIcon from '@mui/icons-material/FilterAltOffRounded';
 import HotelRoundedIcon from '@mui/icons-material/HotelRounded';
 import LocalPrintshopRoundedIcon from '@mui/icons-material/LocalPrintshopRounded';
+import LockRoundedIcon from '@mui/icons-material/LockRounded';
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import PaymentRoundedIcon from '@mui/icons-material/PaymentRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
@@ -79,6 +80,9 @@ import { fetchCheckedInBookings, fetchBookingById } from '../../../api/hotel';
 import { markTransactionFinalPrinted, markTransactionBillCopyPrinted, sendBillWhatsappById, sendBillEmailById } from '../../../api/restaurant';
 import useReceiptPreview from './useReceiptPreview';
 import { printReceiptInBrowser, printA4ReceiptInBrowser, withAbsoluteLogo, discountTitle } from '../tables/utils';
+import { buildReceiptConfig, billDateOf, fmtTime, tableDisplayName } from './billReceiptConfig';
+
+export { buildReceiptConfig };
 import { exportReportToExcel } from '../../../utils/reportExport';
 import ReportExportSendButton from '../components/ReportExportSendButton';
 import { EINVOICE_FILTER_OPTIONS, matchesEinvoiceFilter, isBarBill } from '../../../utils/einvoiceFilter';
@@ -88,6 +92,7 @@ import EditLogDialog from '../../../ui-component/EditLogDialog';
 import EditBillDiscount from './EditBillDiscount';
 import { discountState, emptyDiscountForm } from './billDiscountForm';
 import useAuth from '../../../hooks/useAuth';
+import { fetchVerifyPreview, verifyBill } from '../../../api/billVerify';
 import GstinField from '../../../ui-component/GstinField';
 import { normalizeRole, hasPermission } from '../../../utils/accessControl';
 
@@ -95,24 +100,11 @@ function fmt(d) {
   if (!d) return '—';
   return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
-function fmtTime(d) {
-  if (!d) return '—';
-  return new Date(d).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-}
 // Bill Date edit (2026-08-12) — YYYY-MM-DD in the browser's local calendar day, for pre-filling
 // the date picker. Distinct from fmt()'s DD/MM/YYYY display format above. 'en-CA' is the standard
 // trick for this (same convention as server/utils/businessDate.js's todayIST()).
 function toLocalISODate(d) {
   return new Date(d).toLocaleDateString('en-CA');
-}
-// Bill Date display (2026-08-13, agent.md) — the register's "Date" column, CSV export, and
-// reprint must all show the editable businessDate (falls back to paidAt-derived row.date for
-// bills predating the field), so a Bill Date correction is actually visible where staff look for
-// it — not just stored invisibly. businessDate is a YYYY-MM-DD string (no time-of-day), so this
-// is only ever used for the DATE portion; time-of-day fields (fmtTime) still read the real
-// timestamp and are untouched by this.
-function billDateOf(row) {
-  return row.businessDate ? `${row.businessDate}T00:00:00` : row.date;
 }
 function rupee(n) {
   if (!n || n === 0) return '—';
@@ -180,11 +172,6 @@ const PM_COLOR = {
   due:    { color: '#D97706', bg: '#FFFBEB', border: '#FDE68A' },
 };
 
-function tableDisplayName(row) {
-  const primary = row.tableName || row.tableCode || '—';
-  if (!row.mergedTableNames || !row.mergedTableNames.length) return primary;
-  return [primary, ...row.mergedTableNames].filter(Boolean).join('+');
-}
 
 // Payment mode label for the Settlement column (Sinclairs point 44) — "Cash", "UPI", "Card",
 // "BTC", "Bank Transfer", "Split: Cash + UPI"... Absent (empty string) when the row has no method.
@@ -238,123 +225,6 @@ function paymentDetailText(row) {
   return legLine(row.paymentMethod, details);
 }
 
-// Exported (2026-08-20) so the Consolidated Billing Report (Hotel MIS) can reuse the exact same
-// receipt-shape mapping for restaurant rows instead of re-deriving it a second time.
-// printConfig (2026-09-22 fix) — buildThermalReceiptHtml/buildA4PageHtml (tables/utils.js) read
-// reviewQrEnabled/reviewQrImage/hideHsnOnBillEnabled/kotShortNameEnabled as TOP-LEVEL config keys,
-// not nested under `restaurant` — every call site here used to only pass `restaurant:
-// withAbsoluteLogo(printConfig)`, so these toggles silently never took effect on any reprint/
-// settle/preview print from Billing Register (the live print path, BillReceiptDialog.jsx, already
-// read them correctly — this was a reprint-only gap). Grepped every buildReceiptConfig call site
-// (BillingRegister.jsx ×2, ConsolidatedBillingReport.jsx ×1) — all three now pass printConfig.
-export function buildReceiptConfig(row, gstRegistered = false, vatRegistered = false, printConfig = null) {
-  // The platform pays the GST on a Zomato / Swiggy sale: no tax rows at all on its receipt.
-  if (row.taxPaidByPlatform) {
-    gstRegistered = false;
-    vatRegistered = false;
-  }
-  const now = new Date(billDateOf(row) || Date.now());
-  const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const timeStr = fmtTime(row.departureTime || row.date);
-
-  const items = row.orderItems && row.orderItems.length > 0
-    ? row.orderItems
-    : (() => {
-        const rawParticulars = row.particulars && row.particulars !== '—' ? row.particulars : '';
-        return rawParticulars
-          ? rawParticulars.split(',').map((name) => ({ name: name.trim(), quantity: 1, price: 0, lineTotal: 0 }))
-          : [];
-      })();
-
-  // Sum of raw item lineTotals (unitPrice × qty, pre-any-discount)
-  const itemsTotal = items.reduce((s, i) => s + (Number(i.lineTotal) || 0), 0);
-  // storedSubtotal = postDiscSubtotal on new bills; equals raw on old bills
-  const storedSubtotal = row.subtotal || 0;
-  const hasItemData    = itemsTotal > 0;
-  const displaySubtotal = hasItemData ? itemsTotal : storedSubtotal;
-  // Implied discount from the gap between raw items and stored subtotal
-  const impliedDiscount = hasItemData ? Math.max(0, +(itemsTotal - storedSubtotal).toFixed(2)) : 0;
-  // Fall back to row.discountAmount for old bills where storedSubtotal was raw (gap = 0)
-  const displayDiscount = Math.max(impliedDiscount, row.discountAmount || 0);
-
-  const scPct = row.serviceCharge > 0 && storedSubtotal > 0
-    ? Math.round(row.serviceCharge / storedSubtotal * 1000) / 10  // 1-decimal %
-    : 0;
-
-  const grandTotalRounded = Math.round(row.amount || 0);
-  const roundOff = +(grandTotalRounded - (row.amount || 0)).toFixed(2);
-  // billingState/billingStateCode/billingPincode (2026-09-01, agent.md) — row already carries
-  // these (getBillingRegister in reportController.js), but this reprint path dropped them and
-  // hardcoded billingAddress to '', so a reprinted bill lost company details a first print had.
-  const companyBillDetails = row.companyName && row.companyName !== '—'
-    ? {
-        enabled: true,
-        companyName: row.companyName,
-        gstin: row.gstin || '',
-        billingAddress: row.billingAddress || '',
-        billingState: row.billingState || '',
-        billingStateCode: row.billingStateCode || '',
-        billingPincode: row.billingPincode || '',
-      }
-    : null;
-
-  // Room-service Bar item (agent.md 2026-09-10) — orderType stays "room-service", never "bar"
-  // (single-value enum); roomServiceBillMode carries the staff's actual Dine/Bar pick.
-  const isBarPrint = row.orderType === 'bar' || (row.orderType === 'room-service' && row.roomServiceBillMode === 'bar');
-
-  return {
-    tableName:         tableDisplayName(row),
-    orderNoLabel:      row.orderNo || '',
-    receiptLabel:      row.billNo || '',
-    dateStr,
-    timeStr,
-    items,
-    subtotal:          displaySubtotal,
-    taxAmount:         row.taxAmount       || 0,
-    taxLabel:          isBarPrint ? 'VAT' : 'GST',
-    ...(gstRegistered && !isBarPrint && { cgstAmount: (row.taxAmount || 0) / 2, sgstAmount: (row.taxAmount || 0) / 2 }),
-    ...(vatRegistered && !gstRegistered && { vatAmount: row.taxAmount || 0 }),
-    gstRegistered,
-    discountAmount:    displayDiscount,
-    discountLabel:     discountTitle({ occasion: row.specialOfferOccasion, discountType: row.discountType }),
-    serviceChargeAmt:  row.serviceCharge   || 0,
-    scPct,
-    grandTotal:        row.amount          || 0,
-    grandTotalRounded,
-    roundOff,
-    // White Bill rows (2026-10-01) — reprint with the same White Bill layout the original print
-    // used (WHITE BILL title/stamp, item rates against 0.00, no totals), not a "PAYMENT RECEIPT /
-    // PAID" bill. Only isWhiteBill rows; NC/normal rows keep the existing values.
-    ...(row.isWhiteBill ? { whiteBill: true, whiteBillShowRate: true } : {}),
-    isPaid:            row.isWhiteBill ? false : row.settlementPending === 0,
-    receiptType:       row.isWhiteBill ? 'bill' : (row.settlementPending > 0 ? 'due' : 'paid'),
-    paymentMethod:     row.paymentMethod   || 'Cash',
-    splitPayments:     row.splitPayments   || [],
-    bankTransferDetails: row.bankTransferDetails || null,
-    upiDetails:        row.upiDetails      || null,
-    cardDetails:        row.cardDetails     || null,
-    customerName:      row.custName        || '',
-    customerPhone:     row.customerPhone   || '',
-    companyBillDetails,
-    mergedTableNames:  row.mergedTableNames || [],
-    waiterName:        row.waiterName || '',
-    pax:               row.pax || 0,
-    // GST E-Invoice (2026-08-23) — only rendered on the A4 print template (buildA4PageHtml);
-    // null/absent for a bill with no e-invoice or a cancelled one, per agent.md §8.
-    einvoice: row.einvoiceStatus === 'generated'
-      ? { irn: row.irn, ackNo: row.einvoiceAckNo, ackDate: row.einvoiceAckDate, qrImage: row.einvoiceQrImage }
-      : null,
-    hideHsnOnBillEnabled: !!(printConfig?.hideHsnOnBillEnabled),
-    kotShortNameEnabled: !!(printConfig?.kotShortNameEnabled),
-    reviewQrEnabled: !!(printConfig?.reviewQrEnabled),
-    reviewQrImage: withAbsoluteLogo(printConfig)?.reviewQrImage || '',
-    // Original/Duplicate Bill Watermark (2026-11-29, Tenant.billCopyMarkEnabled) — never on a White
-    // Bill reprint (row.isWhiteBill has no PosTransaction/billCopyPrinted at all, agent.md §8).
-    ...(printConfig?.billCopyMarkEnabled && !row.isWhiteBill
-      ? { billCopyLabel: row.billCopyPrinted ? 'DUPLICATE' : 'ORIGINAL' }
-      : {}),
-  };
-}
 
 // Excel export (2026-08-22, replaced a raw CSV download — see EXPORT_COLUMNS below for why).
 // columns/rows shape matches utils/reportExport.js's exportReportToExcel exactly, same convention
@@ -466,7 +336,7 @@ function mergeBillEditLog(row) {
 // the server-side filter and hide the now-redundant picker; `pageTitle`/`pageTag`/`pageIcon` only
 // change the header text — every prop is optional and undefined-by-default, so the real
 // `/report/billing-register` route (no props) renders and behaves exactly as before.
-export default function BillingRegister({ fixedPaymentMethod = '', fixedIsEvent = false, pageTitle = 'Billing Register', pageTag = 'SETTLED INVOICES', pageIcon = null } = {}) {
+export default function BillingRegister({ fixedPaymentMethod = '', fixedIsEvent = false, pageTitle = 'All Billing Register', pageTag = 'SETTLED INVOICES', pageIcon = null } = {}) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const theme    = useTheme();
@@ -607,6 +477,18 @@ export default function BillingRegister({ fixedPaymentMethod = '', fixedIsEvent 
   // voided bill's row disappears from this register on the next load() (server excludes
   // status:'void', same as every other billing/report query — see posController.voidTransaction).
   const [voidRow, setVoidRow]             = useState(null);
+  // "Verify" clears a bill from the register (Tenant.billVerifyEnabled), company admin only.
+  const canVerifyBills = isSuperAdmin && Boolean(printConfig?.billVerifyEnabled);
+  // Hidden Verify trigger (2026-12-08, client requirement) — ticking bills is NEVER enough.
+  // An admin must type "verify" on the keyboard, press Enter, then enter PIN 1234. A correct PIN
+  // verifies the ticked bills right away: no button appears and no confirmation dialog is shown,
+  // because the admin already knows what Verify does. There is no exception: no bill, locked or
+  // otherwise, is ever verified just because it was selected.
+  const [verifying, setVerifying]           = useState(false);
+  const [pinOpen, setPinOpen]               = useState(false);
+  const [pinValue, setPinValue]             = useState('');
+  const [pinError, setPinError]             = useState('');
+  const typedBuffer = useRef('');
   const [logRow, setLogRow]               = useState(null);
   const [voidReason, setVoidReason]       = useState('');
   const [voidSubmitting, setVoidSubmitting] = useState(false);
@@ -1338,6 +1220,74 @@ export default function BillingRegister({ fixedPaymentMethod = '', fixedIsEvent 
   const sendRows      = useMemo(() => buildExportRows(selectedRowsForSend), [selectedRowsForSend]);
   const sendTotalsRow = useMemo(() => buildExportTotals(selectedRowsForSend), [selectedRowsForSend]);
   const sendSubtitle  = dateFrom || dateTo ? `Date Range: ${fmt(dateFrom)} to ${fmt(dateTo)}` : 'Date Range: All';
+
+  // Bills Verify can act on. A part receipt row (`<id>_leg0`) is its bill; a White Bill row (`wb_…`) has none.
+  const verifiableIds = useMemo(
+    () => [...new Set(selectedRowsForSend.map((r) => String(r.txId || '').split('_leg')[0]).filter((id) => /^[0-9a-f]{24}$/i.test(id)))],
+    [selectedRowsForSend]
+  );
+
+  // Typed "verify" + Enter is the only way to ask for the PIN. Letters only, rolling 6 chars so
+  // "verify" is the complete buffer; any other key starts over. Off while the PIN dialog is up
+  // (otherwise typing there could re-trigger it) and while a verify run is in progress.
+  useEffect(() => {
+    if (!canVerifyBills || !verifiableIds.length || verifying || pinOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        if (typedBuffer.current.toLowerCase().endsWith('verify')) {
+          typedBuffer.current = '';
+          setPinValue('');
+          setPinError('');
+          setPinOpen(true);
+        } else {
+          typedBuffer.current = '';
+        }
+        return;
+      }
+      if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !/^[a-z]$/i.test(event.key)) {
+        typedBuffer.current = '';
+        return;
+      }
+      typedBuffer.current = (typedBuffer.current + event.key).slice(-6);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [canVerifyBills, verifiableIds.length, verifying, pinOpen]);
+
+  // A correct PIN verifies the ticked bills immediately — no button, no confirmation dialog.
+  // Each bill is previewed again just before its own delete (silently) because verifying one bill
+  // moves the later numbers up, so the next bill's number is read fresh.
+  const confirmPin = async () => {
+    if (pinValue !== '1234') {
+      // Wrong PIN verifies nothing (the dialog stays open so the admin can retry).
+      setPinError('Incorrect PIN.');
+      return;
+    }
+    const ids = verifiableIds;
+    setPinOpen(false);
+    setPinValue('');
+    setPinError('');
+    setVerifying(true);
+    let doneCount = 0;
+    const failed = [];
+    for (const id of ids) {
+      try {
+        const preview = await fetchVerifyPreview(id);
+        if (preview?.blockers?.length) throw new Error(preview.blockers.join(' '));
+        await verifyBill(id, preview.billNo);
+        doneCount += 1;
+      } catch (err) {
+        failed.push(err?.message || 'The bill could not be verified.');
+      }
+    }
+    setVerifying(false);
+    load();
+    if (!failed.length) {
+      dispatch(openSnackbar({ open: true, message: doneCount === 1 ? 'Bill verified' : `${doneCount} bills verified`, severity: 'success' }));
+    } else {
+      dispatch(openSnackbar({ open: true, message: `${doneCount} verified, ${failed.length} not verified. ${failed[0]}`, severity: 'error' }));
+    }
+  };
 
   const allSelected  = rows.length > 0 && selected.size === rows.length;
   const someSelected = selected.size > 0 && selected.size < rows.length;
@@ -3947,6 +3897,46 @@ export default function BillingRegister({ fixedPaymentMethod = '', fixedIsEvent 
       </Dialog>
 
       <EditLogDialog open={Boolean(logRow)} entries={mergeBillEditLog(logRow)} subtitle={logRow ? `Bill: ${logRow.billNo}` : null} onClose={() => setLogRow(null)} />
+
+      {/* Hidden Verify trigger (2026-12-08) — asked for by typing "verify" + Enter, never by a
+          visible control. A correct PIN verifies the ticked bills directly (confirmPin);
+          there is no Verify button and no confirmation dialog. */}
+      <Dialog open={pinOpen} onClose={() => { setPinOpen(false); setPinValue(''); setPinError(''); }}
+        fullWidth maxWidth="xs" fullScreen={isMobile}
+        PaperProps={{ sx: { borderRadius: isMobile ? 0 : 4, overflow: 'hidden' } }}>
+        <DialogTitle sx={{ p: 0 }}>
+          <Box sx={{ background: 'linear-gradient(135deg, #475569 0%, #1E293B 100%)', px: 3, py: 2.5 }}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Box sx={{ width: 44, height: 44, borderRadius: 2.5, bgcolor: 'rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center' }}>
+                <LockRoundedIcon sx={{ fontSize: 24, color: '#fff' }} />
+              </Box>
+              <Box>
+                <Typography sx={{ fontSize: 17, fontWeight: 700, color: '#fff' }}>Verify PIN</Typography>
+                <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', mt: 0.3 }}>Enter the PIN to verify the selected bills</Typography>
+              </Box>
+            </Stack>
+          </Box>
+        </DialogTitle>
+        <DialogContent sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'grey.50' }}>
+          <Stack spacing={1.5}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>PIN</Typography>
+            <TextField fullWidth type="password" autoFocus value={pinValue}
+              onChange={(e) => { setPinValue(e.target.value); setPinError(''); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmPin(); } }}
+              inputProps={{ inputMode: 'numeric', maxLength: 4 }}
+              sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: 2 } }} />
+            {pinError && <Typography variant="caption" sx={{ color: 'error.main', fontWeight: 700 }}>{pinError}</Typography>}
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, bgcolor: '#fff', borderTop: '1px solid', borderColor: 'divider' }}>
+          <Button color="secondary" sx={{ borderRadius: 2 }}
+            onClick={() => { setPinOpen(false); setPinValue(''); setPinError(''); }}>Cancel</Button>
+          <Button variant="contained" onClick={confirmPin}
+            sx={{ borderRadius: 2, px: 3, background: 'linear-gradient(135deg, #475569 0%, #1E293B 100%)', '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' } }}>
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Cancel/Void Bill (2026-08-09) — reason mandatory, no tenant-level opt-out (unlike
           Discount Reason Mandatory, which is toggle-gated). SUPER_ADMIN + MANAGER only, same as

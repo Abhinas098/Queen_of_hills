@@ -49,20 +49,12 @@ void main() {
     final cashier = _user('cashier', permissions: {'bill-cancel-access', 'restaurant-billing-settlement'});
     final admin = _user('super-admin');
 
-    test('only admin and manager may edit; an e-invoiced bill cannot be edited or voided', () {
+    test('only admin and manager may edit; an e-invoiced bill cannot be edited', () {
       expect(BillRules(_bill({}), manager).canEdit, isTrue);
       expect(BillRules(_bill({}), cashier).canEdit, isFalse);
       final filed = _bill({'einvoiceStatus': 'generated', 'gstin': '29ABCDE1234F1Z5'});
       expect(BillRules(filed, admin).canEdit, isFalse);
-      expect(BillRules(filed, admin).canVoid, isFalse);
       expect(BillRules(filed, admin).canCancelEinvoice, isTrue);
-    });
-
-    test('after the final bill is printed only an admin can cancel it', () {
-      final printed = _bill({'finalBillPrinted': true});
-      expect(BillRules(printed, manager).canVoid, isFalse);
-      expect(BillRules(printed, admin).canVoid, isTrue);
-      expect(BillRules(_bill({}), manager).canVoid, isTrue);
     });
 
     test('a bill still tagged to a room is settled from the Guest Account, not here', () {

@@ -1,5 +1,8 @@
 // action - state management
+import { isEqual } from 'lodash-es';
 import { LOGIN, LOGOUT, REGISTER } from './actions';
+
+const keep = (previous, next) => (isEqual(previous, next) ? previous : next);
 
 const initialState = {
   isLoggedIn: false,
@@ -20,14 +23,17 @@ export default function accountReducer(state = initialState, action) {
     }
     case LOGIN: {
       const { user, printConfig, modules } = action.payload;
-      return {
+      const next = {
         ...state,
         isLoggedIn: true,
         isInitialized: true,
-        user,
-        printConfig: printConfig ?? state.printConfig,
-        modules: modules !== undefined ? modules : state.modules,
+        user: keep(state.user, user),
+        printConfig: keep(state.printConfig, printConfig ?? state.printConfig),
+        modules: keep(state.modules, modules !== undefined ? modules : state.modules),
       };
+      // The bill and payment dialogs re-read the profile each time they open. When nothing changed,
+      // the same state is kept, so that not every screen that reads the signed-in user re-renders.
+      return Object.keys(next).every((key) => next[key] === state[key]) ? state : next;
     }
     case LOGOUT: {
       return {

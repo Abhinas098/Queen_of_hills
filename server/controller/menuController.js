@@ -11,6 +11,8 @@ const ReceiptNote = require("../models/ReceiptNote");
 const catchAsync = require("../middlewares/catchAyncError");
 const ErrorHandler = require("../middlewares/errorHandler");
 const { getTenantModel } = require("../config/adminDb");
+const StockItemMaster = require("../models/StockItemMaster");
+const { menuVersion, cachedMenuJson } = require("../utils/menuCache");
 
 function round2(n) {
   return Math.round((Number(n) || 0) * 100) / 100;
@@ -28,12 +30,14 @@ async function getFreshTenantFlags(req) {
       itemCodeEnabled: !!req.tenant?.itemCodeEnabled,
       barModuleEnabled: !!req.tenant?.barModuleEnabled,
       comboEnabled: !!req.tenant?.comboEnabled,
+      botEnabled: !!req.tenant?.botEnabled,
+      qrOrderingEnabled: !!req.tenant?.qrOrderingEnabled,
     };
   }
 
   const fresh = await getTenantModel()
     .findOne({ tenantId: req.tenant.tenantId })
-    .select("rateOptionsEnabled itemCodeEnabled barModuleEnabled comboEnabled")
+    .select("rateOptionsEnabled itemCodeEnabled barModuleEnabled comboEnabled botEnabled qrOrderingEnabled")
     .lean();
 
   return {
@@ -41,8 +45,17 @@ async function getFreshTenantFlags(req) {
     itemCodeEnabled: !!fresh?.itemCodeEnabled,
     barModuleEnabled: !!fresh?.barModuleEnabled,
     comboEnabled: !!fresh?.comboEnabled,
+    botEnabled: !!fresh?.botEnabled,
+    qrOrderingEnabled: !!fresh?.qrOrderingEnabled,
   };
 }
+
+const { cleanModifiers } = require("../utils/qrModifiers");
+
+const cleanAddOns = (value, selfId = "") =>
+  [...new Set(parseArrayInput(value).map(String))]
+    .filter((id) => mongoose.Types.ObjectId.isValid(id) && id !== String(selfId))
+    .slice(0, 30);
 
 function slugify(value) {
   return String(value || "")
@@ -180,16 +193,28 @@ async function validateImageAssets(images = []) {
   }
 }
 
-function populateMenuImages(query) {
+// slimImages: the menu list only needs an image's address, not its file details (a large menu was
+// sending those for every item). Create/update/detail answers keep the full asset as before.
+function populateMenuImages(query, { slimImages = false } = {}) {
   return query
     .populate({
       path: "images.assetId",
-      select: "name altText caption folder category source file status isPublic",
+      select: slimImages ? "altText source" : "name altText caption folder category source file status isPublic",
     })
     .populate({ path: "kotStation", select: "name printerName active" })
     .populate({ path: "rateOptions.category", select: "name active" })
     .populate({ path: "rateOptions.stockItem", select: "name unit isLiquor active" })
     .populate({ path: "stockGroup", select: "name hsn taxType rateHistory active" });
+}
+
+let menuDefaults;
+function withDefaults(item) {
+  if (!menuDefaults) {
+    const blank = new MenuItem().toObject({ depopulate: true });
+    delete blank._id;
+    menuDefaults = JSON.stringify(blank);
+  }
+  return { ...JSON.parse(menuDefaults), ...item };
 }
 
 function buildMenuItemPayload(body = {}, userId) {
@@ -207,6 +232,8 @@ function buildMenuItemPayload(body = {}, userId) {
     shortName: String(body.shortName || "").trim(),
     itemCode: String(body.itemCode || "").trim().toUpperCase(),
     isLiquor: !!body.isLiquor,
+    ...(body.addOnItems !== undefined && { addOnItems: cleanAddOns(body.addOnItems) }),
+    ...(body.qrModifiers !== undefined && { qrModifiers: cleanModifiers(body.qrModifiers) }),
     slug,
     category: slugify(body.category || categoryLabel),
     categoryLabel,
@@ -276,7 +303,7 @@ const createMenuItem = catchAsync(async (req, res, next) => {
     return next(new ErrorHandler("No data provided", 400));
   }
 
-  const { rateOptionsEnabled, itemCodeEnabled, barModuleEnabled, comboEnabled } = await getFreshTenantFlags(req);
+  const { rateOptionsEnabled, itemCodeEnabled, barModuleEnabled, comboEnabled, qrOrderingEnabled } = await getFreshTenantFlags(req);
 
   const createdItems = [];
   const skippedItems = [];
@@ -291,6 +318,10 @@ const createMenuItem = catchAsync(async (req, res, next) => {
       if (!rateOptionsEnabled) payload.rateOptions = [];
       // Item Code is tenant-gated the same way (Tenant.itemCodeEnabled, brain.md §24).
       if (!itemCodeEnabled) payload.itemCode = "";
+      if (!qrOrderingEnabled) {
+        delete payload.addOnItems;
+        delete payload.qrModifiers;
+      }
       // Liquor Item is tenant-gated by Bar Module the same way (Tenant.barModuleEnabled) — a
       // non-bar tenant can never persist isLiquor:true even via a direct API call.
       if (!barModuleEnabled) {
@@ -381,17 +412,30 @@ const getMenuItems = catchAsync(async (req, res) => {
   if (req.query.dietaryType) filter.dietaryType = req.query.dietaryType;
   if (req.query.search) filter.$text = { $search: String(req.query.search).trim() };
 
-  const items = await populateMenuImages(
-    MenuItem.find(filter).sort({ category: 1, subCategory: 1, sortOrder: 1, name: 1 })
-  );
+  // lean: a large menu was spending most of this request building Mongoose documents. withDefaults
+  // gives an item saved before a field existed the same shape a document would have had.
+  const buildJson = async () => {
+    const items = await populateMenuImages(
+      MenuItem.find(filter).sort({ category: 1, subCategory: 1, sortOrder: 1, name: 1 }).lean(),
+      { slimImages: true }
+    );
+    return JSON.stringify({
+      success: true,
+      status: 200,
+      message: "Menu items fetched successfully",
+      count: items.length,
+      data: items.map((item) => serializeMenuItem(withDefaults(item))),
+    });
+  };
 
-  res.status(200).json({
-    success: true,
-    status: 200,
-    message: "Menu items fetched successfully",
-    count: items.length,
-    data: items.map(serializeMenuItem),
-  });
+  // Answered from a cache keyed by the version of the menu and its masters, so an edit shows up on
+  // the next request. If the version cannot be read, the menu is built fresh exactly as before.
+  const version = await menuVersion([MenuItem, PrintStation, RateCategory, StockGroup, StockItemMaster]).catch(() => null);
+  if (!version) {
+    res.status(200).type("application/json").send(await buildJson());
+    return;
+  }
+  await cachedMenuJson(req, res, { version, scope: req.tenant?.dbName || "default", query: req.query, build: buildJson });
 });
 
 const getMenuItemById = catchAsync(async (req, res, next) => {
@@ -432,6 +476,15 @@ const updateMenuItem = catchAsync(async (req, res, next) => {
     } else {
       updates.$unset = { isCombo: 1, comboItems: 1 };
     }
+  }
+
+  if ("addOnItems" in updates || "qrModifiers" in updates) {
+    const flags = await getFreshTenantFlags(req);
+    // Switched-off features leave the saved values alone.
+    if (!flags.qrOrderingEnabled) delete updates.addOnItems;
+    else if ("addOnItems" in updates) updates.addOnItems = cleanAddOns(updates.addOnItems, req.params.id);
+    if (!flags.qrOrderingEnabled) delete updates.qrModifiers;
+    else if ("qrModifiers" in updates) updates.qrModifiers = cleanModifiers(updates.qrModifiers);
   }
 
   const needsTenantFlags = "rateOptions" in updates || "itemCode" in updates || "isLiquor" in updates;

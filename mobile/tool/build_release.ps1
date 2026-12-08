@@ -32,8 +32,8 @@ if ($TermsUrl) { Require-Https 'TermsUrl' $TermsUrl }
 if (-not $ContactEmail -or $ContactEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$') {
   throw "ContactEmail must be a real email address that receives account-deletion requests."
 }
-if (-not (Test-Path 'android/key.properties')) {
-  throw 'android/key.properties (upload key) is missing - see docs/release/SIGNING.md.'
+if (-not (Test-Path 'android/restrohub/key.properties')) {
+  throw 'android/restrohub/key.properties (upload key) is missing - see docs/release/SIGNING.md.'
 }
 
 $flutter = (Get-Command flutter -ErrorAction SilentlyContinue).Source

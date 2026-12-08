@@ -25,7 +25,7 @@ class _Repo implements RestaurantRepository {
   @override
   Future<String> nextBillNo({bool isBar = false}) async => 'RES/1';
   @override
-  Future<void> reserveBillNo(String tableId, String billNo) async {}
+  Future<void> reserveBillNo(String tableId, String billNo, {String billPart = ''}) async {}
   @override
   Future<Map<String, dynamic>> checkoutTable(String tableId, Map<String, dynamic> b) async {
     body = b;

@@ -8,7 +8,10 @@ const { ROLES, normalizeRole } = require("./roles");
 const ALERT_TYPES = Object.freeze({
   "online-order": { permissionKey: "online-orders", modules: ["restaurant", "takeaway"], flag: "onlineOrdersEnabled" },
   kds: { permissionKey: "kitchen", modules: ["kitchen"] },
+  "qr-order": { permissionKey: "qr-orders", modules: ["restaurant"], flag: "qrOrderingEnabled" },
   "table-reservation": { permissionKey: "table", modules: ["restaurant"] },
+  // Phone push only, to the table's own waiters; it is not kept in the bell inbox.
+  "food-ready": { permissionKey: "table", modules: ["restaurant"] },
   "item-reorder": { permissionKey: "inventory", modules: ["restaurant-inventory", "restaurant-inventory-ledger"] },
 });
 
@@ -28,7 +31,9 @@ function companyHasAlert(type, tenant) {
 function isFloorOnly(keys, tenant) {
   return (
     keys.has("table") &&
-    [...keys].every((k) => k === "table" || k === "kitchen" || (k === "online-orders" && Boolean(tenant) && tenant.onlineOrdersEnabled !== true))
+    [...keys].every(
+      (k) => k === "table" || k === "kitchen" || k === "qr-orders" || (k === "online-orders" && Boolean(tenant) && tenant.onlineOrdersEnabled !== true)
+    )
   );
 }
 

@@ -1,10 +1,14 @@
 const RestaurantTable = require("../models/RestaurantTable");
 const Order = require("../models/Order");
 const KitchenTicket = require("../models/KitchenTicket");
+const { cancelTickets } = require("../utils/ticketDocuments");
 const catchAsync = require("../middlewares/catchAyncError");
 const ErrorHandler = require("../middlewares/errorHandler");
 const { assertTableNotBillLocked } = require("../utils/finalBillLock");
 const { getCurrentBusinessDate } = require("../utils/businessDate");
+const { activeWaiters, sanitizeWaiterIds, isSamePerson, isWaiterRole } = require("../utils/tableWaiters");
+
+const ASSIGNED_WAITERS = { path: "assignedWaiters", select: "name status avatar", match: { active: true } };
 
 // Legacy text-based classification — kept ONLY as a fallback for tables saved before the
 // explicit `isBar` field existed (see RestaurantTable.js). Never used to classify a NEW table.
@@ -90,6 +94,7 @@ const createTable = catchAsync(async (req, res, next) => {
       guestsCurrent: Number(req.body.guestsCurrent) || 0,
       status: req.body.status || "Available",
       notes: String(req.body.notes || "").trim(),
+      assignedWaiters: isWaiterRole(req.user?.role) ? [] : await sanitizeWaiterIds(req.body.assignedWaiters),
     });
   } catch (error) {
     if (error?.code === 11000 && error?.keyPattern?.code) {
@@ -133,7 +138,11 @@ const getTables = catchAsync(async (req, res) => {
   if (req.query.status && req.query.status !== "all") filter.status = req.query.status;
   if (req.query.area) filter.area = req.query.area;
 
-  const tables = await RestaurantTable.find(filter).populate("mergedWith", "code name status").sort({ area: 1, name: 1 }).lean();
+  const tables = await RestaurantTable.find(filter)
+    .populate("mergedWith", "code name status")
+    .populate(ASSIGNED_WAITERS)
+    .sort({ area: 1, name: 1 })
+    .lean();
 
   res.status(200).json({
     success: true,
@@ -145,7 +154,7 @@ const getTables = catchAsync(async (req, res) => {
 });
 
 const getTableById = catchAsync(async (req, res, next) => {
-  const table = await RestaurantTable.findById(req.params.id).populate("mergedWith", "code name status").lean();
+  const table = await RestaurantTable.findById(req.params.id).populate("mergedWith", "code name status").populate(ASSIGNED_WAITERS).lean();
   if (!table) return next(new ErrorHandler("Table not found", 404));
 
   res.status(200).json({
@@ -166,8 +175,16 @@ const updateTable = catchAsync(async (req, res, next) => {
     assertTableNotBillLocked(existingTable, req, "merge bills for this table");
   }
 
-  const table = await RestaurantTable.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true })
-    .populate("mergedWith", "code name status");
+  // The "table" permission lets a waiter reach this endpoint; who serves which table is not theirs to set.
+  if ("assignedWaiters" in req.body && isWaiterRole(req.user?.role)) {
+    return next(new ErrorHandler("A waiter cannot change who looks after a table", 403));
+  }
+  const updates = { ...req.body };
+  if ("assignedWaiters" in updates) updates.assignedWaiters = await sanitizeWaiterIds(updates.assignedWaiters);
+
+  const table = await RestaurantTable.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true })
+    .populate("mergedWith", "code name status")
+    .populate(ASSIGNED_WAITERS);
   if (!table) return next(new ErrorHandler("Table not found", 404));
 
   res.status(200).json({
@@ -176,6 +193,43 @@ const updateTable = catchAsync(async (req, res, next) => {
     message: "Table updated successfully",
     data: table,
   });
+});
+
+// The waiters a table can be given to, and which of them the logged-in person is. Open to every
+// floor role: the staff list itself needs the "staff" permission, which waiters do not hold.
+const getTableWaiters = catchAsync(async (req, res) => {
+  const waiters = await activeWaiters();
+  const me = isWaiterRole(req.user?.role) ? waiters.find((waiter) => isSamePerson(waiter, req.user)) : null;
+  res.status(200).json({
+    success: true,
+    status: 200,
+    data: {
+      waiters: waiters.map((waiter) => ({ id: String(waiter._id), name: waiter.name, status: waiter.status, avatar: waiter.avatar || "" })),
+      me: me ? String(me._id) : null,
+    },
+  });
+});
+
+// Food waiting to be carried out at the logged-in waiter's own tables.
+const getReadyForMe = catchAsync(async (req, res) => {
+  let data = [];
+  if (isWaiterRole(req.user?.role)) {
+    const me = (await activeWaiters()).find((waiter) => isSamePerson(waiter, req.user));
+    const tables = me ? await RestaurantTable.find({ isActive: true, assignedWaiters: me._id }).select("_id").lean() : [];
+    if (tables.length) {
+      const tickets = await KitchenTicket.find({ status: "ready", table: { $in: tables.map((table) => table._id) } })
+        .select("tableName items sentAt")
+        .sort({ sentAt: 1 })
+        .limit(30)
+        .lean();
+      data = tickets.map((ticket) => ({
+        id: String(ticket._id),
+        tableName: ticket.tableName,
+        items: ticket.items.filter((item) => !item.cancelled).map((item) => `${item.quantity} x ${item.name}`),
+      }));
+    }
+  }
+  res.status(200).json({ success: true, status: 200, data });
 });
 
 const updateTableStatus = catchAsync(async (req, res, next) => {
@@ -215,10 +269,11 @@ const markTableBillPrinted = catchAsync(async (req, res, next) => {
   // Bill Generated Date (2026-10-29, user request) — fixed on the FIRST print only, read back off
   // the table's own already-saved billDraft (server-side source of truth) so a later reprint can
   // never silently shift it — mirrors hotelBillingController.markHotelBillPrinted.
-  const billGeneratedDate = table.billDraft?.billGeneratedDate || await getCurrentBusinessDate(req.tenant.tenantId);
+  const billPart = ["food", "bar"].includes(req.body.billPart) ? req.body.billPart : "";
+  const billGeneratedDate = (billPart && table.billDraft?.parts?.[billPart]?.billGeneratedDate) || table.billDraft?.billGeneratedDate || await getCurrentBusinessDate(req.tenant.tenantId);
 
   table.billPrinted = true;
-  table.billDraft = {
+  const snapshot = {
     customerName: String(req.body.customerName || "").trim(),
     customerPhone: String(req.body.customerPhone || "").trim(),
     customerAddress: String(req.body.customerAddress || "").trim(),
@@ -244,9 +299,14 @@ const markTableBillPrinted = catchAsync(async (req, res, next) => {
       },
     }),
     billNo: String(req.body.billNo || "").trim(),
+    billPart,
     billGeneratedDate,
     savedAt: new Date(),
   };
+  // Food and bar bills are printed one after the other: keep the one printed before.
+  const parts = { ...(table.billDraft?.parts || {}) };
+  if (billPart) parts[billPart] = snapshot;
+  table.billDraft = { ...snapshot, ...(billPart && { parts }) };
   await table.save();
 
   res.status(200).json({
@@ -320,6 +380,14 @@ const setTableReservedBillNo = catchAsync(async (req, res, next) => {
   if (!table) return next(new ErrorHandler("Table not found", 404));
 
   table.reservedBillNo = String(req.body.billNo || "").trim();
+  table.reservedBillPart = ["food", "bar"].includes(req.body.billPart) ? req.body.billPart : "";
+  if (table.reservedBillPart) {
+    // Each part remembers its own number, so switching between the food and bar bill draws nothing new.
+    const parts = { ...(table.billDraft?.parts || {}) };
+    parts[table.reservedBillPart] = { ...(parts[table.reservedBillPart] || {}), reservedNo: table.reservedBillNo };
+    table.set("billDraft.parts", parts);
+    table.markModified("billDraft.parts");
+  }
   await table.save();
 
   res.status(200).json({
@@ -468,6 +536,7 @@ const clearTable = catchAsync(async (req, res, next) => {
     );
 
     await KitchenTicket.deleteMany({ order: { $in: activeOrderIds } });
+    await cancelTickets(activeOrderIds, "Table cleared", req.user?.name || "");
   }
 
   const hasUpcomingReservation = table.reservations.length > 0;
@@ -521,6 +590,8 @@ const deleteTable = catchAsync(async (req, res, next) => {
 });
 
 module.exports = {
+  getTableWaiters,
+  getReadyForMe,
   createTable,
   getTables,
   getTableById,

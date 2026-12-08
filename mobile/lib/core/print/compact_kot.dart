@@ -1,10 +1,8 @@
 /// The compact KOT ("Error Compact KOT Format", Tenant.compactKotEnabled): a port of the web
-/// tables/utils.js `buildCompactKotHtml` and printing/compactKotImage.js. A change there must be made
-/// here too. The counter printer and the phone's PDF both get the same picture; the on-screen preview
-/// gets the text form.
+/// tables/utils.js `buildCompactKotHtml`. A change there must be made here too. The counter printer gets
+/// text blocks (agent_blocks.dart), the phone's PDF gets the picture, the on-screen preview the text.
 library;
 
-import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -19,6 +17,10 @@ class CompactKot {
   final bool reprint;
   final String stamp;
   final String kotNo;
+  /// The line under the time: a numbered KOT / BOT shows its own number as it is.
+  final String numberLine;
+  /// KOT, or BOT for the bar's slip (Tenant.botEnabled).
+  final String kind;
   final String orderType;
   final String station;
   final String place; // "Table No: T1" or "Room No: 101"
@@ -30,6 +32,8 @@ class CompactKot {
     required this.reprint,
     required this.stamp,
     required this.kotNo,
+    required this.numberLine,
+    this.kind = 'KOT',
     required this.orderType,
     required this.station,
     required this.place,
@@ -38,7 +42,7 @@ class CompactKot {
     required this.rows,
   });
 
-  String get footer => reprint ? 'REPRINT' : 'KOT COPY';
+  String get footer => reprint ? 'REPRINT' : '$kind COPY';
 }
 
 /// "DINE-IN" → "Dine In".
@@ -64,7 +68,11 @@ CompactKot compactKot(Map<String, dynamic> c, {Map<String, dynamic> restaurant =
     running: c['kotRunning'] == true,
     reprint: str('receiptType') == 'latest-kot',
     stamp: '${two(t.day)}/${two(t.month)}/${two(t.year % 100)} ${two(t.hour)}:${two(t.minute)}',
+    kind: str('ticketKind').isEmpty ? 'KOT' : str('ticketKind'),
     kotNo: str('compactKotNo').isEmpty ? str('orderNoLabel') : str('compactKotNo'),
+    numberLine: str('ticketNo').isNotEmpty
+        ? str('ticketNo')
+        : '${str('ticketKind').isEmpty ? 'KOT' : str('ticketKind')} - ${str('compactKotNo').isEmpty ? str('orderNoLabel') : str('compactKotNo')}',
     orderType: _titleType(str('orderTypeLabel')),
     station: str('stationName'),
     place: str('roomNumber').isNotEmpty ? 'Room No: ${str('roomNumber')}' : 'Table No: $tables',
@@ -76,11 +84,10 @@ CompactKot compactKot(Map<String, dynamic> c, {Map<String, dynamic> restaurant =
           () {
             final short = '${raw['shortName'] ?? ''}';
             final name = shortNames && short.isNotEmpty ? short : '${raw['name'] ?? ''}';
-            final size = '${raw['rateLabel'] ?? ''}';
             final uom = '${raw['selectedUom'] ?? ''}';
             final qty = _qty(raw['quantity']);
             return (
-              item: '${name.toUpperCase()}${size.isEmpty ? '' : ' ($size)'}',
+              item: name.toUpperCase(),
               note: '${raw['note'] ?? raw['notes'] ?? ''}'.trim(),
               qty: uom.isEmpty ? qty : '$qty $uom',
             );
@@ -126,7 +133,7 @@ String compactKotText(Map<String, dynamic> c, {Map<String, dynamic> restaurant =
   final line = '-' * w;
   if (k.running) center('Running Table');
   center(k.stamp);
-  center('KOT - ${k.kotNo}');
+  center(k.numberLine);
   center(k.orderType);
   if (k.station.isNotEmpty) center(k.station);
   center(k.place);
@@ -157,8 +164,6 @@ const _width = 576.0; // dots across 80 mm paper
 const _pad = 8.0;
 const _size = 25.0;
 const _line = 34.0;
-/// The server refuses a longer picture address (utils/printAgent.js MAX_URL).
-const _maxUrl = 190000;
 
 ui.Paragraph _paragraph(String text, double width,
     {bool bold = false, bool italic = false, double size = _size, ui.TextAlign align = ui.TextAlign.left}) {
@@ -213,7 +218,7 @@ List<_Step> _layout(CompactKot k) {
 
   if (k.running) text('Running Table', center: true);
   text(k.stamp, center: true);
-  text('KOT - ${k.kotNo}', center: true);
+  text(k.numberLine, center: true);
   text(k.orderType, bold: true, center: true);
   if (k.station.isNotEmpty) text(k.station, bold: true, center: true);
   text(k.place, bold: true, center: true);
@@ -269,16 +274,4 @@ Future<({Uint8List png, int width, int height})?> compactKotPng(Map<String, dyna
   } catch (_) {
     return null;
   }
-}
-
-/// The Print Agent block for a compact KOT, or null when it cannot be drawn or is too long to send.
-Future<List<Map<String, dynamic>>?> compactKotPictureBlocks(Map<String, dynamic> c,
-    {Map<String, dynamic> restaurant = const {}}) async {
-  final picture = await compactKotPng(c, restaurant: restaurant);
-  if (picture == null) return null;
-  final url = 'data:image/png;base64,${base64Encode(picture.png)}';
-  if (url.length > _maxUrl) return null;
-  return [
-    {'type': 'logo', 'url': url, 'fallback': 'KOT could not be drawn. Print it again.'}
-  ];
 }

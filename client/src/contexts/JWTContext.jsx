@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { createContext, useEffect, useReducer, useState } from 'react';
 
-import { Chance } from 'chance';
 import { jwtDecode } from 'jwt-decode';
 
 import { LOGIN, LOGOUT } from '../store/actions';
@@ -11,7 +10,6 @@ import Loader from '../ui-component/Loader';
 import axios from '../utils/axios';
 import { setPrintConfig } from '../utils/printConfigStore';
 
-const chance = new Chance();
 
 const initialState = {
   isLoggedIn: false,
@@ -70,6 +68,26 @@ export function JWTProvider({ children }) {
   useEffect(() => {
     setPrintConfig(state.printConfig);
   }, [state.printConfig]);
+
+  // Another tab of this browser switched to a different restaurant (api/myRestaurants.js). This tab
+  // still shows the old one while its requests would now go to the new one, so it starts again.
+  useEffect(() => {
+    const tenantOf = (token) => {
+      try {
+        return token ? jwtDecode(token).tenantId || '' : '';
+      } catch {
+        return '';
+      }
+    };
+    const onStorage = (event) => {
+      if (event.key !== 'serviceToken') return;
+      const before = tenantOf(event.oldValue);
+      const after = tenantOf(event.newValue);
+      if (before && after && before !== after) window.location.replace('/');
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Refresh regular user profile
   const refreshUser = async () => {
@@ -205,7 +223,7 @@ export function JWTProvider({ children }) {
   };
 
   const register = async (email, password, firstName, lastName) => {
-    const id = chance.bb_pin();
+    const id = Math.random().toString(16).slice(2, 10).toUpperCase();
     const response = await axios.post('/api/account/register', { id, email, password, firstName, lastName });
     let users = response.data;
     if (window.localStorage.getItem('users') !== undefined && window.localStorage.getItem('users') !== null) {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onLiveChange } from '../../utils/liveSignals';
 import { useDispatch, useStore } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
@@ -45,7 +46,8 @@ import { isDirectKot, printAcceptedOrder, printOrderKot } from '../../views/rest
 // staff never have to leave the screen they are on. The sound repeats until the order is answered
 // or the sound is muted (a new order un-mutes it).
 
-const POLL_MS = 5000;
+// New orders arrive by the live signal; this timed read is the safety net.
+const POLL_MS = 15000;
 const PREP_CHOICES = [10, 15, 20, 30, 45];
 const REJECT_REASONS = ['Item not available', 'Kitchen is too busy', 'Restaurant is closing', 'Outside delivery area', 'Other'];
 const LATE_AFTER_SECONDS = 60;
@@ -118,6 +120,13 @@ export default function OnlineOrderAlert() {
       return { ok: false, permanent };
     }
   }, []);
+
+  // A new or answered order on any device is read at once.
+  useEffect(() => {
+    if (!eligible) return undefined;
+    const live = onLiveChange(load, { background: true });
+    return live.stop;
+  }, [eligible, load]);
 
   // Poll for waiting orders.
   useEffect(() => {

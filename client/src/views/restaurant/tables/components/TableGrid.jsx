@@ -7,6 +7,8 @@ import TableRestaurantRoundedIcon from '@mui/icons-material/TableRestaurantRound
 import TableCard from './TableCard';
 
 const NO_ORDERS = [];
+// Enough to fill the first screen. The rest follow right after it is painted.
+const FIRST_CARDS = 32;
 const CARD_HANDLERS = ['onOpenTable', 'onReserve', 'onMarkAvailable', 'onDeleteTable', 'onEditTable', 'onClearBillPrinted', 'onQuickKot', 'onQuickPay'];
 
 function TableGrid({
@@ -40,6 +42,17 @@ function TableGrid({
   const [stable] = React.useState(() =>
     Object.fromEntries(CARD_HANDLERS.map((name) => [name, (...args) => latestHandlers.current[name]?.(...args)]))
   );
+
+  // A large floor is dozens of cards. Drawing them all before the first paint froze the screen on a
+  // slow device, so the first screenful goes up at once and the rest in an interruptible update.
+  const [allCards, setAllCards] = React.useState(false);
+  const pending = !allCards && tables.length > FIRST_CARDS;
+  React.useEffect(() => {
+    if (!pending) return undefined;
+    const timer = window.setTimeout(() => React.startTransition(() => setAllCards(true)), 50);
+    return () => window.clearTimeout(timer);
+  }, [pending]);
+  const shownTables = pending ? tables.slice(0, FIRST_CARDS) : tables;
 
   if (!tables || tables.length === 0) {
     // isLoading guard (2026-09-16 fix) — without this, the very first render after navigating to
@@ -114,7 +127,7 @@ function TableGrid({
           alignItems: 'stretch'
         }}
       >
-        {tables.map((table) => {
+        {shownTables.map((table) => {
           const currentTableOrders = confirmedTableOrders[table.id] || tableOrders[table.id] || NO_ORDERS;
           return (
             <TableCard

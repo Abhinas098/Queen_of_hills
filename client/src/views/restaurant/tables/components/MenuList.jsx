@@ -8,7 +8,6 @@ import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import Grid from '@mui/system/Grid';
 
 import MenuItemCard from './MenuItemCard';
 import MenuSearchField from './MenuSearchField';
@@ -17,6 +16,13 @@ import useSearchFocus from '../useSearchFocus';
 
 // Cards are added in batches as the grid is scrolled, so opening the screen stays quick.
 const CARD_BATCH = 20;
+const GRID_COLUMNS = {
+  xs: 'minmax(0, 1fr)',
+  sm: 'repeat(2, minmax(0, 1fr))',
+  md: 'repeat(3, minmax(0, 1fr))',
+  lg: 'repeat(4, minmax(0, 1fr))',
+  xl: 'repeat(5, minmax(0, 1fr))'
+};
 
 export default function MenuList({
   activeCategory,
@@ -86,11 +92,20 @@ export default function MenuList({
     if (gridRef.current) gridRef.current.scrollTop = 0;
   }, [filterKey]);
 
-  // A tall screen may not scroll with one batch, so keep adding until it does.
+  // A tall screen may not scroll with one batch, so keep adding until it does. Checked only when the
+  // cards or the grid's size change: measuring after every render made the browser redo its layout on
+  // each tap.
   useLayoutEffect(() => {
     const el = gridRef.current;
-    if (hasMoreCards && el && el.clientHeight > 0 && el.scrollHeight <= el.clientHeight) showMoreCards();
-  });
+    if (!hasMoreCards || !el) return undefined;
+    const fill = () => {
+      if (el.clientHeight > 0 && el.scrollHeight <= el.clientHeight) setBatch({ key: filterKey, limit: cardLimit + CARD_BATCH });
+    };
+    fill();
+    const observer = new ResizeObserver(fill);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [filterKey, cardLimit, hasMoreCards, viewMode]);
 
   // The parent passes new handler functions on every render; these keep one identity so the
   // memoised cards can skip re-rendering, while still calling the latest handler.
@@ -140,7 +155,10 @@ export default function MenuList({
       <Stack
         direction="row"
         spacing={1.25}
+        useFlexGap
         sx={{
+          // On a phone the category pills take a row of their own under the search box.
+          flexWrap: { xs: 'wrap', sm: 'nowrap' },
           alignItems: 'center',
           justifyContent: 'space-between',
           bgcolor: '#FFFFFF',
@@ -159,8 +177,8 @@ export default function MenuList({
           onSearch={setSearchText}
           inputProps={{ 'aria-label': categorySearch ? 'Search category or item' : 'Search menu' }}
           sx={{
-            width: { xs: 180, sm: 220, md: 240 },
-            flexShrink: 0,
+            width: { xs: 'auto', sm: 220, md: 240 },
+            flex: { xs: '1 1 140px', sm: '0 0 auto' },
             '& .MuiOutlinedInput-root': {
               bgcolor: '#F8FAFC',
               borderRadius: '24px',
@@ -210,6 +228,8 @@ export default function MenuList({
             py: 0.5,
             px: 0.5,
             flexGrow: 1,
+            flexBasis: { xs: '100%', sm: 'auto' },
+            order: { xs: 1, sm: 0 },
             minWidth: 0,
             '&::-webkit-scrollbar': { height: 4 },
             '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(148,163,184,0.3)', borderRadius: 4 }
@@ -379,7 +399,8 @@ export default function MenuList({
           '&::-webkit-scrollbar-thumb': { bgcolor: 'rgba(148,163,184,0.3)', borderRadius: 4 }
         }}
       >
-        <Grid container spacing={viewMode === 'cards' ? 1.5 : 1.75}>
+        {/* A plain CSS grid: a layout wrapper per card was restyled on every tap, hundreds of them on a large menu. */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: GRID_COLUMNS, gap: viewMode === 'cards' ? 1.5 : 1.75 }}>
           {shownItems.slice(0, cardLimit).map((item) => {
             const itemId = item.id != null ? String(item.id) : '';
             const itemDbId = item._id != null ? String(item._id) : '';
@@ -390,27 +411,19 @@ export default function MenuList({
               (itemName && cartQtyByItemId[itemName]) ||
               0;
             return (
-              <Grid
+              <MenuItemCard
                 key={item.id || item._id || item.name}
-                size={
-                  viewMode === 'cards'
-                    ? { xs: 12, sm: 6, md: 4, lg: 3, xl: 2.4 }
-                    : { xs: 12, sm: 6, md: 4, lg: 3, xl: 2.4 }
-                }
-              >
-                <MenuItemCard
-                  item={item}
-                  disabled={disabled}
-                  onAdd={addItem}
-                  onQuantityChange={onQuantityChange ? changeQuantity : undefined}
-                  cartQty={currentQty}
-                  happyHourLabel={happyHourLabels[item.id]}
-                  viewMode={viewMode}
-                />
-              </Grid>
+                item={item}
+                disabled={disabled}
+                onAdd={addItem}
+                onQuantityChange={onQuantityChange ? changeQuantity : undefined}
+                cartQty={currentQty}
+                happyHourLabel={happyHourLabels[item.id]}
+                viewMode={viewMode}
+              />
             );
           })}
-        </Grid>
+        </Box>
       </Box>
 
       {/* Empty State */}

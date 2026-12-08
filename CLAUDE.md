@@ -64,11 +64,21 @@ There are three login tiers: tenant users, super admin (picks a tenant through t
 
 ### Domain flow
 
-- `Order` is the hub of restaurant operations. `KitchenTicket` is deleted at checkout, so KOT history comes from `Order`. `PosTransaction` is the billing record. Settlement, corrections and hotel checkout can update it later, and bill changes are logged for audit reports.
+- `Order` is the hub of restaurant operations. `KitchenTicket` is deleted at checkout, so KOT history comes from `Order` (with `Tenant.botEnabled`, from the stored `OrderTicket` documents, see below). `PosTransaction` is the billing record. Settlement, corrections and hotel checkout can update it later, and bill changes are logged for audit reports.
 - Hotel code connects to restaurant billing through post-to-room (`controller/hotelBillingController.js`). Banquet bills live on `BanquetReservation` and create no `PosTransaction`. A billing, tax or payment change usually has to be checked in all three, and also in the Billing Register, Tally exports (`/api/v1/tally`, API key auth) and e-invoice/GST reports.
 - Bill and document numbers come from atomic counters (`BillSequence`, `utils/documentNumbering.js`). Avoid drawing a number just because a dialog opened.
-- The same bill has several renderers: the MUI preview (`BillReceiptDialog.jsx`), browser HTML print (`views/restaurant/tables/utils.js`, `sectionReceiptHtml.js`), plus separate hotel and banquet print builders. Grep for the field you change to find them all. Web printing is through the browser, or, with `Tenant.printAgentEnabled`, through the Softynex Print Agent (`INTEGRATION.md`; `client/src/views/restaurant/printing/` turns the same thermal HTML into agent blocks). The old local Print Agent, RawBT and server ESC/POS were removed on 2026-12-01. The Flutter app prints through the same Print Agent (`mobile/lib/core/print/agent/` is a Dart port of the web receipt and printer routing, so change both), else through the phone's print screen.
+- The same bill has several renderers: the MUI preview (`BillReceiptDialog.jsx`), browser HTML print (`views/restaurant/tables/utils.js`, `sectionReceiptHtml.js`), plus separate hotel and banquet print builders. Grep for the field you change to find them all. Web printing is through the browser, or, with `Tenant.printAgentEnabled`, through the Softynex Print Agent (`INTEGRATION.md`; `client/src/views/restaurant/printing/` turns the same thermal HTML into agent blocks). The old local Print Agent, RawBT and server ESC/POS were removed on 2026-12-01. The Flutter app prints through the same Print Agent (`mobile/lib/core/print/agent/` is a Dart port of the web receipt and printer routing, so change both), else through the phone's print screen. This is locked: read [.claude/rules/print-agent.md](.claude/rules/print-agent.md) before touching any receipt or print code.
 - Tax mode comes from `gstRegistered` and `vatRegistered` (GST wins if both are set). With neither set, no tax is calculated or shown.
+
+### Optional restaurant features (each a tenant switch, default off)
+
+Design in brain.md §257 onwards; later sections and addenda replace earlier ones. The Flutter app has KOT/BOT, staff QR order handling and the separate bar bill (§274), but not Bill Verify or restaurant switching.
+
+- **KOT / BOT (`botEnabled`):** `OrderTicket` documents with their own number series. Every path that changes order lines must call `syncOrderTicketsQuietly` (`utils/ticketDocuments.js`). `utils/ticketRegister.js` is the one place a ticket is valued.
+- **QR / NFC ordering (`qrOrderingEnabled`, multi-tenant only):** public API with no login at `/api/v1/public/qr/:tenantKey/:token`, customer site in `client/src/views/dine/`, staff screens in `views/restaurant/qr/`. A request becomes a normal `Order` only on acceptance. One table visit is a `QrSitting`; any new price field in the public status must be stripped for Host mode (`qrPublicController.js`). A new bill field must also be added to `utils/qrInvoice.js`. Never print customer-typed text unescaped.
+- **Separate bar bill (`separateBarBillEnabled`):** `POST /pos/checkout` takes `billPart`; see §263 before changing checkout.
+- **Bill Verify (`billVerifyEnabled`):** permanent deletion (`utils/billVerify.js`, §258). A new record that points at an `Order` or `PosTransaction` must be handled there.
+- **Several restaurants for one admin** is not a tenant switch: `admin/adminAccountModel.js`, §259.
 
 ### Client
 

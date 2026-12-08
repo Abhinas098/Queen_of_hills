@@ -95,17 +95,18 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('bill card footer is one compact row: Print, WhatsApp, Email + Void', (t) async {
+  testWidgets('bill card footer is one compact row: Print, WhatsApp, Email and no Void', (t) async {
     _phone(t);
     final raw = jsonDecode(File('test/fixtures/billing_register.json').readAsStringSync());
     final list = raw is List ? raw : (raw['data'] as List);
     final tx = PosTransaction.fromJson(Map<String, dynamic>.from(list.first as Map));
     await t.pumpWidget(_host(BillCard(tx: tx, onChanged: () {}), textScale: 1.3));
     await t.pumpAndSettle();
-    for (final l in ['Print', 'WhatsApp', 'Email', 'Void']) {
+    for (final l in ['Print', 'WhatsApp', 'Email']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
     expect(find.text('Print / Preview'), findsNothing);
+    expect(find.text('Void'), findsNothing); // a bill cannot be voided from the phone
     // Footer pills are 36 px class, not 48+ px stacked theme buttons.
     final print = t.getSize(find.ancestor(of: find.text('Print'), matching: find.byType(CardAction)));
     expect(print.height, lessThanOrEqualTo(44));

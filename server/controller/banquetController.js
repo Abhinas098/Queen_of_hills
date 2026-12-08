@@ -9,7 +9,7 @@ const catchAsync = require("../middlewares/catchAyncError");
 const ErrorHandler = require("../middlewares/errorHandler");
 const { getCurrentBusinessDate } = require("../utils/businessDate");
 const { istDayStart } = require("../utils/istDateRange");
-const { buildFyLabel } = require("../utils/documentNumbering");
+const { buildFyLabel, joinDocNo, fyCounterId } = require("../utils/documentNumbering");
 const { ROLES, normalizeRole } = require("../utils/roles");
 const EinvoiceRecord = require("../models/EinvoiceRecord");
 const { getProvider } = require("../utils/einvoiceProviders");
@@ -181,8 +181,9 @@ async function nextBanquetBillNo(tenant) {
   const month = now.getMonth() + 1;
   const year = now.getFullYear();
   const fyStart = month >= 4 ? year : year - 1;
-  const fyLabel = buildFyLabel(fyStart, tenant?.numberingConfig?.fyFormat);
-  const docId = `bqbill_${String(fyStart).slice(-2)}`;
+  const fyFormat = tenant?.numberingConfig?.fyFormat;
+  const fyLabel = buildFyLabel(fyStart, fyFormat);
+  const docId = fyCounterId("bqbill", fyStart, fyFormat);
   const prefix = String(tenant?.numberingConfig?.banquetPrefix || "").trim() || "BQT";
 
   const doc = await BillSequence.findOneAndUpdate(
@@ -190,7 +191,7 @@ async function nextBanquetBillNo(tenant) {
     { $inc: { seq: 1 } },
     { new: true, upsert: true }
   );
-  return `${prefix}/${fyLabel}/${String(doc.seq).padStart(4, "0")}`;
+  return joinDocNo(prefix, fyLabel, String(doc.seq).padStart(4, "0"));
 }
 
 function buildPayload(body = {}, userId) {

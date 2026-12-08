@@ -71,7 +71,7 @@ function MenuItemCard({ cartQty = 0, disabled = false, happyHourLabel, item, onA
             height: '100%',
             minHeight: 74,
             position: 'relative',
-            transition: 'all 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
+            transition: 'transform 0.18s cubic-bezier(0.4, 0, 0.2, 1)',
             '&:hover': disabled ? {} : {
               transform: 'translateY(-2px)',
               boxShadow: '0 8px 18px rgba(222,90,61,0.14)',
@@ -164,7 +164,7 @@ function MenuItemCard({ cartQty = 0, disabled = false, happyHourLabel, item, onA
                 lineHeight: 1
               }}
             >
-              ₹{formatCurrency(item.price)}
+              {formatCurrency(item.price)}
             </Typography>
 
             {isInCart ? (
@@ -256,7 +256,7 @@ function MenuItemCard({ cartQty = 0, disabled = false, happyHourLabel, item, onA
           flexDirection: 'column',
           overflow: 'hidden',
           cursor: disabled ? 'default' : 'pointer',
-          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           '&:hover': disabled ? {} : {
             transform: 'translateY(-3px)',
             boxShadow: '0 12px 24px rgba(222,90,61,0.16)',
@@ -453,7 +453,7 @@ function MenuItemCard({ cartQty = 0, disabled = false, happyHourLabel, item, onA
                 Price
               </Typography>
               <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#DE5A3D', fontSize: '0.92rem', lineHeight: 1.1 }}>
-                ₹{formatCurrency(item.price)}
+                {formatCurrency(item.price)}
               </Typography>
             </Box>
 
@@ -556,7 +556,7 @@ function MenuItemCard({ cartQty = 0, disabled = false, happyHourLabel, item, onA
               {item.name}
             </Typography>
             <Typography variant="caption" color="text.secondary">
-              {item.categoryLabel} · ₹{formatCurrency(item.price)}
+              {item.categoryLabel} · {formatCurrency(item.price)}
             </Typography>
             <IconButton size="small" onClick={() => setDescOpen(false)} sx={{ position: 'absolute', top: 10, right: 10 }}>
               <CloseRoundedIcon fontSize="small" />

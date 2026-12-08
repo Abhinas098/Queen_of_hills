@@ -11,6 +11,7 @@ export default function OnlineKotDialog({ order, reprint = false, onClose }) {
   const stationOf = (item) => (menuItems || []).find((entry) => entry.id === String(item.menuItem?._id || item.menuItem || ''))?.kotStation || null;
   return (
     <BillReceiptDialog
+      ticketSource={order._id || order.id ? { orderIds: [order._id || order.id] } : null}
       open
       onClose={onClose}
       onAfterPrint={onClose}

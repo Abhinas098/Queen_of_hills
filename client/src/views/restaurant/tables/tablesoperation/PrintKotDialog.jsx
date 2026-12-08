@@ -21,6 +21,8 @@ import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 
+import { fetchTicketsForOrders } from '../../../../api/tickets';
+import { isSavedId } from '../ticketPrint';
 import { formatCurrency, resolveItemUnitPrice, happyHourFields } from '../utils';
 
 export default function PrintKotDialog({
@@ -38,6 +40,9 @@ export default function PrintKotDialog({
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const [selectedIds, setSelectedIds] = useState([]);
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'pending' | 'served'
+  // KOT / BOT (Tenant.botEnabled): the numbered documents of this table's orders, one card each.
+  const [tickets, setTickets] = useState([]);
+  const [selectedTicketIds, setSelectedTicketIds] = useState([]);
 
   const currentTable = tables.find((t) => String(t.id || t._id) === String(tableId));
   const tableName = currentTable?.name || `Table ${tableId || ''}`;
@@ -97,6 +102,76 @@ export default function PrintKotDialog({
   ).length;
   const servedCount = allOrders.filter((o) => o.status === 'served' || o.status === 'completed').length;
 
+  const orderIdsKey = allOrders.map((o) => o.id || o._id).filter(isSavedId).join(',');
+  const botEnabled = Boolean(printConfig?.botEnabled);
+  useEffect(() => {
+    setSelectedTicketIds([]);
+    if (!open || !botEnabled || !orderIdsKey) {
+      setTickets([]);
+      return undefined;
+    }
+    let live = true;
+    fetchTicketsForOrders(orderIdsKey.split(','))
+      .then((rows) => live && setTickets(rows))
+      .catch(() => live && setTickets([]));
+    return () => {
+      live = false;
+    };
+  }, [open, botEnabled, orderIdsKey]);
+
+  // With no numbered documents yet (or they could not be read) the list is the old one, per order.
+  const ticketMode = botEnabled && tickets.length > 0;
+  const isTicketPending = (ticket) => ticket.status !== 'served';
+  const filteredTickets = tickets.filter((ticket) => (activeFilter === 'pending' ? isTicketPending(ticket) : activeFilter === 'served' ? !isTicketPending(ticket) : true));
+  const ticketPendingCount = tickets.filter(isTicketPending).length;
+  const ticketServedCount = tickets.length - ticketPendingCount;
+  const toggleSelectTicket = (id) => setSelectedTicketIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const selectedTickets = tickets.filter((ticket) => selectedTicketIds.includes(ticket.id));
+  const ticketTotal = (list) => list.reduce((sum, ticket) => sum + (Number(ticket.amount) || 0), 0);
+
+  // The chosen documents print as they are; the lines here are only what the preview shows. Each
+  // line is taken from the order's own item so its station, category and notes are right.
+  const handlePrintTickets = (list) => {
+    if (!list.length) return;
+    const orders = allOrders;
+    const formattedItems = [];
+    for (const ticket of list) {
+      const order = orders.find((o) => String(o.id || o._id) === String(ticket.orderId)) || orders[0];
+      for (const line of ticket.lines || []) {
+        const item = nonCancelledItems(order).find((it) => String(it.itemId) === String(line.itemId) && (it.rateLabel || '') === (line.rateLabel || '')) || nonCancelledItems(order).find((it) => String(it.itemId) === String(line.itemId));
+        const catalogItem = menuItemsCatalog.find((c) => c.id === (item?.itemId || line.itemId));
+        const price = item ? resolveItemUnitPrice(item, catalogItem) : 0;
+        formattedItems.push({
+          itemId: item?.itemId || line.itemId,
+          name: catalogItem?.name || item?.name || line.name || 'Unknown',
+          quantity: line.quantity || 1,
+          price,
+          unitPrice: price,
+          lineTotal: price * (line.quantity || 1),
+          hsn: catalogItem?.hsn || item?.hsn || '',
+          category: catalogItem?.category || item?.category || '',
+          isOpenItem: !!item?.isOpenItem,
+          selectedUom: item?.selectedUom || '',
+          uomFactor: item?.uomFactor || 1,
+          rateLabel: line.rateLabel || '',
+          notes: item?.notes || '',
+          ...(item ? happyHourFields(item) : {}),
+          shortName: catalogItem?.shortName || item?.shortName || '',
+          kotStation: item?.isOpenItem ? (printStationsCatalog || []).find((st) => (st.id || st._id) === item.kotStation) || null : catalogItem?.kotStation || null
+        });
+      }
+    }
+    const first = orders.find((o) => String(o.id || o._id) === String(list[0].orderId)) || orders[0];
+    onPrintSingle({
+      ...first,
+      formattedItems,
+      tableObj: getOrderTable(first),
+      orderIds: [...new Set(list.map((ticket) => ticket.orderId).filter(Boolean))],
+      ticketIds: list.map((ticket) => ticket.id)
+    });
+    onClose();
+  };
+
   const getOrderTable = (order) => {
     const match = String(order.orderNo || '').match(/^ORD-([^/]+)\//);
     const code = match ? match[1].trim().toUpperCase() : null;
@@ -147,7 +222,7 @@ export default function PrintKotDialog({
             : catalogItem?.kotStation || null
         };
       });
-      onPrintSingle({ ...order, formattedItems, tableObj: getOrderTable(order) });
+      onPrintSingle({ ...order, formattedItems, tableObj: getOrderTable(order), orderIds: [order.id || order._id] });
       onClose();
       return;
     }
@@ -184,6 +259,7 @@ export default function PrintKotDialog({
 
     onPrintSingle({
       id: ordersToPrint[0].id || ordersToPrint[0]._id,
+      orderIds: ordersToPrint.map((o) => o.id || o._id),
       orderNo: ordersToPrint.map((o) => o.orderNo || `KOT/${String(o.id || o._id).slice(-4)}`).join(', '),
       formattedItems: mergedItems,
       tableObj: getOrderTable(ordersToPrint[0])
@@ -316,7 +392,7 @@ export default function PrintKotDialog({
               }
             }}
           >
-            All KOTs ({allOrders.length})
+            {ticketMode ? `All (${tickets.length})` : `All KOTs (${allOrders.length})`}
           </Box>
 
           {/* Kitchen Pending */}
@@ -338,7 +414,7 @@ export default function PrintKotDialog({
               }
             }}
           >
-            Kitchen Pending {pendingCount > 0 ? `(${pendingCount})` : ''}
+            Kitchen Pending {(ticketMode ? ticketPendingCount : pendingCount) > 0 ? `(${ticketMode ? ticketPendingCount : pendingCount})` : ''}
           </Box>
 
           {/* Served */}
@@ -360,7 +436,7 @@ export default function PrintKotDialog({
               }
             }}
           >
-            Served {servedCount > 0 ? `(${servedCount})` : ''}
+            Served {(ticketMode ? ticketServedCount : servedCount) > 0 ? `(${ticketMode ? ticketServedCount : servedCount})` : ''}
           </Box>
         </Stack>
       </Box>
@@ -368,7 +444,61 @@ export default function PrintKotDialog({
       {/* ── Body: Cards List ──────────────────────────────────────── */}
       <DialogContent sx={{ p: { xs: 2, sm: 2.5 }, maxHeight: 440, overflowY: 'auto' }}>
         <Stack spacing={1.75}>
-          {filteredOrders.length > 0 ? (
+          {ticketMode ? (
+            filteredTickets.map((ticket) => {
+              const isSelected = selectedTicketIds.includes(ticket.id);
+              const isBot = ticket.kind === 'BOT';
+              const accent = isBot ? '#7C3AED' : '#C2410C';
+              const sent = new Date(ticket.sentAt || Date.now());
+              return (
+                <Card
+                  key={ticket.id}
+                  elevation={0}
+                  onClick={() => toggleSelectTicket(ticket.id)}
+                  sx={{ p: 2, borderRadius: '16px', border: isSelected ? `1.5px solid ${accent}` : '1.2px solid #EAE6DF', bgcolor: isSelected ? '#FFFDF9' : '#FFFFFF', cursor: 'pointer' }}
+                >
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1} sx={{ mb: 1.5 }}>
+                    <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+                      <Checkbox
+                        size="small"
+                        checked={isSelected}
+                        onChange={() => toggleSelectTicket(ticket.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        checkedIcon={<CheckCircleRoundedIcon sx={{ color: accent, fontSize: 20 }} />}
+                        icon={<RadioButtonUncheckedRoundedIcon sx={{ color: '#CBD5E1', fontSize: 20 }} />}
+                        sx={{ p: 0 }}
+                      />
+                      <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#131E2C', fontSize: '0.92rem' }}>
+                        {ticket.ticketNo}
+                      </Typography>
+                      <Box sx={{ px: 0.9, py: 0.2, borderRadius: '8px', bgcolor: isBot ? 'rgba(124,58,237,0.1)' : 'rgba(194,65,12,0.1)', color: accent, fontSize: '0.68rem', fontWeight: 800 }}>
+                        {isBot ? 'BOT · Bar' : 'KOT · Kitchen'}
+                      </Box>
+                      <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.4, px: 0.85, py: 0.2, borderRadius: '12px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0', color: '#64748B', fontSize: '0.68rem', fontWeight: 700 }}>
+                        <AccessTimeRoundedIcon sx={{ fontSize: 12, color: '#94A3B8' }} />
+                        {sent.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
+                      </Box>
+                    </Stack>
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: '#64748B', textTransform: 'capitalize' }}>
+                      {ticket.status}
+                    </Typography>
+                  </Stack>
+                  <Stack spacing={0.75} sx={{ pt: 1, borderTop: '1px dashed #F1ECE8' }}>
+                    {(ticket.lines || []).map((line, idx) => (
+                      <Stack key={`${line.lineKey}-${idx}`} direction="row" alignItems="center" justifyContent="space-between">
+                        <Typography variant="body2" sx={{ fontWeight: 700, color: '#334155', fontSize: '0.82rem' }}>
+                          {line.quantity}x {line.name}{line.rateLabel ? ` (${line.rateLabel})` : ''}
+                        </Typography>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#131E2C', fontSize: '0.85rem' }}>
+                          {formatCurrency(line.amount)}
+                        </Typography>
+                      </Stack>
+                    ))}
+                  </Stack>
+                </Card>
+              );
+            })
+          ) : filteredOrders.length > 0 ? (
             filteredOrders.map((order) => {
               const orderId = order.id || order._id;
               const isSelected = selectedIds.includes(orderId);
@@ -480,7 +610,7 @@ export default function PrintKotDialog({
                             {item.quantity}{item.selectedUom || ''}x {itemName}
                           </Typography>
                           <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#131E2C', fontSize: '0.85rem' }}>
-                            ₹{formatCurrency(lineTotal)}
+                            {formatCurrency(lineTotal)}
                           </Typography>
                         </Stack>
                       );
@@ -503,16 +633,16 @@ export default function PrintKotDialog({
       <DialogActions sx={{ px: 3, py: 1.75, borderTop: '1px solid #F1ECE8', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
         <Typography variant="body2" sx={{ color: '#64748B', fontWeight: 700, fontSize: '0.8rem' }}>
           <Box component="span" sx={{ color: '#DE5A3D', fontWeight: 800 }}>
-            {selectedIds.length} of {allOrders.length} Selected
+            {ticketMode ? selectedTicketIds.length : selectedIds.length} of {ticketMode ? tickets.length : allOrders.length} Selected
           </Box>
-          {selectedIds.length > 0 ? ` · Selected: ₹${formatCurrency(selectedTotal)}` : ''}
+          {(ticketMode ? selectedTicketIds.length : selectedIds.length) > 0 ? ` · Selected: ${formatCurrency(ticketMode ? ticketTotal(selectedTickets) : selectedTotal)}` : ''}
         </Typography>
 
         <Stack direction="row" spacing={1} alignItems="center">
           {/* Print Selected Button */}
           <Button
-            onClick={() => handlePrintOrders(selectedOrders)}
-            disabled={selectedIds.length === 0}
+            onClick={() => (ticketMode ? handlePrintTickets(selectedTickets) : handlePrintOrders(selectedOrders))}
+            disabled={(ticketMode ? selectedTicketIds.length : selectedIds.length) === 0}
             variant="outlined"
             startIcon={<LocalPrintshopRoundedIcon sx={{ fontSize: 16 }} />}
             sx={{
@@ -529,12 +659,12 @@ export default function PrintKotDialog({
               '&.Mui-disabled': { bgcolor: '#F8FAFC', borderColor: '#E2E8F0', color: '#94A3B8' }
             }}
           >
-            Print Selected ({selectedIds.length})
+            Print Selected ({ticketMode ? selectedTicketIds.length : selectedIds.length})
           </Button>
 
           {/* Print All KOTs Button */}
           <Button
-            onClick={() => handlePrintOrders(allOrders)}
+            onClick={() => (ticketMode ? handlePrintTickets(tickets) : handlePrintOrders(allOrders))}
             disabled={allOrders.length === 0}
             variant="contained"
             startIcon={<LocalPrintshopRoundedIcon sx={{ fontSize: 16 }} />}
@@ -552,7 +682,7 @@ export default function PrintKotDialog({
               '&.Mui-disabled': { bgcolor: '#F1F5F9', color: '#94A3B8' }
             }}
           >
-            Print All KOTs
+            {ticketMode ? 'Print All' : 'Print All KOTs'}
           </Button>
 
           {/* Done Button */}

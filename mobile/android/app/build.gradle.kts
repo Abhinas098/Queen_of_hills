@@ -8,10 +8,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Upload-key signing for Play Store builds. `android/key.properties` + `app/upload-keystore.jks` are
-// git-ignored; without them (e.g. a fresh checkout) release builds fall back to the debug key.
+// Upload-key signing for Play Store builds. RestroHub has its own key: `android/restrohub/key.properties`
+// + `app/restrohub-keystore.jks`, both git-ignored; without them (e.g. a fresh checkout) release builds fall back to the debug key.
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+val keystorePropertiesFile = rootProject.file("restrohub/key.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
@@ -40,7 +40,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.softynex.serveops.serveops_restaurant"
+        applicationId = "com.softynex.restrohub"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -94,7 +94,7 @@ gradle.taskGraph.whenReady {
     val wantsBundle = allTasks.any { it.name.startsWith("bundle") && it.name.endsWith("Release") }
     if (wantsBundle && !keystorePropertiesFile.exists()) {
         throw GradleException(
-            "Release App Bundle needs android/key.properties + the upload keystore " +
+            "Release App Bundle needs android/restrohub/key.properties + the upload keystore " +
                 "(see docs/release/SIGNING.md)."
         )
     }

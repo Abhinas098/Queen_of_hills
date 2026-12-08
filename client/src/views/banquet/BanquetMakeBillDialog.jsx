@@ -170,7 +170,7 @@ export function buildBanquetInvoiceNo(reservation, numberingConfig) {
   // fyFormat (brain.md §28.6) — "full" prints "26-27" (default, matches every other document
   // type), "short" prints just "26" (banquet's own pre-existing behavior before this setting
   // existed).
-  const fyLabel = numberingConfig.fyFormat === 'short' ? yyStr : `${yyStr}-${String((yy + 1) % 100).padStart(2, '0')}`;
+  const fyLabel = numberingConfig.fyFormat === 'none' ? '' : numberingConfig.fyFormat === 'short' ? yyStr : `${yyStr}-${String((yy + 1) % 100).padStart(2, '0')}`;
   const prefix = String(numberingConfig.banquetPrefix || '').trim() || 'BQT';
   // Plain running sequence only (e.g. "0001"), matching {prefix}/{FY}/{seq} exactly like every
   // other document type (hotel/restaurant/other services/booking) — no property abbreviation, no
@@ -180,7 +180,7 @@ export function buildBanquetInvoiceNo(reservation, numberingConfig) {
   // always present, so the trailing-digits regex is safe by construction.
   const seqMatch = String(reservation.reservationId || '').match(/(\d+)$/);
   const seq = seqMatch ? seqMatch[1] : '';
-  return `${prefix}/${fyLabel}/${seq}`;
+  return fyLabel ? `${prefix}/${fyLabel}/${seq}` : `${prefix}/${seq}`;
 }
 
 const PAYMENT_METHODS = [

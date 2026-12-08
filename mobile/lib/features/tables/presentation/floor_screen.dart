@@ -21,6 +21,8 @@ import '../data/table_models.dart';
 import '../floor_state.dart';
 import '../table_actions.dart';
 import '../table_order.dart';
+import '../waiters_state.dart';
+import 'assign_chips.dart';
 import 'payment_sheet.dart';
 import 'split_bill_sheet.dart';
 import 'table_ops_menu.dart';
@@ -87,6 +89,25 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
   String _activity = 'Any';
   final _search = TextEditingController();
 
+  // A waiter starts on their own tables, plus any table where the open order is theirs. With none
+  // assigned they see every table.
+  bool _onlyMine = true;
+  String _me = '';
+
+  List<RestaurantTable> _myTables(FloorState floor) {
+    if (_me.isEmpty || !floor.tables.any((t) => t.looksAfter(_me))) return const [];
+    return [
+      for (final t in floor.tables)
+        if (t.looksAfter(_me) || floor.ordersFor(t.id).any((o) => o.waiter == _me)) t,
+    ];
+  }
+
+  /// The tables on this person's floor: the cards and every count come from these.
+  List<RestaurantTable> _floorTables(FloorState floor) {
+    final mine = _onlyMine ? _myTables(floor) : const <RestaurantTable>[];
+    return mine.isEmpty ? floor.tables : mine;
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -95,8 +116,8 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
 
   // anyTable channel → every table (no zone filter); otherwise the tables in that channel's zone.
   List<RestaurantTable> _section(FloorState f) => _anyTableView
-      ? f.tables.toList()
-      : f.tables.where((t) => t.channelZone == _view).toList();
+      ? _floorTables(f).toList()
+      : _floorTables(f).where((t) => t.channelZone == _view).toList();
 
   static const _seatBands = ['Any', '1-2', '3-4', '5-6', '7+'];
   static const _activityOpts = ['Any', 'Bill printed', 'Running bill'];
@@ -127,8 +148,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     return true;
   }
 
-  List<RestaurantTable> _visible(FloorState floor) =>
-      sortFloorTables(_section(floor).where((t) => _matches(t)));
+  List<RestaurantTable> _visible(FloorState floor) => sortFloorTables(_section(floor).where(_matches));
 
   /// Filter sheet content — rebuilt on every change so counts stay live.
   List<FilterGroup> _filterGroups() {
@@ -220,6 +240,10 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
     final floor = ref.watch(floorProvider);
     final user = ref.watch(currentUserProvider);
     final canCreate = canManageTables(user);
+    final isWaiter = user != null && normalizeRole(user.role) == 'waiter';
+    _me = isWaiter ? (ref.watch(tableWaitersProvider).valueOrNull?.me ?? '') : '';
+    final myCount = _myTables(floor).length;
+    final onFloor = _floorTables(floor);
 
     final section = _section(floor);
     // Web order: the grid is sorted by area then table number.
@@ -295,12 +319,12 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
                         value: 'dine-in',
                         label: L.diningRoom,
                         icon: Icons.restaurant_rounded,
-                        count: floor.tables.where((t) => t.channelZone == 'dine-in').length),
+                        count: onFloor.where((t) => t.channelZone == 'dine-in').length),
                     SegmentTabItem(
                         value: 'bar',
                         label: L.barCounter,
                         icon: Icons.local_bar_rounded,
-                        count: floor.tables.where((t) => t.channelZone == 'bar').length),
+                        count: onFloor.where((t) => t.channelZone == 'bar').length),
                   ]
                 : [
                     for (final c in _channels)
@@ -314,8 +338,8 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
                             _ => Icons.receipt_rounded,
                           },
                           count: c['anyTable'] == true
-                              ? floor.tables.length
-                              : floor.tables.where((t) => t.channelZone == (c['key'] ?? '').toString()).length),
+                              ? onFloor.length
+                              : onFloor.where((t) => t.channelZone == (c['key'] ?? '').toString()).length),
                   ],
           ),
           // Search + filter button (Status / Area / Seats / Billing live inside the sheet, with
@@ -331,6 +355,22 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
               return 'Show $n table${n == 1 ? '' : 's'}';
             },
           ),
+          if (isWaiter && _me.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: myCount == 0
+                  ? const Text('No tables are assigned to you yet, so all tables are shown.', style: AppText.caption)
+                  : Wrap(spacing: 8, children: [
+                      ChoiceChip(
+                          label: Text('My tables ($myCount)'),
+                          selected: _onlyMine,
+                          onSelected: (_) => setState(() => _onlyMine = true)),
+                      ChoiceChip(
+                          label: Text('All tables (${floor.tables.length})'),
+                          selected: !_onlyMine,
+                          onSelected: (_) => setState(() => _onlyMine = false)),
+                    ]),
+            ),
           Expanded(
             child: floor.loading && floor.tables.isEmpty
                 ? const ListSkeleton()
@@ -517,6 +557,8 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
   var lastName = '';
   var busy = false;
   String? touchedError;
+  final hadWaiters = {for (final w in t?.assignedWaiters ?? const <TableWaiter>[]) w.id};
+  var waiterIds = {...hadWaiters};
 
   Widget lbl(String s) => FieldLabel(s);
 
@@ -637,6 +679,22 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(
                         hintText: 'e.g. 4', helperText: 'Optional — defaults to 1')),
+                lbl('Waiters (optional)'),
+                Consumer(builder: (_, sheetRef, _) {
+                  final waiters = sheetRef.watch(tableWaitersProvider);
+                  return waiters.when(
+                    loading: () => const Text('Loading waiters…', style: AppText.caption),
+                    error: (e, _) => Text(errorMessage(e), style: AppText.caption),
+                    data: (d) => AssignChips(
+                      options: [for (final w in d.waiters) (id: w.id, label: w.name)],
+                      selected: waiterIds,
+                      onChanged: (v) => setS(() => waiterIds = v),
+                      empty: 'No staff member has the Waiter role yet.',
+                    ),
+                  );
+                }),
+                const Text('They get the alerts of this table. With none chosen, every waiter is alerted.',
+                    style: AppText.caption),
                 lbl('Notes'),
                 TextField(controller: notes, decoration: const InputDecoration(hintText: 'Optional notes')),
                 if (conflict != null || touchedError != null)
@@ -667,6 +725,9 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
                                 'name': label,
                                 'seats': int.tryParse(seats.text.trim()) ?? (t.seats > 0 ? t.seats : 1),
                                 'notes': notes.text.trim(),
+                                // Sent only when changed here, so an edit never undoes someone else's choice.
+                                if (waiterIds.length != hadWaiters.length || !waiterIds.containsAll(hadWaiters))
+                                  'assignedWaiters': waiterIds.toList(),
                               });
                               ref.read(floorProvider.notifier).patchTable(u);
                             } else {
@@ -679,6 +740,7 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
                                     ? int.parse(seats.text.trim())
                                     : 1,
                                 'notes': notes.text.trim(),
+                                if (waiterIds.isNotEmpty) 'assignedWaiters': waiterIds.toList(),
                               });
                             }
                             await ref.read(floorProvider.notifier).load();
@@ -800,7 +862,11 @@ class TableCard extends ConsumerWidget {
     }
 
     final name = table.name.isEmpty ? table.code : table.name;
-    final area = '${table.area.isEmpty ? (table.isBar ? 'Bar' : 'Dining') : table.area} · ${table.seats} seats';
+    final area = [
+      table.area.isEmpty ? (table.isBar ? 'Bar' : 'Dining') : table.area,
+      '${table.seats} seats',
+      if (table.waiterLabel.isNotEmpty) table.waiterLabel,
+    ].join(' · ');
 
     // Light status tint for the card background (shared-image spec) — the app theme is untouched.
     final billed = table.isBillPrinted;
@@ -1105,22 +1171,19 @@ class TableCard extends ConsumerWidget {
       final u = ref.read(currentUserProvider);
       // Quick pay = checkout → needs 'restaurant-billing-settlement' (web canBillSettle).
       if (table.isBillPrinted && (u == null || u.can(Permits.billingSettlement))) {
+        void settle() {
+          if (table.hasSplitSession) {
+            openOps(); // resumes the split
+            return;
+          }
+          showPaymentSheet(context, ref,
+              table: table, orders: orders.cast(), onDone: () => ref.read(floorProvider.notifier).load());
+        }
+
         return Row(children: [
-          _imgPrimary(label: 'Table Ops', onTap: openOps, bg: _kBeige, fg: _kBeigeFg, border: _kBeigeLine),
+          _imgPrimary(label: L.settleBill, onTap: settle, bg: _kTeal, fg: Colors.white),
           const SizedBox(width: 8),
-          _imgSquare(
-              icon: Icons.receipt_long_rounded,
-              bg: _kTeal,
-              fg: Colors.white,
-              tooltip: 'Quick pay',
-              onTap: () {
-                if (table.hasSplitSession) {
-                  openOps(); // resumes the split
-                  return;
-                }
-                showPaymentSheet(context, ref,
-                    table: table, orders: orders.cast(), onDone: () => ref.read(floorProvider.notifier).load());
-              }),
+          _imgSquare(icon: Icons.more_horiz_rounded, bg: _kBeige, fg: _kBeigeFg, tooltip: 'Table Ops', onTap: openOps),
         ]);
       }
       return Row(children: [

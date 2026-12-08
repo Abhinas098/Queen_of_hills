@@ -353,7 +353,7 @@ export default function EditKotDialog({ open, tableId, tables = [], tableOrders 
                           <Typography variant="subtitle2"
                             sx={{ fontWeight: 800, color: isCancelled ? 'text.disabled' : '#131E2C', fontSize: '0.85rem',
                               textDecoration: isCancelled ? 'line-through' : 'none' }}>
-                            ₹{formatCurrency(lineTotal)}
+                            {formatCurrency(lineTotal)}
                           </Typography>
                         </Stack>
                       );

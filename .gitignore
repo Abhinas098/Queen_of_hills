@@ -6,3 +6,8 @@
 /server/mobile-updates
 # Session notes stay local from now
 /.claude/session-notes/
+# Browser tool logs
+/.playwright-mcp/
+# Files uploaded while the app runs
+/server/uploads/*
+!/server/uploads/.gitkeep

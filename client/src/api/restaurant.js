@@ -61,6 +61,10 @@ export function normalizeTable(item = {}) {
     guestsCurrent: Number(item.guestsCurrent ?? item.guests ?? 0) || 0,
     mergedWith: (item.mergedWith || []).map((entry) => entry?._id || entry?.id || entry),
     mergedTableNames: (item.mergedWith || []).map((entry) => entry?.name || '').filter(Boolean),
+    // A list read gives names and status; some write answers give only the ids.
+    assignedWaiters: (item.assignedWaiters || []).map((entry) =>
+      typeof entry === 'string' ? { id: entry, name: '' } : { id: entry._id || entry.id, name: entry.name || '', status: entry.status }
+    ),
     reservations
   };
 }
@@ -119,7 +123,13 @@ const withId = (entry) => ({ ...entry, id: entry._id || entry.id });
 
 // The menu and its masters. Only menu screens change these, so order, table and bill actions do
 // not need to download them again.
-export async function fetchRestaurantCatalog() {
+// The server answers the menu with an ETag that changes only when the menu or its masters do. When it
+// is the one already in the store, the menu is not read through again (parsing and normalising a large
+// menu on every refresh was a cost of its own).
+let lastMenuEtag = '';
+
+// haveMenu: the store already holds a menu, so an unchanged one need not be read through again.
+export async function fetchRestaurantCatalog({ haveMenu = false } = {}) {
   const [menuRes, stationsRes, rateCategoriesRes, stockGroupsRes] = await Promise.allSettled([
     axios.get('/api/v1/menu'),
     axios.get('/api/v1/menu/stations'),
@@ -127,8 +137,14 @@ export async function fetchRestaurantCatalog() {
     axios.get('/api/v1/menu/stock-groups')
   ]);
 
+  const etag = menuRes.status === 'fulfilled' ? menuRes.value?.headers?.etag || '' : '';
+  const menuUnchanged = haveMenu && Boolean(etag) && etag === lastMenuEtag;
+  if (menuRes.status === 'fulfilled') lastMenuEtag = etag;
+  else if (!isTemporaryFailure(menuRes)) lastMenuEtag = '';
+
   return {
-    menuItems: readList(menuRes, normalizeMenuItem),
+    menuItems: menuUnchanged ? undefined : readList(menuRes, normalizeMenuItem),
+    menuUnchanged,
     printStations: readList(stationsRes, withId),
     rateCategories: readList(rateCategoriesRes, withId),
     stockGroups: readList(stockGroupsRes, withId),
@@ -154,31 +170,30 @@ export async function fetchRestaurantLive() {
 
 // What changes during service.
 export async function fetchRestaurantOperations() {
-  const [tablesRes, staffRes, ordersRes, kitchenRes, posRes] = await Promise.allSettled([
+  // /pos/summary is not read here: no web screen shows it (state.restaurant.posSummary keeps its
+  // default), and it adds up every paid bill the restaurant ever made.
+  const [tablesRes, staffRes, ordersRes, kitchenRes] = await Promise.allSettled([
     axios.get('/api/v1/tables'),
     axios.get('/api/v1/staff'),
     axios.get('/api/v1/orders', { params: { active: 'true' } }),
-    axios.get('/api/v1/kitchen'),
-    axios.get('/api/v1/pos/summary')
+    axios.get('/api/v1/kitchen')
   ]);
-
-  const getSummary = (result) => {
-    if (isTemporaryFailure(result)) return undefined;
-    return (result.status === 'fulfilled' && result.value?.data?.data) || { totalSales: 0, transactions: 0, avgBillValue: 0 };
-  };
 
   return {
     tables: readList(tablesRes, normalizeTable),
     staffMembers: readList(staffRes, normalizeStaffMember),
     orders: readList(ordersRes, normalizeOrder),
     kitchenTickets: readList(kitchenRes, normalizeKitchenTicket),
-    posSummary: getSummary(posRes),
-    operationsFailed: [tablesRes, staffRes, ordersRes, kitchenRes, posRes].some(isTemporaryFailure)
+    operationsFailed: [tablesRes, staffRes, ordersRes, kitchenRes].some(isTemporaryFailure)
   };
 }
 
-export async function fetchRestaurantSnapshot() {
-  const [catalog, operations] = await Promise.all([fetchRestaurantCatalog(), fetchRestaurantOperations()]);
+export async function fetchRestaurantSnapshot({ onOperations, ...options } = {}) {
+  const operationsRequest = fetchRestaurantOperations().then((operations) => {
+    onOperations?.(operations);
+    return operations;
+  });
+  const [catalog, operations] = await Promise.all([fetchRestaurantCatalog(options), operationsRequest]);
   return { ...catalog, ...operations };
 }
 
@@ -196,7 +211,7 @@ export async function fetchRestaurantSnapshot() {
 export async function fetchTableWithOrders(tableId) {
   const [tableRes, ordersRes] = await Promise.allSettled([
     axios.get(`/api/v1/tables/${tableId}`),
-    axios.get('/api/v1/orders', { params: { table: tableId } })
+    axios.get('/api/v1/orders', { params: { table: tableId, active: 'true' } })
   ]);
   const table = tableRes.status === 'fulfilled' ? normalizeTable(tableRes.value?.data?.data || {}) : null;
   const orders = ordersRes.status === 'fulfilled' ? (ordersRes.value?.data?.data || []).map(normalizeOrder) : [];
@@ -415,6 +430,17 @@ export async function removeReservation(tableId, reservationId, action) {
   return normalizeTable(response?.data?.data || {});
 }
 
+export async function fetchTableWaiters() {
+  const response = await axios.get('/api/v1/tables/waiters');
+  return response?.data?.data || { waiters: [], me: null };
+}
+
+// Food the kitchen has finished for the logged-in waiter's tables.
+export async function fetchReadyForMe() {
+  const response = await axios.get('/api/v1/tables/ready');
+  return response?.data?.data || [];
+}
+
 export async function createTable(payload) {
   const response = await axios.post('/api/v1/tables', payload);
   return normalizeTable(response?.data?.data || {});
@@ -459,8 +485,8 @@ export async function saveTableDiscountDraft(id, draft) {
   await axios.patch(`/api/v1/tables/${id}/discount-draft`, { draft });
 }
 
-export async function reserveTableBillNo(id, billNo) {
-  const response = await axios.patch(`/api/v1/tables/${id}/reserved-bill-no`, { billNo });
+export async function reserveTableBillNo(id, billNo, billPart = '') {
+  const response = await axios.patch(`/api/v1/tables/${id}/reserved-bill-no`, { billNo, billPart });
   return normalizeTable(response?.data?.data || {});
 }
 
@@ -490,6 +516,12 @@ export async function updateKitchenTicketStatus(id, payload) {
 export async function deleteKitchenTicket(id) {
   await axios.delete(`/api/v1/kitchen/${id}`);
   return id;
+}
+
+// Separate food and bar bills: divides the table's orders and says what each bill covers.
+export async function separateTableBills(tableId) {
+  const response = await axios.post(`/api/v1/pos/tables/${tableId}/separate-bills`);
+  return response?.data?.data;
 }
 
 export async function checkoutOrder(orderId, payload) {
@@ -537,6 +569,7 @@ export async function fetchKotRegister(params = {}) {
   if (params.dateTo) query.set('dateTo', params.dateTo);
   if (params.search) query.set('search', params.search);
   if (params.status) query.set('status', params.status);
+  if (params.kinds) query.set('kinds', params.kinds);
   const qs = query.toString();
   const response = await axios.get(`/api/v1/reports/kot-register${qs ? `?${qs}` : ''}`);
   return response?.data?.data || [];
@@ -673,6 +706,8 @@ export async function fetchBillingRegister(params = {}) {
   // Event Report (2026-11-19, agent.md) — pinned isEvent=true filter, see BillingRegister.jsx's
   // fixedIsEvent prop.
   if (params.isEvent) query.set('isEvent', params.isEvent);
+  if (params.billKind) query.set('billKind', params.billKind);
+  if (params.pending) query.set('pending', 'true');
   const qs = query.toString();
   const response = await axios.get(`/api/v1/reports/billing-register${qs ? `?${qs}` : ''}`);
   return response?.data?.data || [];
@@ -800,7 +835,7 @@ export async function fetchModifiedBillsReport(params = {}) {
   return response?.data?.data || [];
 }
 
-// Modified KOT Report (2026-11-24) — KOT edits and cancels with user + remark.
+// Modified Orders Report (2026-11-24) — order / KOT / BOT edits and cancels with user + remark.
 export async function fetchModifiedKotReport(params = {}) {
   const query = new URLSearchParams();
   if (params.dateFrom) query.set('dateFrom', params.dateFrom);
@@ -832,6 +867,11 @@ export async function fetchDeletedBillsReport(params = {}) {
   const qs = query.toString();
   const response = await axios.get(`/api/v1/reports/deleted-bills-report${qs ? `?${qs}` : ''}`);
   return response?.data?.data || [];
+}
+
+export async function fetchRestaurantDayEnd(date) {
+  const response = await axios.get('/api/v1/reports/day-end', { params: { date } });
+  return response?.data?.data || null;
 }
 
 export async function fetchDashboardSummary(params = {}) {

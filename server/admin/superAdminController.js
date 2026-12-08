@@ -136,7 +136,7 @@ const createCompany = catchAsync(async (req, res, next) => {
   const {
     tenantId, name, domain, plan,
     contact, branding, printConfig, defaultUser, gstRegistered, vatRegistered, advanceGstAdjustEnabled, itemUomEnabled, restaurantInventoryEnabled, barInventoryEnabled, kitchenInventoryEnabled, puffInventoryEnabled, inventoryTransferEnabled, portionControlEnabled, restaurantInventoryLedgerEnabled, kitchenEnabled, whiteBillEnabled, additionalGuestNamesOnBillEnabled, ncEnabled, kotShortNameEnabled, eventEnabled, onAccountEnabled, hideHsnOnBillEnabled, wbtdclBillFormatEnabled, paymentQrEnabled, paymentUpiId, reviewQrEnabled, reviewQrLinkEnabled, reviewQrLink,
-    staffDiscountEnabled, staffDiscountPercent, discountReasonMandatory, modifiedBillsReportEnabled, billRemarkPopupEnabled, discountReportEnabled, comboEnabled, printAgentEnabled, onlineOrdersEnabled, billDiscountEditEnabled, barItemsHiddenFromKdsEnabled, sectionBillEnabled, billCopyMarkEnabled, barSubCategoryEnabled, menuExcelImportEnabled, compactBillHeaderEnabled, allItemSalesReportEnabled, compactKotEnabled, compactKotDaySerialEnabled, birthdayOfferEnabled, happyHourEnabled, happyHourGraceEnabled, happyHourGraceMinutes, happyHourRuleOrderTimeEnabled, happyHourRuleOpenTableEnabled, happyHourRuleBillTimeEnabled, modifiedKotReportEnabled, kotRemarkPopupEnabled, enforceCompanyMaster, cardUpiDetailsMandatory, paxMandatoryOnKotEnabled, copyKotEnabled, cancelKotPrintEnabled, dineInBarMenuEnabled, barDineInMenuEnabled, takeawayBarMenuEnabled, guestDeclarationEnabled, itemCodeEnabled, serviceChargeEnabled, serviceChargePercent, numberingConfig, gstLookupConfig, einvoiceConfig, groupId,
+    staffDiscountEnabled, staffDiscountPercent, discountReasonMandatory, modifiedBillsReportEnabled, billRemarkPopupEnabled, discountReportEnabled, comboEnabled, printAgentEnabled, onlineOrdersEnabled, billDiscountEditEnabled, barItemsHiddenFromKdsEnabled, sectionBillEnabled, billCopyMarkEnabled, barSubCategoryEnabled, menuExcelImportEnabled, compactBillHeaderEnabled, allItemSalesReportEnabled, compactKotEnabled, compactKotDaySerialEnabled, botEnabled, qrOrderingEnabled, billVerifyEnabled, separateBarBillEnabled, birthdayOfferEnabled, happyHourEnabled, happyHourGraceEnabled, happyHourGraceMinutes, happyHourRuleOrderTimeEnabled, happyHourRuleOpenTableEnabled, happyHourRuleBillTimeEnabled, modifiedKotReportEnabled, kotRemarkPopupEnabled, enforceCompanyMaster, cardUpiDetailsMandatory, paxMandatoryOnKotEnabled, copyKotEnabled, cancelKotPrintEnabled, dineInBarMenuEnabled, barDineInMenuEnabled, takeawayBarMenuEnabled, guestDeclarationEnabled, itemCodeEnabled, serviceChargeEnabled, serviceChargePercent, numberingConfig, gstLookupConfig, einvoiceConfig, groupId,
   } = req.body;
 
   if (!tenantId || !name || !plan || !defaultUser?.password) {
@@ -207,6 +207,10 @@ const createCompany = catchAsync(async (req, res, next) => {
     allItemSalesReportEnabled: allItemSalesReportEnabled === true,
     compactKotEnabled: compactKotEnabled === true,
     compactKotDaySerialEnabled: compactKotDaySerialEnabled === true,
+    botEnabled: botEnabled === true,
+    qrOrderingEnabled: qrOrderingEnabled === true,
+    billVerifyEnabled: billVerifyEnabled === true,
+    separateBarBillEnabled: separateBarBillEnabled === true,
     birthdayOfferEnabled: birthdayOfferEnabled === true,
     happyHourEnabled: happyHourEnabled === true,
     happyHourGraceEnabled: happyHourGraceEnabled === true,
@@ -237,7 +241,7 @@ const createCompany = catchAsync(async (req, res, next) => {
         bookingPrefix: String(numberingConfig.bookingPrefix || "").trim() || "BK",
         // Added 2026-07-31, brain.md §28.6
         banquetPrefix: String(numberingConfig.banquetPrefix || "").trim() || "BQT",
-        fyFormat: numberingConfig.fyFormat === "short" ? "short" : "full",
+        fyFormat: numberingConfig.fyFormat === "short" ? "short" : numberingConfig.fyFormat === "none" ? "none" : "full",
         // Added 2026-08-01, brain.md §28.12
         separateBarBillSequence: numberingConfig.separateBarBillSequence === true,
         barBillPrefix: String(numberingConfig.barBillPrefix || "").trim() || "BAR",
@@ -259,7 +263,7 @@ const createCompany = catchAsync(async (req, res, next) => {
 
 const updateCompany = catchAsync(async (req, res, next) => {
   const Tenant = getTenantModel();
-  const allowed = ["name", "domain", "plan", "contact", "branding", "printConfig", "billing", "gstRegistered", "vatRegistered", "advanceGstAdjustEnabled", "itemUomEnabled", "restaurantInventoryEnabled", "kitchenInventoryEnabled", "puffInventoryEnabled", "inventoryTransferEnabled", "portionControlEnabled", "restaurantInventoryLedgerEnabled", "dataBackupEnabled", "dataRestoreEnabled", "kitchenEnabled", "whiteBillEnabled", "additionalGuestNamesOnBillEnabled", "ncEnabled", "kotShortNameEnabled", "eventEnabled", "onAccountEnabled", "hideHsnOnBillEnabled", "wbtdclBillFormatEnabled", "paymentQrEnabled", "paymentUpiId", "reviewQrEnabled", "reviewQrImage", "reviewQrLinkEnabled", "reviewQrLink", "staffDiscountEnabled", "staffDiscountPercent", "discountReasonMandatory", "modifiedBillsReportEnabled", "billRemarkPopupEnabled", "discountReportEnabled", "comboEnabled", "printAgentEnabled", "onlineOrdersEnabled", "billDiscountEditEnabled", "barItemsHiddenFromKdsEnabled", "sectionBillEnabled", "billCopyMarkEnabled", "barSubCategoryEnabled", "menuExcelImportEnabled", "compactBillHeaderEnabled", "allItemSalesReportEnabled", "compactKotEnabled", "compactKotDaySerialEnabled", "birthdayOfferEnabled", "happyHourEnabled", "happyHourGraceEnabled", "happyHourGraceMinutes", "happyHourRuleOrderTimeEnabled", "happyHourRuleOpenTableEnabled", "happyHourRuleBillTimeEnabled", "modifiedKotReportEnabled", "kotRemarkPopupEnabled", "enforceCompanyMaster", "cardUpiDetailsMandatory", "paxMandatoryOnKotEnabled", "copyKotEnabled", "cancelKotPrintEnabled", "dineInBarMenuEnabled", "barDineInMenuEnabled", "takeawayBarMenuEnabled", "guestDeclarationEnabled", "rateOptionsEnabled", "hideNormalPriceWithRateOptionsEnabled", "itemCodeEnabled", "barModuleEnabled", "barInventoryEnabled", "serviceChargeEnabled", "serviceChargePercent", "lockPaymentDate", "whatsappReportEnabled", "emailReportEnabled", "whatsappBillEnabled", "emailInventoryReportEnabled", "numberingConfig", "gstLookupConfig", "einvoiceConfig", "groupId", "bookingChannels", "pinelabsTerminals"];
+  const allowed = ["name", "domain", "plan", "contact", "branding", "printConfig", "billing", "gstRegistered", "vatRegistered", "advanceGstAdjustEnabled", "itemUomEnabled", "restaurantInventoryEnabled", "kitchenInventoryEnabled", "puffInventoryEnabled", "inventoryTransferEnabled", "portionControlEnabled", "restaurantInventoryLedgerEnabled", "dataBackupEnabled", "dataRestoreEnabled", "kitchenEnabled", "whiteBillEnabled", "additionalGuestNamesOnBillEnabled", "ncEnabled", "kotShortNameEnabled", "eventEnabled", "onAccountEnabled", "hideHsnOnBillEnabled", "wbtdclBillFormatEnabled", "paymentQrEnabled", "paymentUpiId", "reviewQrEnabled", "reviewQrImage", "reviewQrLinkEnabled", "reviewQrLink", "staffDiscountEnabled", "staffDiscountPercent", "discountReasonMandatory", "modifiedBillsReportEnabled", "billRemarkPopupEnabled", "discountReportEnabled", "comboEnabled", "printAgentEnabled", "onlineOrdersEnabled", "billDiscountEditEnabled", "barItemsHiddenFromKdsEnabled", "sectionBillEnabled", "billCopyMarkEnabled", "barSubCategoryEnabled", "menuExcelImportEnabled", "compactBillHeaderEnabled", "allItemSalesReportEnabled", "compactKotEnabled", "compactKotDaySerialEnabled", "botEnabled", "qrOrderingEnabled", "billVerifyEnabled", "separateBarBillEnabled", "birthdayOfferEnabled", "happyHourEnabled", "happyHourGraceEnabled", "happyHourGraceMinutes", "happyHourRuleOrderTimeEnabled", "happyHourRuleOpenTableEnabled", "happyHourRuleBillTimeEnabled", "modifiedKotReportEnabled", "kotRemarkPopupEnabled", "enforceCompanyMaster", "cardUpiDetailsMandatory", "paxMandatoryOnKotEnabled", "copyKotEnabled", "cancelKotPrintEnabled", "dineInBarMenuEnabled", "barDineInMenuEnabled", "takeawayBarMenuEnabled", "guestDeclarationEnabled", "rateOptionsEnabled", "hideNormalPriceWithRateOptionsEnabled", "itemCodeEnabled", "barModuleEnabled", "barInventoryEnabled", "serviceChargeEnabled", "serviceChargePercent", "lockPaymentDate", "whatsappReportEnabled", "emailReportEnabled", "whatsappBillEnabled", "emailInventoryReportEnabled", "numberingConfig", "gstLookupConfig", "einvoiceConfig", "groupId", "bookingChannels", "pinelabsTerminals"];
   const updates = {};
   for (const key of allowed) {
     if (req.body[key] !== undefined) updates[key] = req.body[key];
@@ -290,7 +294,7 @@ const updateCompany = catchAsync(async (req, res, next) => {
       // Added 2026-07-31, brain.md §28.6 — same blank-falls-back-to-default treatment as the 4
       // prefixes above.
       banquetPrefix: String(nc.banquetPrefix || "").trim() || "BQT",
-      fyFormat: nc.fyFormat === "short" ? "short" : "full",
+      fyFormat: nc.fyFormat === "short" ? "short" : nc.fyFormat === "none" ? "none" : "full",
       // Added 2026-08-01, brain.md §28.12
       separateBarBillSequence: nc.separateBarBillSequence === true,
       barBillPrefix: String(nc.barBillPrefix || "").trim() || "BAR",
@@ -534,14 +538,16 @@ const getNextNumberPreview = catchAsync(async (req, res, next) => {
   const tenantConn = await getTenantDB(tenant);
   const BillSequenceModel = tenantConn.model("BillSequence");
   const fySuffix = String(currentFyStart()).slice(-2);
+  // fyFormat "none" draws from the timeless bare counter id (utils/documentNumbering.js).
+  const docIdFor = (prefix) => (tenant.numberingConfig?.fyFormat === "none" ? prefix : `${prefix}_${fySuffix}`);
 
-  const docIds = Object.values(NUMBERING_DOC_TYPES).map((t) => `${t.seqPrefix}_${fySuffix}`);
+  const docIds = Object.values(NUMBERING_DOC_TYPES).map((t) => docIdFor(t.seqPrefix));
   const docs = await BillSequenceModel.find({ _id: { $in: docIds } }).lean();
   const seqById = Object.fromEntries(docs.map((d) => [d._id, d.seq]));
 
   const preview = {};
   for (const [docType, { seqPrefix }] of Object.entries(NUMBERING_DOC_TYPES)) {
-    preview[docType] = (seqById[`${seqPrefix}_${fySuffix}`] || 0) + 1;
+    preview[docType] = (seqById[docIdFor(seqPrefix)] || 0) + 1;
   }
 
   res.status(200).json({ success: true, status: 200, data: preview });
@@ -563,7 +569,10 @@ const setNextNumber = catchAsync(async (req, res, next) => {
 
   const tenantConn = await getTenantDB(tenant);
   const BillSequenceModel = tenantConn.model("BillSequence");
-  const docId = `${docTypeInfo.seqPrefix}_${String(currentFyStart()).slice(-2)}`;
+  const docId =
+    tenant.numberingConfig?.fyFormat === "none"
+      ? docTypeInfo.seqPrefix
+      : `${docTypeInfo.seqPrefix}_${String(currentFyStart()).slice(-2)}`;
 
   // $inc adds 1 on the NEXT read (findOneAndUpdate with $inc in the generator), so store (n - 1)
   // now — a direct $set, not $inc, since this is an absolute override, not a running increment.

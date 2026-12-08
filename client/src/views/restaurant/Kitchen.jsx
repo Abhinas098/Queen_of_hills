@@ -5,6 +5,7 @@ import Typography from '@mui/material/Typography';
 import Collapse from '@mui/material/Collapse';
 import WhatshotRoundedIcon from '@mui/icons-material/WhatshotRounded';
 
+import { shallowEqual } from 'react-redux';
 import { useDispatch, useSelector } from 'store';
 import { fetchRestaurantData, syncRestaurantKitchenTicket, updateRestaurantOrder } from '../../store/slices/restaurant';
 import useAuth from '../../hooks/useAuth';
@@ -195,7 +196,10 @@ function normalizeTickets(tickets) {
 
 export default function Kitchen() {
   const dispatch = useDispatch();
-  const { kitchenTickets: rawTickets, menuItems: menuCatalog, orders } = useSelector((state) => state.restaurant);
+  const { rawTickets, menuCatalog, orders } = useSelector(
+    ({ restaurant: r }) => ({ rawTickets: r.kitchenTickets, menuCatalog: r.menuItems, orders: r.orders }),
+    shallowEqual
+  );
   const { menuMaster } = useGetMenuMaster();
   const { printConfig, user } = useAuth();
   // A waiter only serves: the chef marks dishes ready (also enforced by the kitchen API).
@@ -268,10 +272,12 @@ export default function Kitchen() {
 
   // What the screen shows. localTickets keeps every item.
   const hideBarItems = Boolean(printConfig?.barItemsHiddenFromKdsEnabled);
-  const shownTickets = useMemo(
-    () => (hideBarItems ? withoutBarItems(localTickets, barItemTest(menuCatalog || [], orders || [])) : localTickets),
-    [hideBarItems, localTickets, menuCatalog, orders]
-  );
+  const botEnabled = Boolean(printConfig?.botEnabled);
+  const shownTickets = useMemo(() => {
+    // Separate BOT: drinks are the bar's work (BOT Register), so the kitchen screen leaves them out.
+    const food = botEnabled ? withoutBarItems(localTickets, (item) => item.bot) : localTickets;
+    return hideBarItems ? withoutBarItems(food, barItemTest(menuCatalog || [], orders || [])) : food;
+  }, [botEnabled, hideBarItems, localTickets, menuCatalog, orders]);
   const tickets = shownTickets.filter((t) => !isGone(t));
 
   // Dynamic zones derived from tickets

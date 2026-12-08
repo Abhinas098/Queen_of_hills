@@ -42,6 +42,8 @@ class AppUser {
       permissions.every((p) =>
           p == Permits.table ||
           p == Permits.kitchen ||
+          // Answering a guest at the table is floor work.
+          p == Permits.qrOrders ||
           (p == Permits.onlineOrders && !flag(TenantFlags.onlineOrders)));
 
   bool can(String key) {
@@ -60,7 +62,7 @@ class AppUser {
 
   /// Permission AND module AND tenant switches — the single visibility rule for nav items and routes.
   bool allows(Gate g) =>
-      (!tableOnly || g.permits.isEmpty || g.permits.contains(Permits.table)) &&
+      (!tableOnly || g.permits.isEmpty || g.permits.contains(Permits.table) || g.permits.contains(Permits.qrOrders)) &&
       (g.permits.isEmpty || canAny(g.permits)) &&
       hasAnyModule(g.modules) &&
       g.flags.every(flag);

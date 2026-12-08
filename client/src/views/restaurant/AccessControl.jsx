@@ -115,6 +115,7 @@ export default function AccessControl() {
     (permission) =>
       (printConfig?.happyHourEnabled || !permission.key.startsWith('happy-hour')) &&
       (printConfig?.onlineOrdersEnabled || !permission.key.startsWith('online-orders')) &&
+      (printConfig?.qrOrderingEnabled || !permission.key.startsWith('qr-')) &&
       (printConfig?.birthdayOfferEnabled || permission.key !== 'special-customers') &&
       (modules?.includes('bar-inventory') || permission.key !== 'bar-inventory') &&
       (modules?.includes('kitchen-inventory') || permission.key !== 'kitchen-inventory') &&

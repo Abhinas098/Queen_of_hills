@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("../utils/passwordHash");
 
 // Deliberately its own collection — not a role on SuperAdmin or a tenant User — mirrors how
 // SuperAdmin is already its own small bcrypt-backed collection separate from tenant Users.

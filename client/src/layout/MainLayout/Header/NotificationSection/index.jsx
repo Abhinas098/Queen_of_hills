@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import useLiveRefresh from '../../../../hooks/useLiveRefresh';
 import { useNavigate } from 'react-router-dom';
 
 // material-ui
@@ -71,11 +72,7 @@ export default function NotificationSection() {
     }
   }, [tab]);
 
-  useEffect(() => {
-    load();
-    const timer = setInterval(load, POLL_MS);
-    return () => clearInterval(timer);
-  }, [load]);
+  useLiveRefresh(load, POLL_MS);
 
   useEffect(() => {
     if (prevOpen.current === true && open === false) anchorRef.current?.focus();

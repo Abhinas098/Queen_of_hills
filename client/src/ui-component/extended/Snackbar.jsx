@@ -51,6 +51,9 @@ export default function Snackbar() {
   const snackbar = useSelector((state) => state.snackbar);
   const { actionButton, anchorOrigin, alert, close, message, open, transition, variant, severity } = snackbar;
 
+  // An error says something did not happen; it needs time to be read.
+  const hideAfter = severity === 'error' || alert?.color === 'error' ? 8000 : 1500;
+
   const handleClose = (event, reason) => {
     if (reason === 'clickaway') {
       return;
@@ -65,7 +68,7 @@ export default function Snackbar() {
         <MuiSnackbar
           anchorOrigin={anchorOrigin}
           open={open}
-          autoHideDuration={1500}
+          autoHideDuration={hideAfter}
           onClose={handleClose}
           message={message}
           TransitionComponent={animation[transition]}
@@ -83,7 +86,7 @@ export default function Snackbar() {
           TransitionComponent={animation[transition]}
           anchorOrigin={anchorOrigin}
           open={open}
-          autoHideDuration={1500}
+          autoHideDuration={hideAfter}
           onClose={handleClose}
         >
           <Alert

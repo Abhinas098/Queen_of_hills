@@ -16,6 +16,8 @@ import Grid from '@mui/system/Grid';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 
+import TableWaiterPicker from '../components/TableWaiterPicker';
+
 export default function CreateTableDialog({
   open,
   createTableForm,
@@ -286,6 +288,13 @@ export default function CreateTableDialog({
                 value={createTableForm.seats}
                 onChange={onFieldChange('seats')}
                 inputProps={{ min: 1 }}
+              />
+            </Grid>
+            <Grid size={12}>
+              <TableWaiterPicker
+                active={open}
+                value={createTableForm.assignedWaiters || []}
+                onChange={(ids) => onFieldChange('assignedWaiters')({ target: { value: ids } })}
               />
             </Grid>
             <Grid size={12}>

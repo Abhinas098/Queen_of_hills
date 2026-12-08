@@ -56,6 +56,15 @@ const menuItemSchema = new mongoose.Schema(
     // every existing item on every tenant stays untagged/invisible to those reports until
     // explicitly marked, same opt-in pattern as itemCode above.
     isLiquor: { type: Boolean, default: false },
+    // Menu items offered as add-ons of this one on the customer ordering site. Each is ordered as its
+    // own line, so its price, tax, stock and ticket routing are its own.
+    addOnItems: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: "MenuItems" }], default: undefined },
+    // Free choices a customer makes when ordering from the table ("Spice level": mild or hot).
+    // None set: the usual ones for food or drinks are offered (utils/qrModifiers.js).
+    qrModifiers: {
+      type: [new mongoose.Schema({ name: String, options: [String], multi: Boolean, required: Boolean }, { _id: false })],
+      default: undefined,
+    },
     slug: { type: String, required: true, trim: true, lowercase: true, unique: true },
     category: { type: String, required: true, trim: true, lowercase: true, maxlength: 60 },
     categoryLabel: { type: String, required: true, trim: true, maxlength: 80 },

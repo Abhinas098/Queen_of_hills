@@ -228,6 +228,13 @@ const tenantSchema = new mongoose.Schema(
     allItemSalesReportEnabled: { type: Boolean, default: false },
     compactKotEnabled: { type: Boolean, default: false },
     compactKotDaySerialEnabled: { type: Boolean, default: false },
+    // BOT: drinks get their own numbered Bar Order Ticket, kept apart from the KOT. Off = KOT as before.
+    botEnabled: { type: Boolean, default: false },
+    // Customer ordering website opened from a table's QR code or NFC tag.
+    qrOrderingEnabled: { type: Boolean, default: false },
+    // "Verify" button on the Billing Register: the company admin permanently erases a bill.
+    billVerifyEnabled: { type: Boolean, default: false },
+    separateBarBillEnabled: { type: Boolean, default: false },
     // Kitchen/Order functions disable switch (2026-09-10, agent.md) — INVERTED polarity from
     // every other flag on this schema: Kitchen/KOT and the standalone Order screen already exist
     // and work for every tenant today, so this defaults to `true` (unchanged behavior) and a
@@ -457,7 +464,9 @@ const tenantSchema = new mongoose.Schema(
       // "-27" the moment this ships unless a Super Admin explicitly switches that company to
       // "short". This tradeoff (vs. defaulting to "short" and instead changing the other 4
       // types' appearance for everyone) was confirmed with the user — see brain.md §28.6.
-      fyFormat: { type: String, enum: ["full", "short"], default: "full" },
+      // "none" (added 2026-12-08) prints no year segment at all ({prefix}/{seq}, e.g. "SO/001")
+      // off a timeless counter with no year suffix — see utils/documentNumbering.js.
+      fyFormat: { type: String, enum: ["full", "short", "none"], default: "full" },
       // Separate Bar bill sequence (added 2026-08-01) — some clients run Bar as a functionally
       // separate outlet and want its bill numbers on their own running sequence, not interleaved
       // with regular Dine-in/Takeaway bills under restaurantBillPrefix. Opt-in, default false —

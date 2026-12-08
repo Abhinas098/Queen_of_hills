@@ -245,6 +245,10 @@ const getMe = catchAsync(async (req, res, next) => {
           allItemSalesReportEnabled: req.tenant?.allItemSalesReportEnabled ?? false,
           compactKotEnabled: req.tenant?.compactKotEnabled ?? false,
           compactKotDaySerialEnabled: req.tenant?.compactKotDaySerialEnabled ?? false,
+          botEnabled: req.tenant?.botEnabled ?? false,
+          qrOrderingEnabled: req.tenant?.qrOrderingEnabled ?? false,
+          billVerifyEnabled: req.tenant?.billVerifyEnabled ?? false,
+          separateBarBillEnabled: req.tenant?.separateBarBillEnabled ?? false,
           birthdayOfferEnabled: req.tenant?.birthdayOfferEnabled ?? false,
           hideNormalPriceWithRateOptionsEnabled: req.tenant?.hideNormalPriceWithRateOptionsEnabled ?? false,
           itemCodeEnabled: req.tenant?.itemCodeEnabled ?? false,
@@ -256,7 +260,7 @@ const getMe = catchAsync(async (req, res, next) => {
           // brain.md §28.6) — every other document number is generated server-side and the client
           // never needs to know its own prefix/fyFormat. Defaults match Tenant schema defaults.
           banquetPrefix: String(req.tenant?.numberingConfig?.banquetPrefix || '').trim() || 'BQT',
-          fyFormat: req.tenant?.numberingConfig?.fyFormat === 'short' ? 'short' : 'full',
+          fyFormat: req.tenant?.numberingConfig?.fyFormat === 'short' ? 'short' : req.tenant?.numberingConfig?.fyFormat === 'none' ? 'none' : 'full',
           // Room Service Dine/Bar bill-sequence toggle (2026-08-10) — needed client-side to decide
           // whether to even show the manual Dine/Bar choice at room-service billing time (a
           // physical Dine-in/Bar table already derives this from RestaurantTable.isBar; room

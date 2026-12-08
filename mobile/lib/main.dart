@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'app.dart';
+import 'core/alerts/alert_settings.dart';
 import 'core/auth/session_reset.dart';
 import 'core/config/server_endpoint.dart';
 import 'core/theme/app_colors.dart';
@@ -32,6 +33,7 @@ void main() {
     // Which server to talk to (saved override or build default) — before any request is built.
 
     await ServerEndpoint.load();
+    await AlertSettings.load();
 
 
     // SessionScope = a fresh ProviderScope per signed-in session: sign-out drops ALL in-memory

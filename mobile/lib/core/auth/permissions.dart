@@ -62,6 +62,8 @@ abstract final class Permits {
   static const puffInventory = 'puff-inventory';
   /// Online Orders (Zomato / Swiggy): the ringing alert, the page and Accept / Reject (web `online-orders`).
   static const onlineOrders = 'online-orders';
+  /// Table QR ordering: the ringing alert, the page and Accept / Reject (web `qr-orders`).
+  static const qrOrders = 'qr-orders';
 }
 
 /// Per-tenant Super Admin switches (Tenant booleans sent in `printConfig`). A gate that lists a
@@ -74,6 +76,12 @@ abstract final class TenantFlags {
   static const modifiedKotReport = 'modifiedKotReportEnabled';
   /// Online Orders (Zomato / Swiggy) switch: the alert, page and menu entry are absent without it.
   static const onlineOrders = 'onlineOrdersEnabled';
+  /// Customer ordering from a table QR code or NFC tag.
+  static const qrOrdering = 'qrOrderingEnabled';
+  /// Separate Bar Order Tickets (KOT for food, BOT for the bar).
+  static const bot = 'botEnabled';
+  static const separateBarBill = 'separateBarBillEnabled';
+  static const allItemSales = 'allItemSalesReportEnabled';
 }
 
 /// Tenant plan modules — mirror `moduleKey` in client/src/menu-items/restaurantManagement.js
@@ -155,6 +163,13 @@ const Map<String, Gate> routeGates = {
   '/staff': Gate(permits: [Permits.staff], modules: [Modules.staff]),
   '/reports': Gate(permits: [Permits.restaurantReport], modules: [Modules.reports]),
   // Reports that come with a Super Admin switch (web menu-items tenantFlag).
+  // Absent for a company that is not GST registered (web menu).
+  '/reports/gst': Gate(permits: [Permits.restaurantReport], modules: [Modules.reports], flags: ['gstRegistered']),
+  '/reports/bot-register': Gate(permits: [Permits.restaurantReport], modules: [Modules.reports], flags: [TenantFlags.bot]),
+  '/reports/food-billing': Gate(permits: [Permits.restaurantReport], modules: [Modules.reports], flags: [TenantFlags.separateBarBill]),
+  '/reports/liquor-billing': Gate(permits: [Permits.restaurantReport], modules: [Modules.reports], flags: [TenantFlags.separateBarBill]),
+  '/reports/all-item-sale': Gate(permits: [Permits.restaurantReport], modules: [Modules.reports], flags: [TenantFlags.allItemSales]),
+  '/reports/online-orders-report': Gate(permits: ['online-orders-report'], modules: [Modules.reports], flags: [TenantFlags.onlineOrders]),
   '/reports/happy-hour': Gate(
       permits: [Permits.restaurantReport], modules: [Modules.reports], flags: [TenantFlags.happyHour]),
   '/reports/special-offer': Gate(
@@ -176,6 +191,8 @@ const Map<String, Gate> routeGates = {
   // Web /online-orders (Tenant.onlineOrdersEnabled + `online-orders`; the API accepts the restaurant OR takeaway plan).
   '/online-orders': Gate(
       permits: [Permits.onlineOrders], modules: [Modules.restaurant, Modules.takeaway], flags: [TenantFlags.onlineOrders]),
+  // Web /qr-orders (Tenant.qrOrderingEnabled + `qr-orders`).
+  '/qr-orders': Gate(permits: [Permits.qrOrders], modules: [Modules.restaurant], flags: [TenantFlags.qrOrdering]),
   // Reuses the existing communication-settings key: no new permission has to be granted to every
   // existing role. The notification inbox itself (dashboard bell) remains available to all roles.
   '/notification-settings': Gate(permits: [Permits.communicationSettings]),

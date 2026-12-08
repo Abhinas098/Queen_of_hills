@@ -16,9 +16,9 @@ function subscribe(key, res) {
   };
 }
 
-function publish(key) {
+function publish(key, topic = "change") {
   for (const res of listeners.get(key) || []) {
-    res.write("event: change\ndata: {}\n\n");
+    res.write(`event: ${topic}\ndata: {}\n\n`);
     // compression() buffers what is not flushed.
     res.flush?.();
   }
@@ -31,8 +31,9 @@ const IGNORED = /\/(quote|send-whatsapp|send-email|upload-cheque|connections|tes
 // response has gone, by when tenantResolver / isAuth have set it.
 function liveChangeNotifier(req, res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method) || IGNORED.test(req.originalUrl)) return next();
+  const topic = req.originalUrl.startsWith("/api/v1/menu") ? "menu" : "change";
   res.on("finish", () => {
-    if (res.statusCode < 400) publish(keyOf(req));
+    if (res.statusCode < 400) publish(keyOf(req), topic);
   });
   next();
 }

@@ -97,7 +97,7 @@ export function sectionBillEnabled() {
 // Why this bill keeps the normal format, or '' when it can be sectioned. A KOT / White Bill /
 // room-service bill is expected to stay normal, so it gives no reason (nothing is logged).
 function skipReason(config) {
-  if (!sectionBillEnabled() || !config || config.sectionBill) return null;
+  if (!config || config.sectionBill || !(config.sectionData || (config.sectionData === undefined && sectionBillEnabled()))) return null;
   if (!SECTION_RECEIPT_TYPES.has(config.receiptType || 'bill')) return null;
   if (config.whiteBill === true || config.orderTypeLabel === 'ROOM SERVICE') return null;
   const items = config.items || [];
@@ -124,7 +124,7 @@ export async function attachSectionBill(config) {
       return config;
     }
 
-    const data = await computeSectionBill({
+    const data = config.sectionData || await computeSectionBill({
       items: items.map((item) => ({
         itemId: item.itemId,
         isOpenItem: item.isOpenItem === true,

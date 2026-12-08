@@ -1,8 +1,10 @@
 'use strict';
 
-// Modified KOT Report (2026-11-24) — one row per modification made to a KOT/order after it was
-// sent: item edits, order cancels and single-item cancels, with the user and the remark. Read-only;
-// reads Order.editLog only, no schema change.
+// Modified Orders Report (2026-11-24, shown as "Modified KOT Report" until 2026-12-06) — one row per
+// modification made to an order after it was sent: item edits, order cancels and single-item
+// cancels, with the user and the remark. Read-only, from Order.editLog. With Tenant.botEnabled each
+// change also says whether it touched a KOT (food) or a BOT (drinks) and names those tickets
+// (utils/modifiedTickets.js).
 //
 // Included editLog entries:
 //   - source "manual"                       → Edit KOT (add/remove item, qty, notes, guests, waiter…)
@@ -17,6 +19,8 @@
 const Order = require('../models/Order');
 const catchAsync = require('../middlewares/catchAyncError');
 const { istDayStart, istDayEnd } = require('../utils/istDateRange');
+const { ticketsEnabled } = require('../utils/ticketDocuments');
+const { addTicketKinds, discardedCartRows } = require('../utils/modifiedTickets');
 
 const ORDER_CANCEL = /^Order cancelled\s*—\s*/i;
 const ITEM_CANCEL = /^Item cancelled\s*—\s*/i;
@@ -27,7 +31,7 @@ function classify(entry) {
     return { type: 'edit', whatChanged: summary, remarks: entry.remark || '' };
   }
   if (ORDER_CANCEL.test(summary)) {
-    return { type: 'cancel-kot', whatChanged: 'KOT cancelled', remarks: summary.replace(ORDER_CANCEL, '').trim() };
+    return { type: 'cancel-kot', whatChanged: 'Order cancelled', remarks: summary.replace(ORDER_CANCEL, '').trim() };
   }
   if (ITEM_CANCEL.test(summary)) {
     // "Item cancelled — Naan ×2 — reason": last " — " separates the reason from the item.
@@ -55,7 +59,7 @@ const getModifiedKotReport = catchAsync(async (req, res) => {
   ];
 
   const orders = await Order.find({ editLog: { $elemMatch: entryMatch } })
-    .select('orderNo tableName tableCode waiterName orderType billNo isEvent startedAt closedAt editLog')
+    .select('orderNo tableName tableCode waiterName orderType billNo isEvent startedAt closedAt editLog items')
     .lean();
 
   const rows = [];
@@ -71,6 +75,7 @@ const getModifiedKotReport = catchAsync(async (req, res) => {
       if (c.type === 'edit' && /no changes detected/i.test(c.whatChanged) && !c.remarks) return;
 
       rows.push({
+        orderId:     String(o._id),
         id:          `${o._id}-${idx}`,
         editedAt:    e.at,
         type:        c.type,
@@ -91,9 +96,14 @@ const getModifiedKotReport = catchAsync(async (req, res) => {
     });
   });
 
+  if (ticketsEnabled(req)) {
+    await addTicketKinds(rows, orders);
+    rows.push(...(await discardedCartRows(dateFrom || dateTo ? at : null)));
+  }
+
   rows.sort((a, b) => new Date(b.editedAt || 0) - new Date(a.editedAt || 0));
 
-  res.status(200).json({ success: true, data: rows });
+  res.status(200).json({ success: true, data: rows.map(({ orderId, ...row }) => row) });
 });
 
 module.exports = { getModifiedKotReport };

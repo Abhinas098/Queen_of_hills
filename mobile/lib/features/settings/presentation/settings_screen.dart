@@ -10,6 +10,7 @@ import '../../../core/utils/format.dart';
 import '../../../shared/widgets/fields.dart';
 import '../../auth/auth_state.dart';
 import 'counter_printers_card.dart';
+import 'order_alerts_card.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../shared/widgets/app_sheet.dart';
 
@@ -139,6 +140,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : null,
               ),
             ),
+          ],
+          // Only for someone who may answer table or online orders.
+          if (user != null && ['/qr-orders', '/online-orders'].any((p) => user.allows(gateForPath(p)!))) ...[
+            const SizedBox(height: 16),
+            const Text('ORDER ALERTS ON THIS PHONE', style: AppText.label),
+            const SizedBox(height: 8),
+            const OrderAlertsCard(),
           ],
           // Only with the company's Print Agent switch on; without it the phone's print screen is used.
           if (user != null &&

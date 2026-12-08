@@ -39,10 +39,14 @@ import { useTheme } from '@mui/material/styles';
 import { useDispatch, useSelector } from 'store';
 import { fetchRestaurantData, fetchStoreStockData } from '../../store/slices/restaurant';
 import { fetchDashboardSummary, fetchDailySalesReport, fetchVoidBillReport, fetchNcReport, fetchBillingRegister } from '../../api/restaurant';
+import { onLiveChange } from '../../utils/liveSignals';
+
 import useAuth from '../../hooks/useAuth';
 import TakeAwayDashboard from './TakeAwayDashboard';
 import ClassicDashboard from './ClassicDashboard';
 import FloatingDashboardDateFilter from './components/FloatingDashboardDateFilter';
+
+const STALE_MS = 20 * 1000;
 
 // ── HEATMAP CONSTANTS ────────────────────────────────────────────────────────
 const HEATMAP_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -167,7 +171,8 @@ export default function Dashboard() {
   // Initial load - load restaurant base data & today's summary
   useEffect(() => {
     dispatch(fetchRestaurantData());
-    dispatch(fetchStoreStockData());
+    // Store stock exists only with the restaurant inventory ledger; without it the request is refused.
+    if (modules?.includes('restaurant-inventory-ledger')) dispatch(fetchStoreStockData());
 
     const todayStr = getLocalDateStr();
     fetchDashboardSummary({ dateFrom: todayStr, dateTo: todayStr })
@@ -180,7 +185,7 @@ export default function Dashboard() {
 
   // Load dashboard reports when timeframe or customRange changes (with instant cache hit)
   const loadReports = useCallback(
-    async (tf, range = null) => {
+    async (tf, range = null, quiet = false) => {
       let dateFrom, dateTo;
       if (tf === 'custom' && range?.from && range?.to) {
         dateFrom = range.from;
@@ -207,7 +212,7 @@ export default function Dashboard() {
       }
 
       const currentReqId = ++reqIdRef.current;
-      setLoadingReports(true);
+      if (!quiet) setLoadingReports(true);
 
       try {
         const [sumRes, salesRes, voidRes, ncRes, regRes, todayRes] = await Promise.allSettled([
@@ -215,7 +220,7 @@ export default function Dashboard() {
           fetchDailySalesReport({ dateFrom, dateTo }),
           fetchVoidBillReport({ dateFrom, dateTo }),
           fetchNcReport({ dateFrom, dateTo }),
-          fetchBillingRegister({ dateFrom, dateTo }),
+          fetchBillingRegister({ dateFrom, dateTo, pending: true }),
           dateFrom === todayStr && dateTo === todayStr
             ? Promise.resolve(null)
             : fetchDashboardSummary({ dateFrom: todayStr, dateTo: todayStr })
@@ -254,6 +259,25 @@ export default function Dashboard() {
   useEffect(() => {
     loadReports(timeframe, customRange);
   }, [timeframe, customRange, loadReports]);
+
+  // Sales change all through service. A change marks the figures old; they are read again quietly,
+  // at most every STALE_MS, so a busy floor does not keep the heavy reports running.
+  const stale = useRef(false);
+  useEffect(() => {
+    const live = onLiveChange(() => {
+      stale.current = true;
+    });
+    const timer = window.setInterval(() => {
+      if (!stale.current || document.hidden) return;
+      stale.current = false;
+      reportCache.clear();
+      loadReports(timeframe, customRange, true);
+    }, STALE_MS);
+    return () => {
+      live.stop();
+      window.clearInterval(timer);
+    };
+  }, [timeframe, customRange, loadReports, reportCache]);
 
   // Date Filter Range Handlers
   const handleApplyRange = useCallback(({ preset, from, to }) => {
@@ -1191,7 +1215,7 @@ export default function Dashboard() {
     return [
       { name: 'Beverage', amount: 0, color: '#131E2C' },
       { name: 'Food', amount: 0, color: '#FF7D54' },
-      { name: 'Bakery', amount: 0, color: '#10B981' },
+      { name: 'Other', amount: 0, color: '#10B981' },
       { name: 'Bar', amount: 0, color: '#6366F1' }
     ];
   }, [categoryStats]);
@@ -2381,7 +2405,7 @@ export default function Dashboard() {
                   </Typography>
                 </Stack>
                 <Typography sx={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: 600, mt: 0.2 }}>
-                  Showing all voided bills, cancelled KOTs, and removed items for {activeDateLabel}
+                  Showing all voided bills, cancelled orders, and removed items for {activeDateLabel}
                 </Typography>
               </Box>
               <IconButton onClick={() => setCancelledModalOpen(false)} sx={{ bgcolor: '#F8FAFC' }}>
@@ -2421,7 +2445,7 @@ export default function Dashboard() {
                   transition: 'all 0.15s'
                 }}
               >
-                Cancelled KOTs ({cancellationData.kotsCount})
+                Cancelled Orders ({cancellationData.kotsCount})
               </ButtonBase>
               <ButtonBase
                 onClick={() => setCancelledTab('items')}
@@ -2558,10 +2582,10 @@ export default function Dashboard() {
                   <Box sx={{ py: 4, textAlign: 'center' }}>
                     <CheckCircleOutlineRoundedIcon sx={{ fontSize: 32, color: '#16A34A', mb: 0.5 }} />
                     <Typography sx={{ fontSize: '0.82rem', fontWeight: 800, color: '#166534' }}>
-                      No Cancelled KOTs
+                      No Cancelled Orders
                     </Typography>
                     <Typography sx={{ fontSize: '0.7rem', color: '#64748B' }}>
-                      All kitchen orders were prepared and served
+                      All kitchen and bar orders were prepared and served
                     </Typography>
                   </Box>
                 )}
@@ -2688,7 +2712,7 @@ export default function Dashboard() {
                     TOTAL CANCELLATION & VOID LOSS
                   </Typography>
                   <Typography sx={{ fontSize: '0.68rem', color: '#94A3B8', fontWeight: 600 }}>
-                    {cancellationData.billsCount} Void Bills + {cancellationData.kotsCount} Void KOTs + {cancellationData.itemsCount} Void Items + {cancellationData.ncCount} NC Orders
+                    {cancellationData.billsCount} Void Bills + {cancellationData.kotsCount} Void Orders + {cancellationData.itemsCount} Void Items + {cancellationData.ncCount} NC Orders
                   </Typography>
                 </Box>
                 <Typography sx={{ fontSize: '1.25rem', fontWeight: 900, color: '#DC2626' }}>
@@ -3049,7 +3073,7 @@ export default function Dashboard() {
                           textTransform: 'uppercase'
                         }}
                       >
-                        CANCEL KOT
+                        CANCEL ORDER
                       </Typography>
                       <Typography
                         noWrap

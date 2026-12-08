@@ -108,6 +108,8 @@ const STAMP_IMAGES = { REPRINT: 'kot-stamp-reprint.png', 'KOT COPY': 'kot-stamp-
 
 function pushBoxedStamp(out, el) {
   const label = textOf(el);
+  // No picture exists for other labels, such as "BOT COPY": print those as text.
+  if (!STAMP_IMAGES[label]) return void out.push(textBlock(`*** ${label} ***`, { align: 'center', size: SIZE.huge, weight: WEIGHT.bold }));
   const url = new URL(`${import.meta.env.BASE_URL}${STAMP_IMAGES[label]}`, window.location.origin).href;
   out.push({ type: 'logo', url, fallback: `*** ${label} ***` });
 }

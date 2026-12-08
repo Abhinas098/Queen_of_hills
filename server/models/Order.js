@@ -146,7 +146,18 @@ const orderSchema = new mongoose.Schema(
     online: { type: onlineOrderSchema, default: undefined },
     items: [orderItemSchema],
     notes: { type: String, trim: true, default: "" },
+    // The customer's QR / NFC order number (QR/0003). Absent on every other order.
+    qrRequestNo: { type: String, trim: true, default: undefined },
+    // Name and phone the guest typed while ordering from the table.
+    qrCustomerName: { type: String, trim: true, default: undefined },
+    qrCustomerPhone: { type: String, trim: true, default: undefined },
     kotPrinted: { type: Boolean, default: false },
+    // KOT/BOT documents (utils/ticketDocuments.js). ticketRev is only written to serialise two sends
+    // of the same order; ticketDraftKey links tickets printed from a cart before the order was saved.
+    ticketRev: { type: Number },
+    ticketDraftKey: { type: String, trim: true },
+    // Set on the drinks order made from a mixed order for a separate bar bill (utils/barBill.js).
+    splitFrom: { type: mongoose.Schema.Types.ObjectId, ref: "Orders", default: undefined },
     // A bill covering this order has been printed (Original/Duplicate mark). Kept on the order, not
     // the table: a new guest gets new orders, and it does not trigger the billPrinted table lock.
     billCopyPrinted: { type: Boolean, default: false },
@@ -187,7 +198,13 @@ const orderSchema = new mongoose.Schema(
 );
 
 orderSchema.index({ status: 1, startedAt: -1 });
+orderSchema.index({ ticketDraftKey: 1 }, { partialFilterExpression: { ticketDraftKey: { $type: "string" } } });
 orderSchema.index({ table: 1, status: 1 });
+// Reports filter by date alone; { status, startedAt } cannot serve that.
+orderSchema.index({ startedAt: -1 });
+// White bills of a period (Billing Register).
+orderSchema.index({ closedAt: -1 }, { partialFilterExpression: { isWhiteBill: true } });
+orderSchema.index({ splitFrom: 1 }, { partialFilterExpression: { splitFrom: { $type: "objectId" } } });
 // Only orders still waiting for a decision are indexed, so this stays tiny.
 orderSchema.index({ "online.status": 1, createdAt: -1 }, { partialFilterExpression: { "online.status": "new" } });
 // Bar Inventory sales (utils/barSales.js) look orders up by their menu items.

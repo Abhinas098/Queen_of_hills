@@ -1,6 +1,9 @@
 import { createAsyncThunk, createSlice, original } from '@reduxjs/toolkit';
+import { isEqual } from 'lodash-es';
 
 import * as restaurantApi from '../../api/restaurant';
+import createSaveQueue from './saveQueue';
+import { openSnackbar } from './snackbar';
 
 // A refetch returns new objects even when nothing changed. Keeping the old object for an
 // unchanged record lets memoised table cards skip rendering.
@@ -8,7 +11,7 @@ const keepUnchanged = (previous = [], next = []) => {
   const byId = new Map(previous.map((entry) => [entry.id, entry]));
   return next.map((entry) => {
     const old = byId.get(entry.id);
-    return old && JSON.stringify(old) === JSON.stringify(entry) ? old : entry;
+    return old && isEqual(old, entry) ? old : entry;
   });
 };
 
@@ -94,14 +97,60 @@ const initialState = {
   operationsFailed: false,
   orderUpdateRequestIds: {},
   tableRefreshRequestIds: {},
+  // What this screen has done and the server has not confirmed yet. It is laid over every reload
+  // (see the reducer at the end of this file), so a tap is never undone by an older answer.
+  unsavedItems: {}, // orderId -> { items, payload, version, savedItems }
+  unsavedOrders: {}, // orders shown before the server has created them
+  tableHolds: {}, // requestId -> { tableId, patch, removed }
 };
 
-export const fetchRestaurantData = createAsyncThunk('restaurant/fetchAll', async (_, { rejectWithValue }) => {
+// Item edits are saved one request at a time per order.
+const itemSaves = createSaveQueue();
+// Orders on their way to the server: id -> promise of whether it was created.
+const creatingOrders = new Map();
+let editCount = 0;
+
+export const hasUnsavedOrders = () => itemSaves.pending() || creatingOrders.size > 0;
+
+// Anything that reads the order on the server (KOT, bill, payment) waits for this first.
+export const flushOrderSaves = async () => {
+  const created = await Promise.all([...creatingOrders.values()]);
+  const saved = await itemSaves.flush();
+  return saved && created.every(Boolean);
+};
+
+const requireOrdersSaved = async () => {
+  if (!(await flushOrderSaves())) throw new Error('The last change to the order was not saved. Check the order and try again.');
+};
+
+// An id in the database's own format, so an order can be used before the server has answered.
+export const newOrderId = () =>
+  Math.floor(Date.now() / 1000)
+    .toString(16)
+    .padStart(8, '0') + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+const showError = (dispatch, message) =>
+  dispatch(openSnackbar({ open: true, message, variant: 'alert', alert: { color: 'error' }, severity: 'error', close: true }));
+
+export const fetchRestaurantData = createAsyncThunk('restaurant/fetchAll', async (_, { getState, dispatch, requestId, rejectWithValue }) => {
   try {
-    const data = await restaurantApi.fetchRestaurantSnapshot();
+    const data = await restaurantApi.fetchRestaurantSnapshot({
+      haveMenu: getState().restaurant.menuItems.length > 0,
+      // The tables show as soon as they arrive; a large menu does not hold them back.
+      onOperations: (operations) => dispatch({ type: 'restaurant/earlyOperations', payload: { requestId, operations } })
+    });
     return { ...data, loadedAt: Date.now() };
   } catch (error) {
     return rejectWithValue({ message: error?.message || 'Failed to load restaurant data' });
+  }
+});
+
+// The menu and its masters alone, for the background reload above.
+export const fetchRestaurantCatalogData = createAsyncThunk('restaurant/fetchCatalog', async (_, { getState, rejectWithValue }) => {
+  try {
+    return { ...(await restaurantApi.fetchRestaurantCatalog({ haveMenu: getState().restaurant.menuItems.length > 0 })), loadedAt: Date.now() };
+  } catch (error) {
+    return rejectWithValue({ message: error?.message || 'Failed to load menu' });
   }
 });
 
@@ -122,9 +171,18 @@ export const fetchRestaurantLiveData = createAsyncThunk('restaurant/fetchLive', 
 });
 
 // Used after order, table, bill and staff actions.
+// The menu is NEVER waited for here: a Make Bill, order or payment action only needs the tables and
+// orders back. A stale or empty menu is reloaded in the background, at most once per CATALOG_MAX_AGE_MS
+// (a failed or empty try counts too, so a slow menu cannot make every action wait for it again).
+let catalogAttemptAt = 0;
 export const refreshRestaurantOperations = () => (dispatch, getState) => {
-  const isCatalogFresh = Date.now() - getState().restaurant.catalogLoadedAt < CATALOG_MAX_AGE_MS;
-  return dispatch(isCatalogFresh ? fetchRestaurantOperationsData() : fetchRestaurantData());
+  const { catalogLoadedAt } = getState().restaurant;
+  const now = Date.now();
+  if (now - catalogLoadedAt >= CATALOG_MAX_AGE_MS && now - catalogAttemptAt >= CATALOG_MAX_AGE_MS) {
+    catalogAttemptAt = now;
+    dispatch(fetchRestaurantCatalogData());
+  }
+  return dispatch(fetchRestaurantOperationsData());
 };
 
 // Point 22 Option B (2026-09-26) — BillingRegister.jsx's own lightweight tables-only fetch, see
@@ -331,20 +389,40 @@ export const refreshTableStatus = createAsyncThunk('restaurant/refreshTableStatu
   }
 });
 
-export const createRestaurantOrder = createAsyncThunk('restaurant/createOrder', async (payload, { dispatch, rejectWithValue }) => {
+// With a `draftId` the order is on screen at once under that id, and saved in the background.
+export const createRestaurantOrder = createAsyncThunk('restaurant/createOrder', async ({ draftId, ...payload }, { dispatch, rejectWithValue }) => {
   try {
-    const order = await restaurantApi.createOrder(payload);
+    const request = restaurantApi.createOrder(draftId ? { ...payload, clientOrderId: draftId } : payload);
+    if (draftId) {
+      creatingOrders.set(
+        draftId,
+        request
+          .then(
+            () => true,
+            () => false
+          )
+          .then((created) => {
+            creatingOrders.delete(draftId);
+            return created;
+          })
+      );
+    }
+    const order = await request;
     if (order.tableId) dispatch(refreshTableStatus(order.tableId));
     // Buy X Get Y moved free units on another KOT of this table.
     if (order.happyHourRefresh) dispatch(refreshRestaurantOperations());
     return order;
   } catch (error) {
+    if (draftId) showError(dispatch, `The order was not saved: ${error?.message || 'please try again'}`);
     return rejectWithValue({ message: error?.message || 'Failed to create order' });
   }
 });
 
-export const updateRestaurantOrder = createAsyncThunk('restaurant/updateOrder', async ({ id, payload }, { dispatch, rejectWithValue }) => {
+export const updateRestaurantOrder = createAsyncThunk('restaurant/updateOrder', async ({ id, payload, itemsVersion }, { dispatch, rejectWithValue }) => {
   try {
+    if ((await creatingOrders.get(id)) === false) throw new Error('The order was not saved');
+    // A caller replacing the items outright must not be overtaken by an edit still waiting to go.
+    if (payload?.items && !itemsVersion) await itemSaves.flush(id);
     const order = await restaurantApi.updateOrder(id, payload);
     if (order.tableId) dispatch(refreshTableStatus(order.tableId));
     if (order.happyHourRefresh) dispatch(refreshRestaurantOperations());
@@ -354,10 +432,36 @@ export const updateRestaurantOrder = createAsyncThunk('restaurant/updateOrder', 
   }
 });
 
+// Shows the edited items at once and saves them in the background.
+export const queueOrderItems =
+  ({ orderId, items, payload }) =>
+  (dispatch, getState) => {
+    editCount += 1;
+    dispatch({ type: 'restaurant/holdOrderItems', payload: { orderId, items, payload, version: editCount } });
+    itemSaves.push(orderId, async () => {
+      if ((await creatingOrders.get(orderId)) === false) return false;
+      const held = getState().restaurant.unsavedItems[orderId];
+      if (!held) return true;
+      const result = await dispatch(updateRestaurantOrder({ id: orderId, payload: { items: held.payload }, itemsVersion: held.version }));
+      if (!updateRestaurantOrder.rejected.match(result)) return true;
+      dispatch({ type: 'restaurant/releaseOrderItems', payload: { orderId, restore: true } });
+      dispatch(refreshRestaurantOperations());
+      showError(dispatch, `Items not saved: ${result.payload?.message || 'please try again'}. The order shows what is saved.`);
+      return false;
+    });
+  };
+
+// For an order that is about to be removed: edits not sent yet are forgotten.
+export const dropOrderItems = (orderId) => async (dispatch) => {
+  await itemSaves.drop(orderId);
+  dispatch({ type: 'restaurant/releaseOrderItems', payload: { orderId } });
+};
+
 export const updateRestaurantOrderStatus = createAsyncThunk(
   'restaurant/updateOrderStatus',
   async ({ id, payload }, { dispatch, rejectWithValue }) => {
     try {
+      await requireOrdersSaved();
       const order = await restaurantApi.updateOrderStatus(id, payload);
       await dispatch(refreshRestaurantOperations()).unwrap();
       return order;
@@ -369,6 +473,9 @@ export const updateRestaurantOrderStatus = createAsyncThunk(
 
 export const deleteRestaurantOrder = createAsyncThunk('restaurant/deleteOrder', async (id, { dispatch, rejectWithValue }) => {
   try {
+    await dispatch(dropOrderItems(id));
+    // Never created: there is nothing on the server to delete.
+    if ((await creatingOrders.get(id)) === false) return id;
     await restaurantApi.deleteOrder(id);
     await dispatch(refreshRestaurantOperations()).unwrap();
     return id;
@@ -382,6 +489,7 @@ export const deleteRestaurantOrder = createAsyncThunk('restaurant/deleteOrder', 
 
 export const cancelRestaurantOrder = createAsyncThunk('restaurant/cancelOrder', async ({ id, remark, cancelledBy }, { dispatch, rejectWithValue }) => {
   try {
+    await requireOrdersSaved();
     const order = await restaurantApi.cancelOrder(id, { remark, cancelledBy });
     await dispatch(refreshRestaurantOperations()).unwrap();
     return order;
@@ -395,6 +503,7 @@ export const cancelRestaurantOrder = createAsyncThunk('restaurant/cancelOrder', 
 // KitchenTicket item's `cancelled` flag server-side for the Kitchen Display).
 export const cancelOrderItemThunk = createAsyncThunk('restaurant/cancelOrderItem', async ({ orderId, itemId, reason }, { dispatch, rejectWithValue }) => {
   try {
+    await requireOrdersSaved();
     const order = await restaurantApi.cancelOrderItem(orderId, itemId, reason);
     await dispatch(refreshRestaurantOperations()).unwrap();
     return order;
@@ -455,10 +564,13 @@ export const deleteRestaurantTable = createAsyncThunk('restaurant/deleteTable', 
 
 export const clearRestaurantTable = createAsyncThunk('restaurant/clearTable', async (id, { dispatch, rejectWithValue }) => {
   try {
+    await requireOrdersSaved();
     const table = await restaurantApi.clearTable(id);
-    await dispatch(refreshRestaurantOperations()).unwrap();
+    await dispatch(refreshRestaurantOperations());
     return table;
   } catch (error) {
+    showError(dispatch, `The table was not cleared: ${error?.message || 'please try again'}`);
+    dispatch(refreshRestaurantOperations());
     return rejectWithValue({ message: error?.message || 'Failed to clear table' });
   }
 });
@@ -467,10 +579,13 @@ export const updateRestaurantTableStatus = createAsyncThunk(
   'restaurant/updateTableStatus',
   async ({ id, payload }, { dispatch, rejectWithValue }) => {
     try {
+      await requireOrdersSaved();
       const table = await restaurantApi.updateTableStatus(id, payload);
-      await dispatch(refreshRestaurantOperations()).unwrap();
+      await dispatch(refreshRestaurantOperations());
       return table;
     } catch (error) {
+      showError(dispatch, `The table was not updated: ${error?.message || 'please try again'}`);
+      dispatch(refreshRestaurantOperations());
       return rejectWithValue({ message: error?.message || 'Failed to update table status' });
     }
   }
@@ -503,6 +618,8 @@ export const syncRestaurantKitchenTicket = createAsyncThunk(
         }))
       };
 
+      await requireOrdersSaved();
+
       if (status === 'pending') {
         if (existing?.id) {
           await restaurantApi.deleteKitchenTicket(existing.id);
@@ -530,6 +647,7 @@ export const markTableBillPrinted = createAsyncThunk(
   'restaurant/markBillPrinted',
   async ({ tableId, payload }, { dispatch, rejectWithValue }) => {
     try {
+      await requireOrdersSaved();
       const response = await restaurantApi.markTableBillPrinted(tableId, payload);
       await dispatch(refreshRestaurantOperations()).unwrap();
       return response;
@@ -558,9 +676,9 @@ export const clearTableBillPrinted = createAsyncThunk(
 // closed with X before printing still resumes on the same number next open (brain.md §26.7).
 export const reserveTableBillNo = createAsyncThunk(
   'restaurant/reserveTableBillNo',
-  async ({ tableId, billNo }, { dispatch, rejectWithValue }) => {
+  async ({ tableId, billNo, billPart }, { dispatch, rejectWithValue }) => {
     try {
-      const response = await restaurantApi.reserveTableBillNo(tableId, billNo);
+      const response = await restaurantApi.reserveTableBillNo(tableId, billNo, billPart);
       await dispatch(refreshRestaurantOperations()).unwrap();
       return response;
     } catch (error) {
@@ -589,10 +707,13 @@ export const checkoutRestaurantOrder = createAsyncThunk(
   'restaurant/checkoutOrder',
   async ({ orderId, payload }, { dispatch, rejectWithValue }) => {
     try {
+      await requireOrdersSaved();
       const response = await restaurantApi.checkoutOrder(orderId, payload);
-      await dispatch(refreshRestaurantOperations()).unwrap();
+      // The bill is saved from here on; a failed reload must not report it as unsaved.
+      await dispatch(refreshRestaurantOperations());
       return response;
     } catch (error) {
+      dispatch(refreshRestaurantOperations());
       return rejectWithValue({ message: error?.message || 'Failed to checkout order' });
     }
   }
@@ -602,6 +723,7 @@ export const splitCheckoutRestaurantOrder = createAsyncThunk(
   'restaurant/splitCheckout',
   async ({ orderId, bills, provisional = false }, { dispatch, rejectWithValue }) => {
     try {
+      await requireOrdersSaved();
       const response = await restaurantApi.splitCheckoutOrder(orderId, bills, provisional);
       await dispatch(refreshRestaurantOperations()).unwrap();
       return response;
@@ -674,8 +796,8 @@ export const fetchCancelKotReportData = createAsyncThunk(
       // Deduped by id in case an order somehow matched both (shouldn't happen — the two filters are
       // mutually exclusive on status — but cheap insurance against a future server-side change).
       const [activeKotData, cancelledKotData] = await Promise.all([
-        restaurantApi.fetchKotRegister(params),
-        restaurantApi.fetchKotRegister({ ...params, status: 'cancelled' }),
+        restaurantApi.fetchKotRegister({ ...params, kinds: '1' }),
+        restaurantApi.fetchKotRegister({ ...params, status: 'cancelled', kinds: '1' }),
       ]);
       const seenIds = new Set();
       const allKotData = [...activeKotData, ...cancelledKotData].filter((kot) => {
@@ -687,7 +809,20 @@ export const fetchCancelKotReportData = createAsyncThunk(
 
       const cancelledEntries = [];
 
+      // KOT / BOT and ticket numbers of the named items (only sent with separate KOT / BOT).
+      const kindsOf = (kot, names) => {
+        const found = names.map((name) => kot.itemKinds?.[String(name).trim().toLowerCase()]).filter(Boolean);
+        return {
+          kinds: ['KOT', 'BOT'].filter((kind) => found.some((entry) => entry.kinds.includes(kind))),
+          tickets: [...new Set(found.flatMap((entry) => entry.tickets))].sort(),
+        };
+      };
+
       (allKotData || []).forEach((kot) => {
+        if (kot.discarded) {
+          cancelledEntries.push({ ...kot, cancelType: 'Item Cancel', status: 'Item Cancelled' });
+          return;
+        }
         const isWholeOrderCancelled = kot.status === 'cancelled';
         const editLog = kot.editLog || [];
         
@@ -699,6 +834,7 @@ export const fetchCancelKotReportData = createAsyncThunk(
         if (isWholeOrderCancelled) {
           cancelledEntries.push({
             ...kot,
+            ...kindsOf(kot, Object.keys(kot.itemKinds || {})),
             // Sort key fix (2026-09-23) — kot.date is the order's START time (o.startedAt,
             // reportController.js), not when it was cancelled; an order left open for hours before
             // being cancelled would sort by the wrong moment. departureTime is o.closedAt, which
@@ -720,6 +856,7 @@ export const fetchCancelKotReportData = createAsyncThunk(
 
             cancelledEntries.push({
               ...kot,
+              ...kindsOf(kot, [itemName]),
               id: `${kot.orderId || kot.kotNo || 'kot'}-item-${lIdx}`,
               date: log.at || kot.date,
               arrivalTime: kot.arrivalTime || log.at,
@@ -746,7 +883,7 @@ export const fetchCancelKotReportData = createAsyncThunk(
 
       return cancelledEntries;
     } catch (error) {
-      return rejectWithValue({ message: error?.message || 'Failed to load Cancel KOT Report' });
+      return rejectWithValue({ message: error?.message || 'Failed to load Cancel Order Report' });
     }
   }
 );
@@ -1257,13 +1394,42 @@ const applyOperations = (state, payload) => {
   state.loading = false;
   state.error = '';
   // A missing value means its request failed: what is already there stays.
-  if (payload.tables) state.tables = keepUnchanged(original(state.tables), payload.tables);
-  if (payload.staffMembers) state.staffMembers = payload.staffMembers;
-  if (payload.orders) state.orders = keepUnchanged(original(state.orders), payload.orders);
-  if (payload.kitchenTickets) state.kitchenTickets = payload.kitchenTickets;
-  if (payload.posSummary) state.posSummary = payload.posSummary;
+  if (payload.tables) state.tables = keepCatalog(original(state.tables), payload.tables);
+  if (payload.staffMembers) state.staffMembers = keepCatalog(original(state.staffMembers), payload.staffMembers);
+  if (payload.orders) state.orders = keepCatalog(original(state.orders), payload.orders);
+  if (payload.kitchenTickets) state.kitchenTickets = keepCatalog(original(state.kitchenTickets), payload.kitchenTickets);
+  if (payload.posSummary && !isEqual(original(state.posSummary), payload.posSummary)) state.posSummary = payload.posSummary;
   state.operationsFailed = Boolean(payload.operationsFailed);
 };
+
+const isOpenOrder = (order) => !['completed', 'cancelled'].includes(order.status);
+
+// Takes orders off the floor, and changes a table, ahead of the server's answer.
+const holdTable = (state, requestId, { tableId, patch = null, removes = () => false }) => {
+  const orders = original(state.orders);
+  const removed = orders.filter(removes);
+  const table = tableId ? original(state.tables).find((entry) => entry.id === tableId) : null;
+  state.tableHolds[requestId] = { tableId, patch, removed, table: table || null };
+  if (removed.length) state.orders = orders.filter((order) => !removed.includes(order));
+  if (patch) {
+    const index = state.tables.findIndex((entry) => entry.id === tableId);
+    if (index >= 0) Object.assign(state.tables[index], patch);
+  }
+};
+
+const settleTable = (state, requestId, { restore = false } = {}) => {
+  const hold = state.tableHolds[requestId];
+  if (!hold) return;
+  if (restore) {
+    const missing = original(hold.removed)?.filter((order) => !state.orders.some((entry) => entry.id === order.id)) || [];
+    if (missing.length) state.orders.push(...missing);
+    const index = state.tables.findIndex((entry) => entry.id === hold.tableId);
+    if (index >= 0 && hold.table) state.tables[index] = hold.table;
+  }
+  delete state.tableHolds[requestId];
+};
+
+const EMPTIED_TABLE = { guestsCurrent: 0, runningBill: 0, startedAt: null, mergedWith: [], billPrinted: false };
 
 const restaurantSlice = createSlice({
   name: 'restaurant',
@@ -1300,10 +1466,80 @@ const restaurantSlice = createSlice({
       if (order) {
         order.items = items;
       }
+    },
+    holdOrderItems: (state, action) => {
+      const { orderId, items, payload, version } = action.payload;
+      const previous = original(state.orders).find((o) => (o.id || o._id) === orderId);
+      if (!previous) return;
+      const held = state.unsavedItems[orderId];
+      state.unsavedItems[orderId] = { items, payload, version, savedItems: held ? held.savedItems : previous.items };
+      state.orders.find((o) => (o.id || o._id) === orderId).items = items;
+    },
+    releaseOrderItems: (state, action) => {
+      const { orderId, restore } = action.payload;
+      const held = state.unsavedItems[orderId];
+      if (!held) return;
+      const order = state.orders.find((o) => (o.id || o._id) === orderId);
+      if (restore && order) order.items = held.savedItems;
+      delete state.unsavedItems[orderId];
+    },
+    earlyOperations: (state, action) => {
+      const { requestId, operations } = action.payload;
+      if (requestId !== state.latestFetchRequestId) return;
+      applyOperations(state, operations);
+      // The menu is still on its way.
+      state.loading = true;
     }
   },
   extraReducers: (builder) => {
     builder
+      .addCase(checkoutRestaurantOrder.pending, (state, action) => {
+        const tableId = action.meta.arg?.closesTableId;
+        if (!tableId) return;
+        holdTable(state, action.meta.requestId, {
+          tableId,
+          patch: { ...EMPTIED_TABLE, status: 'Cleaning' },
+          removes: (order) => order.tableId === tableId && isOpenOrder(order)
+        });
+      })
+      .addCase(checkoutRestaurantOrder.fulfilled, (state, action) => settleTable(state, action.meta.requestId))
+      .addCase(checkoutRestaurantOrder.rejected, (state, action) => settleTable(state, action.meta.requestId, { restore: true }))
+      .addCase(clearRestaurantTable.pending, (state, action) => {
+        const tableId = action.meta.arg;
+        const table = state.tables.find((entry) => entry.id === tableId);
+        if (!table) return;
+        holdTable(state, action.meta.requestId, {
+          tableId,
+          patch: { ...EMPTIED_TABLE, status: table.reservations?.length ? 'Reserved' : 'Available' },
+          removes: (order) => order.tableId === tableId && isOpenOrder(order)
+        });
+      })
+      .addCase(clearRestaurantTable.fulfilled, (state, action) => settleTable(state, action.meta.requestId))
+      .addCase(clearRestaurantTable.rejected, (state, action) => settleTable(state, action.meta.requestId, { restore: true }))
+      .addCase(updateRestaurantTableStatus.pending, (state, action) => {
+        const { id, payload = {} } = action.meta.arg || {};
+        const patch = {};
+        ['status', 'guestsCurrent', 'runningBill', 'startedAt', 'mergedWith'].forEach((key) => {
+          if (key in payload) patch[key] = payload[key];
+        });
+        holdTable(state, action.meta.requestId, { tableId: id, patch });
+      })
+      .addCase(updateRestaurantTableStatus.fulfilled, (state, action) => settleTable(state, action.meta.requestId))
+      .addCase(updateRestaurantTableStatus.rejected, (state, action) => settleTable(state, action.meta.requestId, { restore: true }))
+      .addCase(deleteRestaurantOrder.pending, (state, action) => {
+        const id = action.meta.arg;
+        delete state.unsavedOrders[id];
+        holdTable(state, action.meta.requestId, { removes: (order) => order.id === id });
+      })
+      .addCase(deleteRestaurantOrder.fulfilled, (state, action) => settleTable(state, action.meta.requestId))
+      // The thunk reloads after a refused delete, so the server's copy comes back by itself.
+      .addCase(deleteRestaurantOrder.rejected, (state, action) => settleTable(state, action.meta.requestId))
+      .addCase(cancelRestaurantOrder.pending, (state, action) => {
+        const id = action.meta.arg?.id;
+        holdTable(state, action.meta.requestId, { removes: (order) => order.id === id });
+      })
+      .addCase(cancelRestaurantOrder.fulfilled, (state, action) => settleTable(state, action.meta.requestId))
+      .addCase(cancelRestaurantOrder.rejected, (state, action) => settleTable(state, action.meta.requestId, { restore: true }))
       .addCase(fetchRestaurantData.pending, (state, action) => {
         state.latestFetchRequestId = action.meta.requestId;
         state.latestCatalogRequestId = action.meta.requestId;
@@ -1318,12 +1554,24 @@ const restaurantSlice = createSlice({
           state.stockGroups = keepCatalog(original(state.stockGroups), action.payload.stockGroups);
           state.catalogFailed = Boolean(action.payload.catalogFailed);
           // After a failure the age is left alone. An empty menu is never treated as fresh.
-          if (!state.catalogFailed) state.catalogLoadedAt = action.payload.menuItems?.length ? action.payload.loadedAt : 0;
+          if (!state.catalogFailed) state.catalogLoadedAt = action.payload.menuUnchanged || action.payload.menuItems?.length ? action.payload.loadedAt : 0;
         }
         // Ignore a stale response — a newer fetch is already in flight or has already resolved,
         // so applying this older payload would revert state.tables.
         if (action.meta.requestId !== state.latestFetchRequestId) return;
         applyOperations(state, action.payload);
+      })
+      .addCase(fetchRestaurantCatalogData.pending, (state, action) => {
+        state.latestCatalogRequestId = action.meta.requestId;
+      })
+      .addCase(fetchRestaurantCatalogData.fulfilled, (state, action) => {
+        if (action.meta.requestId !== state.latestCatalogRequestId) return;
+        state.menuItems = keepCatalog(original(state.menuItems), action.payload.menuItems);
+        state.printStations = keepCatalog(original(state.printStations), action.payload.printStations);
+        state.rateCategories = keepCatalog(original(state.rateCategories), action.payload.rateCategories);
+        state.stockGroups = keepCatalog(original(state.stockGroups), action.payload.stockGroups);
+        state.catalogFailed = Boolean(action.payload.catalogFailed);
+        if (!state.catalogFailed) state.catalogLoadedAt = action.payload.menuUnchanged || action.payload.menuItems?.length ? action.payload.loadedAt : 0;
       })
       // A background read: it shows no spinner and no error of its own.
       .addCase(fetchRestaurantLiveData.pending, (state, action) => {
@@ -1371,10 +1619,55 @@ const restaurantSlice = createSlice({
           entry.id === updatedStaff.id || entry._id === updatedStaff.id ? { ...entry, ...updatedStaff } : entry
         );
       })
+      .addCase(createRestaurantOrder.pending, (state, action) => {
+        const { draftId, ...arg } = action.meta.arg || {};
+        if (!draftId) return;
+        const now = new Date().toISOString();
+        const draft = {
+          id: draftId,
+          _id: draftId,
+          orderNo: '',
+          tableId: arg.table || null,
+          tableCode: arg.tableCode || '',
+          tableName: arg.tableName || '',
+          guests: arg.guests || 1,
+          waiter: arg.waiter || '',
+          waiterName: arg.waiterName || '',
+          orderType: arg.orderType || 'dine-in',
+          isEvent: !!arg.isEvent,
+          status: arg.status || 'ordering',
+          items: arg.items || [],
+          notes: '',
+          kotPrinted: false,
+          startedAt: now,
+          createdAt: now,
+          updatedAt: now
+        };
+        state.unsavedOrders[draftId] = draft;
+        state.orders.push(draft);
+      })
+      .addCase(createRestaurantOrder.rejected, (state, action) => {
+        const draftId = action.meta.arg?.draftId;
+        if (!draftId) return;
+        delete state.unsavedOrders[draftId];
+        delete state.unsavedItems[draftId];
+        state.orders = state.orders.filter((order) => order.id !== draftId);
+      })
       .addCase(createRestaurantOrder.fulfilled, (state, action) => {
         const createdOrder = action.payload;
         if (!createdOrder) return;
         const targetId = createdOrder.id || createdOrder._id;
+        const draftId = action.meta.arg?.draftId;
+        if (draftId) {
+          // Removed on screen while it was being created: leave it removed.
+          if (!state.unsavedOrders[draftId]) return;
+          delete state.unsavedOrders[draftId];
+          const at = state.orders.findIndex((o) => o.id === draftId);
+          if (at >= 0) {
+            state.orders[at] = createdOrder;
+            return;
+          }
+        }
         const exists = state.orders.some((o) => (o.id || o._id) === targetId);
         if (!exists) {
           state.orders = [...state.orders, createdOrder];
@@ -1389,13 +1682,24 @@ const restaurantSlice = createSlice({
         const updatedOrder = action.payload;
         if (!updatedOrder) return;
         const targetId = updatedOrder.id || updatedOrder._id;
+        // The save of the newest edit ends the hold on its items.
+        const held = state.unsavedItems[targetId];
+        const { itemsVersion } = action.meta.arg || {};
+        const settles = Boolean(held && itemsVersion === held.version);
+        if (settles) delete state.unsavedItems[targetId];
+        else if (held && itemsVersion) held.savedItems = updatedOrder.items;
+        const index = state.orders.findIndex((entry) => entry.id === targetId || entry._id === targetId);
         // Ignore a stale response — a newer update for this same order is already in flight or
         // has already resolved, so applying this older payload would revert order.items and
         // make an item the user just added silently disappear.
-        if (action.meta.requestId !== state.orderUpdateRequestIds[targetId]) return;
-        state.orders = state.orders.map((entry) =>
-          (entry.id === targetId || entry._id === targetId) ? { ...entry, ...updatedOrder } : entry
-        );
+        if (action.meta.requestId !== state.orderUpdateRequestIds[targetId]) {
+          if (settles && index >= 0) state.orders[index].items = updatedOrder.items;
+          return;
+        }
+        if (index < 0) return;
+        const previous = original(state.orders)[index];
+        const merged = { ...previous, ...updatedOrder };
+        if (!isEqual(previous, merged)) state.orders[index] = merged;
       })
       .addCase(refreshTableStatus.pending, (state, action) => {
         const tableId = action.meta.arg;
@@ -1409,10 +1713,14 @@ const restaurantSlice = createSlice({
         // Same stale-response guard as updateRestaurantOrder.fulfilled above — an older refresh
         // resolving after a newer one must never overwrite what the newer one already applied.
         if (action.meta.requestId !== state.tableRefreshRequestIds[tableId]) return;
-        const exists = state.tables.some((t) => t.id === tableId);
-        state.tables = exists
-          ? state.tables.map((t) => (t.id === tableId ? { ...t, ...table } : t))
-          : [...state.tables, table];
+        const index = state.tables.findIndex((t) => t.id === tableId);
+        if (index < 0) {
+          state.tables.push(table);
+          return;
+        }
+        const previous = original(state.tables)[index];
+        const merged = { ...previous, ...table };
+        if (!isEqual(previous, merged)) state.tables[index] = merged;
       })
       .addCase(deleteRestaurantStaffMember.fulfilled, (state, action) => {
         const deletedId = action.payload;
@@ -1432,7 +1740,7 @@ const restaurantSlice = createSlice({
       .addCase(fetchKotRegisterData.rejected,      (state, action)  => { state.kotLoading = false;     state.kotRows = []; state.kotError = action.payload?.message || 'Failed to load KOT Register'; })
       .addCase(fetchCancelKotReportData.pending,   (state)          => { state.cancelKotLoading = true;  state.cancelKotError = ''; })
       .addCase(fetchCancelKotReportData.fulfilled, (state, action)  => { state.cancelKotLoading = false; state.cancelKotRows = action.payload; })
-      .addCase(fetchCancelKotReportData.rejected,  (state, action)  => { state.cancelKotLoading = false; state.cancelKotRows = []; state.cancelKotError = action.payload?.message || 'Failed to load Cancel KOT Report'; })
+      .addCase(fetchCancelKotReportData.rejected,  (state, action)  => { state.cancelKotLoading = false; state.cancelKotRows = []; state.cancelKotError = action.payload?.message || 'Failed to load Cancel Order Report'; })
       .addCase(fetchReceiptNotesData.pending,      (state)          => { state.receiptNoteLoading = true;  state.receiptNoteError = ''; })
       .addCase(fetchReceiptNotesData.fulfilled,    (state, action)  => { state.receiptNoteLoading = false; state.receiptNoteRows = action.payload; })
       .addCase(fetchReceiptNotesData.rejected,     (state, action)  => { state.receiptNoteLoading = false; state.receiptNoteRows = []; state.receiptNoteError = action.payload?.message || 'Failed to load Receipt Notes'; })
@@ -1507,4 +1815,39 @@ export const prefetchRestaurantData =
     if (enabled && !loading && !tables.length) dispatch(fetchRestaurantData());
   };
 
-export default restaurantSlice.reducer;
+// Lays what is not confirmed yet over whatever the server last said.
+const withUnconfirmed = (state) => {
+  const drafts = Object.values(state.unsavedOrders);
+  const items = Object.entries(state.unsavedItems);
+  const holds = Object.values(state.tableHolds);
+  if (!drafts.length && !items.length && !holds.length) return state;
+
+  let { orders, tables } = state;
+  const missing = drafts.filter((draft) => !orders.some((order) => order.id === draft.id));
+  if (missing.length) orders = [...orders, ...missing];
+
+  items.forEach(([id, held]) => {
+    const index = orders.findIndex((order) => order.id === id);
+    if (index < 0 || orders[index].items === held.items) return;
+    orders = orders === state.orders ? [...orders] : orders;
+    orders[index] = { ...orders[index], items: held.items };
+  });
+
+  holds.forEach(({ tableId, patch, removed }) => {
+    if (removed.length) {
+      const gone = new Set(removed.map((order) => order.id));
+      if (orders.some((order) => gone.has(order.id))) orders = orders.filter((order) => !gone.has(order.id));
+    }
+    if (!patch) return;
+    const index = tables.findIndex((table) => table.id === tableId);
+    if (index < 0 || Object.keys(patch).every((key) => isEqual(tables[index][key], patch[key]))) return;
+    tables = tables === state.tables ? [...tables] : tables;
+    tables[index] = { ...tables[index], ...patch };
+  });
+
+  return orders === state.orders && tables === state.tables ? state : { ...state, orders, tables };
+};
+
+export default function restaurantReducer(state, action) {
+  return withUnconfirmed(restaurantSlice.reducer(state, action));
+}

@@ -2,7 +2,7 @@ const User = require("../models/User");
 const BlackList = require("../models/BlackList");
 const catchAsync = require("../middlewares/catchAyncError");
 const ErrorHandler = require("../middlewares/errorHandler");
-const bcrypt = require("bcryptjs");
+const bcrypt = require("../utils/passwordHash");
 
 const { getUserHierarchyInfo } = require("../middlewares/rbac");
 const { ROLES, normalizeRole } = require("../utils/roles");

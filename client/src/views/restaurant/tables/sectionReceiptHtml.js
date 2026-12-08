@@ -100,7 +100,8 @@ export function buildSectionReceiptHtml(config) {
     cbd?.billingState && R2('State', esc(`${cbd.billingState}${cbd.billingStateCode ? ` (${cbd.billingStateCode})` : ''}`)),
     cbd?.billingPincode && R2('PIN', esc(cbd.billingPincode)),
     config.receiptLabel && R2('Bill No', `<strong style="letter-spacing:1px">${esc(config.receiptLabel)}</strong>`),
-    config.orderNoLabel && R2('Order No', esc(config.orderNoLabel)),
+    // Order No row commented out (2026-12-08, client requirement): only the Bill No prints.
+    // config.orderNoLabel && R2('Order No', esc(config.orderNoLabel)),
     config.waiterName && R2('Waiter', esc(config.waiterName)),
     Number(config.pax) > 0 && R2('Pax', esc(config.pax))
   ]

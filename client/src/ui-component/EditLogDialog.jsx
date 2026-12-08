@@ -38,10 +38,20 @@ function fmtDT(dateVal) {
   return new Date(dateVal).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
+// Audit text must never carry an order number (2026-12-08, client requirement) — records
+// saved before that rule named the separate-bar-bill orders inline; clean them at display
+// time so no audit view shows an order number (server also sanitizes its responses).
+function cleanAuditText(summary) {
+  return String(summary || '')
+    .replace(/Drinks moved to \S+ for a separate bar bill/g, 'Drinks moved to a separate bar bill')
+    .replace(/Drinks of \S+, billed separately/g, 'Drinks billed separately');
+}
+
 // Splits a buildEditSummary() string into rows. A segment with " → " is a real field diff
 // (label/prev/curr); anything else (ref/array-type changes like "GSTIN changed", or a plain
 // system message like "Bill created") is kept as a single descriptive line.
 function parseSummaryRows(summary) {
+  summary = cleanAuditText(summary);
   const segments = String(summary || '').split('; ').filter(Boolean);
   return segments.map((seg) => {
     const colonIdx = seg.indexOf(':');

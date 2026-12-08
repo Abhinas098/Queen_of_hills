@@ -1,10 +1,14 @@
 const KitchenTicket = require("../models/KitchenTicket");
+const BillSequence = require("../models/BillSequence");
+const OrderTicket = require("../models/OrderTicket");
+const { ticketsEnabled, expandLines, syncOrderTicketsQuietly } = require("../utils/ticketDocuments");
 const Order = require("../models/Order");
 const catchAsync = require("../middlewares/catchAyncError");
 const { ROLES, normalizeRole } = require("../middlewares/rbac");
 const ErrorHandler = require("../middlewares/errorHandler");
 const { recordAutoConsumption } = require("../utils/autoPortionConsumption");
 const { hasHappyHourLines, buildUnsyncedLines } = require("../utils/happyHourKot");
+const { pushFoodReady } = require("../utils/foodReadyPush");
 
 // A waiter only serves. Sending a KOT stays open (it is always "cooking"); marking a dish ready
 // belongs to the kitchen.
@@ -24,24 +28,37 @@ function sanitizeTableCode(value = "") {
     .replace(/[^A-Z0-9]/g, "") || "POS";
 }
 
+// Atomic per-table counter, so two sends at the same moment cannot draw the same number and a number
+// is not used again after its ticket is deleted at checkout. Seeded once from the tickets already there.
 async function generateTicketNo(order) {
   const tableCode = sanitizeTableCode(order?.tableCode || order?.tableName || order?.orderType || "POS");
-  const regex = new RegExp(`^${tableCode}/(\\d{4})$`);
+  const _id = `kdsno_${tableCode}`;
 
-  const existingTickets = await KitchenTicket.find({
-    ticketNo: { $regex: `^${tableCode}/` },
-  })
-    .select("ticketNo")
-    .lean();
+  if (!(await BillSequence.exists({ _id }))) {
+    const regex = new RegExp(`^${tableCode}/(\\d+)$`);
+    const existing = await KitchenTicket.find({ ticketNo: regex }).select("ticketNo").lean();
+    const highest = existing.reduce((max, ticket) => Math.max(max, Number(ticket.ticketNo.match(regex)?.[1]) || 0), 0);
+    try {
+      await BillSequence.updateOne({ _id }, { $setOnInsert: { seq: highest } }, { upsert: true });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+    }
+  }
 
-  const nextSequence =
-    existingTickets.reduce((maxValue, ticket) => {
-      const match = String(ticket?.ticketNo || "").match(regex);
-      if (!match) return maxValue;
-      return Math.max(maxValue, Number(match[1]) || 0);
-    }, 0) + 1;
+  const counter = await BillSequence.findOneAndUpdate({ _id }, { $inc: { seq: 1 } }, { new: true, upsert: true });
+  return `${tableCode}/${padTicketSequence(counter.seq)}`;
+}
 
-  return `${tableCode}/${padTicketSequence(nextSequence)}`;
+// With BOT on, marks which kitchen-screen lines are drinks.
+async function markDrinkLines(req, items) {
+  if (!ticketsEnabled(req) || !items.length) return items;
+  const marked = [];
+  for (const item of items) {
+    const lines = [...(await expandLines([item])).values()];
+    // A combo with any food in it stays on the kitchen screen.
+    marked.push(lines.length && lines.every((line) => line.kind === "BOT") ? { ...item, bot: true } : item);
+  }
+  return marked;
 }
 
 function normalizeItems(items = []) {
@@ -103,6 +120,15 @@ function buildUnsyncedItems(order, requestedItems = []) {
   return { unsyncedItems, nextOrderItems };
 }
 
+// The kitchen marking a ticket ready / served carries over to the order's KOT (not its BOT).
+async function followOnFoodTickets(req, orderId, status) {
+  if (!ticketsEnabled(req) || !orderId || !["ready", "served"].includes(status)) return;
+  await OrderTicket.updateMany(
+    { kind: "KOT", "items.order": orderId, status: { $in: status === "served" ? ["pending", "ready"] : ["pending"] } },
+    { $set: { status } }
+  );
+}
+
 const createKitchenTicket = catchAsync(async (req, res, next) => {
   if (isChefServing(req, req.body.status)) return next(new ErrorHandler(CHEF_MESSAGE, 403));
   const order = await Order.findById(req.body.order);
@@ -121,7 +147,7 @@ const createKitchenTicket = catchAsync(async (req, res, next) => {
     area: req.body.area || "General",
     orderType: req.body.orderType || order.orderType,
     status: isWaiter(req) ? "cooking" : req.body.status || "cooking",
-    items: unsyncedItems,
+    items: await markDrinkLines(req, unsyncedItems),
     sentAt: req.body.sentAt || new Date(),
     sentByName: req.user?.name || "",
   });
@@ -134,6 +160,7 @@ const createKitchenTicket = catchAsync(async (req, res, next) => {
   // Portion Control auto-consumption (brain.md §142) — unsyncedItems' quantity is already the
   // delta newly sent to the kitchen this call, exactly what should be drawn from stock.
   await recordAutoConsumption({ order, sentItems: unsyncedItems, req });
+  await syncOrderTicketsQuietly(req, order._id);
 
   res.status(201).json({
     success: true,
@@ -178,12 +205,14 @@ const getKitchenTicketById = catchAsync(async (req, res, next) => {
 const updateKitchenTicket = catchAsync(async (req, res, next) => {
   const updates = { ...req.body };
   if (isChefServing(req, updates.status)) return next(new ErrorHandler(CHEF_MESSAGE, 403));
-  if (updates.items) updates.items = normalizeItems(updates.items);
+  if (updates.items) updates.items = await markDrinkLines(req, normalizeItems(updates.items));
   if (updates.status === "served") updates.completedAt = new Date();
   if (isWaiter(req) && updates.status && updates.status !== "cooking") {
     const current = await KitchenTicket.findById(req.params.id).select("status").lean();
     if (current && current.status !== updates.status) return next(new ErrorHandler(WAITER_MESSAGE, 403));
   }
+
+  const becomesReady = updates.status === "ready" && Boolean(await KitchenTicket.exists({ _id: req.params.id, status: { $ne: "ready" } }));
 
   const ticket = await KitchenTicket.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true })
     .populate("order", "orderNo status guests")
@@ -191,6 +220,10 @@ const updateKitchenTicket = catchAsync(async (req, res, next) => {
   if (!ticket) return next(new ErrorHandler("Kitchen ticket not found", 404));
 
   await Order.findByIdAndUpdate(ticket.order?._id || ticket.order, { status: ticket.status });
+  // Sending an edited KOT arrives here: whatever is new on the order gets its KOT / BOT.
+  if (req.body.items && ticket.status === "cooking") await syncOrderTicketsQuietly(req, ticket.order?._id || ticket.order);
+  else await followOnFoodTickets(req, ticket.order?._id || ticket.order, req.body.status);
+  if (becomesReady) pushFoodReady(req, ticket);
 
   res.status(200).json({
     success: true,
@@ -209,10 +242,13 @@ const updateKitchenTicketStatus = catchAsync(async (req, res, next) => {
     return next(new ErrorHandler(WAITER_MESSAGE, 403));
   }
 
+  const becomesReady = nextStatus === "ready" && ticket.status !== "ready";
   ticket.status = nextStatus;
   if (ticket.status === "served") ticket.completedAt = new Date();
   await ticket.save();
+  if (becomesReady) pushFoodReady(req, ticket);
   await Order.findByIdAndUpdate(ticket.order, { status: ticket.status });
+  await followOnFoodTickets(req, ticket.order, ticket.status);
 
   res.status(200).json({
     success: true,
@@ -241,6 +277,7 @@ const deleteKitchenTicket = catchAsync(async (req, res, next) => {
 module.exports = {
   // Shared with onlineOrderController.js (accepting an online order sends its KOT server-side).
   generateTicketNo,
+  markDrinkLines,
   buildUnsyncedItems,
   createKitchenTicket,
   getKitchenTickets,

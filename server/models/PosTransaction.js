@@ -14,6 +14,8 @@ const posTransactionSchema = new mongoose.Schema(
     orderNo: { type: String, trim: true, required: true },
     tableCode: { type: String, trim: true, uppercase: true, default: "" },
     billNo: { type: String, trim: true, default: "" },
+    // "food" or "bar" on a part bill (Tenant.separateBarBillEnabled). Absent on every other bill.
+    billPart: { type: String, enum: ["food", "bar"], default: undefined },
     custName: { type: String, trim: true, default: "" },
     customerPhone: { type: String, trim: true, default: "" },
     companyName: { type: String, trim: true, default: "" },
@@ -271,6 +273,18 @@ const posTransactionSchema = new mongoose.Schema(
 
 posTransactionSchema.index({ paidAt: -1, status: 1 });
 posTransactionSchema.index({ businessDate: 1, status: 1 });
+// Bills of an order: checkout looks them up on every payment.
+posTransactionSchema.index({ order: 1 });
+posTransactionSchema.index({ orders: 1 });
+// Part-collected bills and voided bills are few; the reports ask for them by themselves.
+posTransactionSchema.index({ status: 1 }, { partialFilterExpression: { "partialReceipts.0": { $exists: true } } });
+posTransactionSchema.index({ voidedAt: -1 }, { partialFilterExpression: { status: "void" } });
+// Money received on a later day than the bill (BTC settled, room bill paid at the counter). Only the
+// bills that have such a date are indexed: nearly every bill has none (null), and an index holding
+// all of them cannot narrow the Day End / Dashboard collections query (utils/restaurantCollections.js),
+// which was reading every bill ever made on each load.
+posTransactionSchema.index({ btcSettledAt: 1 }, { partialFilterExpression: { btcSettledAt: { $gte: new Date(0) } } });
+posTransactionSchema.index({ roomSettledAt: 1 }, { partialFilterExpression: { roomSettledAt: { $gte: new Date(0) } } });
 
 const _PosTransaction = mongoose.model("PosTransactions", posTransactionSchema);
 module.exports = require("../utils/autoModel")("PosTransactions", _PosTransaction);

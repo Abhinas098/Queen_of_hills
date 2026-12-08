@@ -16,6 +16,7 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { fetchPrintHistory, removePrintCounter, saveCounterAssignments, saveOnlinePrintRule, testCounterPrinter } from '../../../api/printing';
+import useAuth from '../../../hooks/useAuth';
 import ConnectCounterDialog from './ConnectCounterDialog';
 import { chooseCounter, deviceCounter, getPrintState, refreshPrintOverview, subscribePrintAgent } from './printAgentStore';
 
@@ -70,6 +71,7 @@ function CounterCard({ counter, stations, onConnect, onError }) {
   const [removing, setRemoving] = useState(false);
   const [tested, setTested] = useState('');
   const { assignments, printers } = counter;
+  const botEnabled = Boolean(useAuth().printConfig?.botEnabled);
 
   const run = async (work, fallback) => {
     setSaving(true);
@@ -175,6 +177,16 @@ function CounterCard({ counter, stations, onConnect, onError }) {
               disabled={saving}
               onChange={(kot) => assign({ kot })}
             />
+            {botEnabled && (
+              <UseRow
+                label="BOT: bar items"
+                value={assignments.bot || ''}
+                printers={printers}
+                options={{ empty: 'Same as KOT other items', off: true }}
+                disabled={saving}
+                onChange={(bot) => assign({ bot })}
+              />
+            )}
             {stations.map((station) => {
               const id = String(station.id || station._id);
               return (

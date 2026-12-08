@@ -99,7 +99,8 @@ ReportExport? webReportExport(String kind, List<Map<String, dynamic>> rows) {
         _sno,
         _col('Date', 'center', 12, (m, _) => billingDate(m['date'])),
         _col('Time', 'center', 10, (m, _) => billingTime(m['date'])),
-        _col('Order No', 'left', 14, (m, _) => _dash(m, 'orderNo')),
+        // Order No column commented out (2026-12-08, client requirement): only the Bill No shows.
+        // _col('Order No', 'left', 14, (m, _) => _dash(m, 'orderNo')),
         _col('Bill No', 'left', 16, (m, _) => _dash(m, 'billNo')),
         _col('Type', 'left', 12, (m, _) => _s(m, 'type') == 'white-bill' ? 'White Bill' : 'NC'),
         _col('Table', 'left', 12, (m, _) => _dash(m, 'tableName')),
@@ -116,6 +117,7 @@ ReportExport? webReportExport(String kind, List<Map<String, dynamic>> rows) {
         'Value (Rs.)': _sum(rows, (m) => toDouble(m['amount'])),
       });
 
+    case 'all-item-sale':
     case 'food-sale':
     case 'beverage-sale':
     case 'bar-sale':
@@ -173,7 +175,8 @@ ReportExport? webReportExport(String kind, List<Map<String, dynamic>> rows) {
         _col('Bill Date', 'center', 12, (m, _) => billingDate(m['date'])),
         _col('Cancelled At', 'center', 18, (m, _) => _dateTime(m['voidedAt'])),
         _col('Bill No', 'left', 16, (m, _) => _dash(m, 'billNo')),
-        _col('Order No', 'left', 14, (m, _) => _dash(m, 'orderNo')),
+        // Order No column commented out (2026-12-08, client requirement): only the Bill No shows.
+        // _col('Order No', 'left', 14, (m, _) => _dash(m, 'orderNo')),
         _col('Table / Room', 'left', 14, (m, _) => _dash(m, 'tableName')),
         _col('Guest Name', 'left', 18, (m, _) => _dash(m, 'custName')),
         _col('Particulars', 'left', 24, (m, _) => _dash(m, 'particulars')),

@@ -150,9 +150,10 @@ const registerPushDevice = catchAsync(async (req, res, next) => {
   if (!userId) return next(new ErrorHandler("Sign in first", 401));
   if (token.length < 20 || token.length > 4096) return next(new ErrorHandler("A valid device token is required", 400));
   const platform = req.body?.platform === "ios" ? "ios" : "android";
+  const alertChannel = ["orders_urgent", "online_orders", "orders_no_vibrate"].includes(req.body?.alertChannel) ? req.body.alertChannel : "";
   await PushDevice.findOneAndUpdate(
     { token },
-    { $set: { userId, platform, appVersion: String(req.body?.appVersion || "").slice(0, 40), lastSeenAt: new Date() } },
+    { $set: { userId, platform, appVersion: String(req.body?.appVersion || "").slice(0, 40), alertChannel, lastSeenAt: new Date() } },
     { upsert: true, new: true }
   );
   res.status(200).json({ success: true, status: 200 });

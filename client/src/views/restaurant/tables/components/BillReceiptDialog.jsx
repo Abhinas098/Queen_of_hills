@@ -1,5 +1,9 @@
 import PropTypes from 'prop-types';
-import { useSelector } from 'store';
+import { useDispatch, useSelector } from 'store';
+import { openSnackbar } from 'store/slices/snackbar';
+import { fetchTicketSlips } from '../ticketPrint';
+import { splitSlips, useTicketSplit } from '../useTicketSplit';
+import TicketPreviews from './TicketPreviews';
 import { expandCombosForKot, mergeKotLines } from '../comboKot';
 import mergeBillLines from '../mergeBillLines';
 import { billTotals, grossAmount, itemDiscountTotal, shownNote } from '../itemDiscount';
@@ -93,7 +97,9 @@ export default function BillReceiptDialog({
   billAlreadyPrinted = false,
   onPrinted = null,
   // Compact KOT: { running } from this table's second KOT; callers without tables leave it out.
-  kotRound = null
+  kotRound = null,
+  // Separate KOT / BOT (Tenant.botEnabled): { orderIds } or an unsaved cart { draftKey, items, ... }.
+  ticketSource = null
 }) {
   const { refreshUser, printConfig, user } = useAuth();
   const theme = useTheme();
@@ -108,6 +114,8 @@ export default function BillReceiptDialog({
   const kotShortNameEnabled = !!(printConfig?.kotShortNameEnabled);
   const comboEnabled = !!(printConfig?.comboEnabled);
   const menuItems = useSelector((state) => state.restaurant.menuItems);
+  const dispatch = useDispatch();
+  const ticketed = !!(printConfig?.botEnabled && ticketSource);
   // A kitchen ticket lists what is inside each combo. Bills keep the combo as one line.
   const toKotLines = (lines, options) => {
     const merged = mergeKotLines(lines);
@@ -164,7 +172,7 @@ export default function BillReceiptDialog({
   const [dayKotNo, setDayKotNo] = useState('');
   useEffect(() => {
     setDayKotNo('');
-    if (!open || !['kot', 'latest-kot'].includes(resolvedReceiptType) || !printConfig?.compactKotDaySerialEnabled) return undefined;
+    if (ticketed || !open || !['kot', 'latest-kot'].includes(resolvedReceiptType) || !printConfig?.compactKotDaySerialEnabled) return undefined;
     let cancelled = false;
     fetchKotNumber({ keys: kotKeys, fresh: resolvedReceiptType === 'kot', peek: true })
       .then((no) => {
@@ -175,6 +183,7 @@ export default function BillReceiptDialog({
       cancelled = true;
     };
   }, [open, resolvedReceiptType, orderNo, printConfig?.compactKotDaySerialEnabled]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ticketSplit = useTicketSplit(open && ticketed && ['kot', 'latest-kot'].includes(resolvedReceiptType), orderItems);
   const isKotOnly = resolvedReceiptType === 'kot';
   const isBillPreview = resolvedReceiptType === 'bill';
   const isDue = resolvedReceiptType === 'due';
@@ -254,7 +263,7 @@ export default function BillReceiptDialog({
   })();
   const orderTypeLabel =
     orderType === 'dine-in' ? 'DINE-IN' : orderType === 'bar' ? 'BAR' : orderType === 'take-away' ? 'TAKE AWAY' : orderType === 'room-service' ? 'ROOM SERVICE' : 'DELIVERY';
-  const titleLabel = isDue ? 'BTC Due Bill' : isPosted ? 'Posted to Room' : isPaid ? 'Payment Receipt' : isWhite ? 'White Bill' : isNc ? 'Non-Chargeable Bill' : isBillPreview ? 'Print Bill' : 'KOT';
+  const titleLabel = isDue ? 'BTC Due Bill' : isPosted ? 'Posted to Room' : isPaid ? 'Payment Receipt' : isWhite ? 'White Bill' : isNc ? 'Non-Chargeable Bill' : isBillPreview ? 'Print Bill' : ticketed ? 'KOT / BOT' : 'KOT';
 
   const buildPrintPayload = () => {
     const now = new Date();
@@ -306,7 +315,7 @@ export default function BillReceiptDialog({
       ...(printConfig?.compactKotEnabled
         ? {
             compactKot: true,
-            compactKotNo: printConfig?.compactKotDaySerialEnabled ? dayKotNo || '…' : orderNoLabel,
+            compactKotNo: printConfig?.compactKotDaySerialEnabled && !ticketed ? dayKotNo || '…' : orderNoLabel,
             kotRunning: !!kotRound?.running
           }
         : {}),
@@ -394,7 +403,39 @@ export default function BillReceiptDialog({
   // KOT print — through the browser this is one ticket with every item, each combo listed once. With a
   // Print Agent it is split by Print Station (printing/printPlan.js), using stationItems, where each
   // combo part sits under its own station.
+  // Food prints as a KOT and drinks as a BOT, each a numbered document. If the numbers cannot be
+  // fetched, one ordinary kitchen ticket prints instead: the kitchen is never held up.
+  const printTicketed = (payload) => {
+    // Opened now, inside the click, because the documents come from the server.
+    const win = needsBrowserPrint(payload) ? window.open('', '_blank', 'width=360,height=700') : null;
+    win?.document.write('<p style="font:14px sans-serif;text-align:center;margin-top:40px">Preparing KOT / BOT…</p>');
+    const notes = Object.fromEntries((payload.items || []).filter((item) => item.note).map((item) => [item.itemId, item.note]));
+    return fetchTicketSlips(payload, ticketSource, { reprint: resolvedReceiptType === 'latest-kot', notes })
+      .then((slips) => {
+        if (!slips.length) throw new Error('Nothing to print');
+        return printReceiptsInBrowser(slips, win);
+      })
+      .catch((err) => {
+        console.error('[Print] KOT / BOT not received:', err);
+        dispatch(
+          openSnackbar({
+            open: true,
+            message: ticketSplit
+              ? 'KOT / BOT numbers could not be fetched. Printed without numbers.'
+              : 'KOT / BOT numbers could not be fetched. Printed as one kitchen ticket.',
+            variant: 'alert',
+            alert: { color: 'warning' },
+            severity: 'warning',
+            close: true
+          })
+        );
+        const unnumbered = splitSlips(payload, ticketSplit);
+        return printReceiptsInBrowser(unnumbered.length ? unnumbered : [{ ...payload, items: toKotLines(payload.items || []) }], win);
+      });
+  };
+
   const printKot = (kotPayload) => {
+    if (ticketed) return printTicketed({ ...kotPayload, restaurant: kotPayload.restaurant || R });
     const payload = {
       ...kotPayload,
       items: toKotLines(kotPayload.items || []),
@@ -542,7 +583,7 @@ export default function BillReceiptDialog({
         </Stack>
       </Box>
 
-      {isKotOnly && (
+      {isKotOnly && !ticketed && (
         <Box sx={{ mx: 3, mb: 1, p: 1.5, borderRadius: 2, bgcolor: 'rgba(37,99,235,0.06)', border: '1px solid rgba(37,99,235,0.18)' }}>
           <Typography variant="caption" color="primary" fontWeight={600}>
             Kitchen Order Ticket
@@ -573,7 +614,8 @@ export default function BillReceiptDialog({
 
       <DialogContent sx={{ px: 3, pb: 3, pt: 0 }}>
         {/* Compact KOT: the preview is the very document that gets printed, without its print script. */}
-        {isKotPrint && printConfig?.compactKotEnabled && (
+        {isKotPrint && ticketed && <TicketPreviews slips={splitSlips({ ...buildPrintPayload(), restaurant: R }, ticketSplit)} ready={Boolean(ticketSplit)} />}
+        {isKotPrint && !ticketed && printConfig?.compactKotEnabled && (
           <Box
             component="iframe"
             title="KOT preview"
@@ -597,7 +639,7 @@ export default function BillReceiptDialog({
         )}
         <Box
           id="bill-receipt-paper"
-          sx={{ display: isKotPrint && printConfig?.compactKotEnabled ? 'none' : 'block', bgcolor: '#FFFFFF', border: '1px solid rgba(148,163,184,0.18)', borderRadius: 3, p: 3, fontFamily: '"Courier New", Courier, monospace' }}
+          sx={{ display: isKotPrint && (ticketed || printConfig?.compactKotEnabled) ? 'none' : 'block', bgcolor: '#FFFFFF', border: '1px solid rgba(148,163,184,0.18)', borderRadius: 3, p: 3, fontFamily: '"Courier New", Courier, monospace' }}
         >
           <Stack alignItems="center" spacing={0.5} sx={{ mb: 2 }}>
             {headerLoading && !R?.name ? (
@@ -666,18 +708,22 @@ export default function BillReceiptDialog({
           )}
 
           <Stack spacing={0.5} sx={{ mb: 0.5 }}>
-            <Stack direction="row" justifyContent="space-between">
-              <Typography variant="caption" color="text.secondary">
-                Order No:
-              </Typography>
-              <Typography
-                variant="caption"
-                fontWeight={700}
-                sx={{ maxWidth: '62%', textAlign: 'right', fontSize: 11, lineHeight: 1.2, wordBreak: 'break-word' }}
-              >
-                {orderNoLabel}
-              </Typography>
-            </Stack>
+            {/* Order No row commented out (2026-12-08, client requirement): the preview shows
+                only the document's own number (Bill No / KOT/BOT number).
+            {!receiptLabel && (
+              <Stack direction="row" justifyContent="space-between">
+                <Typography variant="caption" color="text.secondary">
+                  Order No:
+                </Typography>
+                <Typography
+                  variant="caption"
+                  fontWeight={700}
+                  sx={{ maxWidth: '62%', textAlign: 'right', fontSize: 11, lineHeight: 1.2, wordBreak: 'break-word' }}
+                >
+                  {orderNoLabel}
+                </Typography>
+              </Stack>
+            )} */}
             <Stack direction="row" justifyContent="space-between">
               <Typography variant="caption" color="text.secondary">
                 Table:
@@ -1289,6 +1335,7 @@ BillReceiptDialog.propTypes = {
   orderItems: PropTypes.arrayOf(PropTypes.object),
   orderType: PropTypes.string,
   orderNo: PropTypes.string,
+  ticketSource: PropTypes.object,
   isPaid: PropTypes.bool,
   paymentMethod: PropTypes.string,
   splitPayments: PropTypes.arrayOf(PropTypes.shape({ method: PropTypes.string, amount: PropTypes.oneOfType([PropTypes.string, PropTypes.number]) })),

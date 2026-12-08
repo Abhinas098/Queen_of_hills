@@ -8,6 +8,7 @@ library;
 
 import '../../features/tables/happy_hour.dart';
 import 'merge_bill_lines.dart';
+import 'receipt_template.dart';
 
 const _sectionTypes = {'bill', 'paid', 'due', 'posted', 'estimate'};
 final _objectId = RegExp(r'^[0-9a-fA-F]{24}$');
@@ -184,22 +185,21 @@ String sectionBlockText(Map<String, dynamic> bill, {bool hideHsn = false}) {
       for (var k = 0; k < names.length - 1; k++) {
         b.writeln(names[k]);
       }
-      b.writeln(names.last.padRight(20) + qty.padLeft(6) + money(_n(it['price'])).padLeft(8) + money(_n(it['lineTotal'])).padLeft(8));
+      b.writeln(names.last.padRight(20) + qty.padLeft(6) + money(_n(it['price'])).padLeft(8) + money(grossAmount(it)).padLeft(8));
       if ((it['hsn'] ?? '').toString().isNotEmpty && !hideHsn) b.writeln('  HSN: ${it['hsn']}');
       if ((it['rateLabel'] ?? '').toString().isNotEmpty) b.writeln('  (${it['rateLabel']})');
       final hh = happyHourFieldsOf(it);
       if (isHappyHour(hh)) b.writeln('  ${happyHourNote(hh, _n(it['unitPrice'] ?? it['price']))}');
-      if ((it['note'] ?? '').toString().isNotEmpty) b.writeln('  * ${it['note']}');
+      if (shownNote(it).isNotEmpty) b.writeln('  * ${shownNote(it)}');
     }
     b.writeln(line);
-    b.writeln(col('Quantity: ${whole(_n(s['quantity']))}', 'Gross  ${money(_n(s['gross']))}'));
-    if (_n(s['discount']) > 0) b.writeln(col('Less Discount @ ${pct(_n(s['discountPct']))}', money(_n(s['discount']))));
-    final taxes = (s['taxes'] as List? ?? const []).whereType<Map>().toList();
-    if (taxes.isNotEmpty) {
-      b.writeln(col('Total', money(_n(s['taxable']))));
-      for (final t in taxes) {
-        b.writeln(col('Add @ ${pct(_n(t['rate']))} ${t['label'] ?? ''}', money(_n(t['amount']))));
-      }
+    final itemDisc = itemDiscountTotal((s['items'] as List? ?? const []).whereType<Map>());
+    b.writeln(col('Quantity: ${whole(_n(s['quantity']))}', 'Gross  ${money(_n(s['gross']) + itemDisc)}'));
+    if (itemDisc > 0) b.writeln(col('Item Discount', money(itemDisc)));
+    if (_n(s['discount']) > 0) b.writeln(col('Discount @ ${pct(_n(s['discountPct']))}', money(_n(s['discount']))));
+    b.writeln(col('Total', money(_n(s['taxable']))));
+    for (final t in (s['taxes'] as List? ?? const []).whereType<Map>()) {
+      b.writeln(col('Add @ ${pct(_n(t['rate']))} ${t['label'] ?? ''}', money(_n(t['amount']))));
     }
     if (_n(s['roundOff']).abs() >= 0.005) {
       b.writeln(col('Round Off', '${_n(s['roundOff']) > 0 ? '+' : ''}${money(_n(s['roundOff']))}'));

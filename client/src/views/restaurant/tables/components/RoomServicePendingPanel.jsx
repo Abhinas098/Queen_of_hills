@@ -1393,6 +1393,7 @@ export default function RoomServicePendingPanel() {
       {reprintKotOrder && (
         <BillReceiptDialog
           open={Boolean(reprintKotOrder)}
+          ticketSource={{ orderIds: [reprintKotOrder.id || reprintKotOrder._id] }}
           onClose={() => setReprintKotOrder(null)}
           onAfterPrint={() => setReprintKotOrder(null)}
           orderItems={(reprintKotOrder.items || [])

@@ -5,6 +5,7 @@
 // time — a full-year range never ships every bill to the browser.
 // Bar bills carry no GST — reported as Exempted (Nil Rated) but still listed in the HSN summary at
 // 0% (user-confirmed 2026-10-04).
+import PropTypes from 'prop-types';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -34,7 +35,7 @@ import Typography from '@mui/material/Typography';
 import { alpha } from '@mui/material/styles';
 import Grid from '@mui/system/Grid';
 
-import { fetchGstReportDetails, fetchGstReportExport, fetchGstReportSummary, fetchMissingHsnCsv } from '../../../api/hotel';
+import { gstReportApi } from '../../../api/hotel';
 import useAuth from '../../../hooks/useAuth';
 import MainCard from '../../../ui-component/cards/MainCard';
 import ReportExportMenu from '../../../ui-component/ReportExportMenu';
@@ -349,7 +350,14 @@ function Pager({ page, setPage, rpp, setRpp, total }) {
 }
 
 // ─── page ─────────────────────────────────────────────────────────────────────
-export default function GstReports() {
+// scope "restaurant" is the restaurant menu's copy: food and bar bills only.
+const SCOPES = {
+  hotel: { api: gstReportApi('/api/v1/hotel/gst-reports'), path: '/hotel/report/gst', title: 'GST Reports', file: 'gst-reports' },
+  restaurant: { api: gstReportApi('/api/v1/reports/gst'), path: '/report/gst', title: 'Restaurant GST Reports', file: 'restaurant-gst-reports' }
+};
+
+export default function GstReports({ scope = 'hotel' }) {
+  const { api, path, title, file } = SCOPES[scope];
   const { tab: tabParam } = useParams();
   const navigate = useNavigate();
   const { printConfig } = useAuth();
@@ -397,7 +405,7 @@ export default function GstReports() {
     setError('');
     const fresh = forceFresh.current;
     forceFresh.current = false;
-    fetchGstReportSummary({ ...baseParams, ...(fresh ? { fresh: 1 } : {}) })
+    api.summary({ ...baseParams, ...(fresh ? { fresh: 1 } : {}) })
       .then((res) => {
         if (!cancelled) setSummary(res);
       })
@@ -410,7 +418,7 @@ export default function GstReports() {
     return () => {
       cancelled = true;
     };
-  }, [baseParams, datesValid, refreshTick]);
+  }, [api, baseParams, datesValid, refreshTick]);
 
   // Back to page 1 whenever what's being listed changes.
   useEffect(() => {
@@ -425,21 +433,21 @@ export default function GstReports() {
     if (tab !== 'b2bv' || drill || !datesValid) return undefined;
     let cancelled = false;
     setDetailLoading(true);
-    fetchGstReportDetails({ ...baseParams, kind: 'b2b', key: 'all', page, limit: rpp === -1 ? 0 : rpp })
+    api.details({ ...baseParams, kind: 'b2b', key: 'all', page, limit: rpp === -1 ? 0 : rpp })
       .then((res) => {
         if (!cancelled) setDetail({ rows: (res?.rows || []).map(decorateDetail), total: res?.total || 0, totals: res?.totals || {} });
       })
       .catch((e) => { if (!cancelled) setError(e?.message || 'Failed to load B2B vouchers'); })
       .finally(() => { if (!cancelled) setDetailLoading(false); });
     return () => { cancelled = true; };
-  }, [tab, drill, page, rpp, baseParams, datesValid, refreshTick]);
+  }, [api, tab, drill, page, rpp, baseParams, datesValid, refreshTick]);
 
   // Drill-down vouchers are paginated by the server.
   useEffect(() => {
     if (!drill || !datesValid) return undefined;
     let cancelled = false;
     setDetailLoading(true);
-    fetchGstReportDetails({ ...baseParams, kind: drill.kind, key: drill.key, page, limit: rpp === -1 ? 0 : rpp })
+    api.details({ ...baseParams, kind: drill.kind, key: drill.key, page, limit: rpp === -1 ? 0 : rpp })
       .then((res) => {
         if (!cancelled) setDetail({ rows: (res?.rows || []).map(decorateDetail), total: res?.total || 0, totals: res?.totals || {} });
       })
@@ -452,7 +460,7 @@ export default function GstReports() {
     return () => {
       cancelled = true;
     };
-  }, [drill, page, rpp, baseParams, datesValid, refreshTick]);
+  }, [api, drill, page, rpp, baseParams, datesValid, refreshTick]);
 
   const gstRegistered = summary?.gstRegistered !== false;
   const company = summary?.company || {};
@@ -544,7 +552,7 @@ export default function GstReports() {
       try {
         const pdfKind = drill ? drill.kind : 'b2b';
         const pdfKey  = drill ? drill.key  : 'all';
-        const res = await fetchGstReportDetails({ ...baseParams, kind: pdfKind, key: pdfKey, page: 0, limit: 0 });
+        const res = await api.details({ ...baseParams, kind: pdfKind, key: pdfKey, page: 0, limit: 0 });
         rows = (res?.rows || []).map(decorateDetail);
       } catch (e) {
         setError(e?.message || 'Failed to load vouchers');
@@ -570,7 +578,7 @@ export default function GstReports() {
   async function handleExportExcel() {
     setExporting(true);
     try {
-      const full = await fetchGstReportExport(baseParams);
+      const full = await api.export(baseParams);
       const b2bDetails = (full?.b2bDetails || []).map(decorateDetail);
       const b2cDetails = (full?.b2cDetails || []).map((d) => ({ ...decorateDetail(d), particulars: `${stateLabel} - ${d.rate}%` }));
       const catLabel = Object.fromEntries(nilSummary.map((c) => [c.key, c.label]));
@@ -591,7 +599,7 @@ export default function GstReports() {
       const hsnB2C = hsnRows.filter((r) => r.section === 'B2C Supplies');
 
       await exportMultiSheetExcel({
-        fileName: `gst-reports-${fromDate}_to_${toDate}.xlsx`,
+        fileName: `${file}-${fromDate}_to_${toDate}.xlsx`,
         sheets: [
           sheet('B2B Invoices', 'B2B INVOICES', [sec('B2B Invoices', COLS.b2b, b2b, 'gstin')]),
           sheet('B2B Details', 'B2B INVOICES — VOUCHERS', [sec('B2B Vouchers', COLS.b2bDetail, b2bDetails, 'dateFmt')]),
@@ -618,7 +626,7 @@ export default function GstReports() {
   async function handleDownloadMissingHsn() {
     setExporting(true);
     try {
-      const blob = await fetchMissingHsnCsv();
+      const blob = await api.missingHsnCsv();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url; a.download = 'missing-hsn-items.csv'; a.click();
@@ -644,7 +652,7 @@ export default function GstReports() {
       <MainCard
         border
         boxShadow
-        title="GST Reports"
+        title={title}
         secondary={
           gstRegistered && (
             <Stack direction="row" spacing={1} alignItems="center">
@@ -772,7 +780,7 @@ export default function GstReports() {
           {/* ── Report tabs ── */}
           <Tabs
             value={tab}
-            onChange={(_, v) => navigate(`/hotel/report/gst/${v}`)}
+            onChange={(_, v) => navigate(`${path}/${v}`)}
             variant="scrollable"
             scrollButtons="auto"
             allowScrollButtonsMobile
@@ -788,6 +796,18 @@ export default function GstReports() {
               <Tab key={t.key} value={t.key} label={t.label} />
             ))}
           </Tabs>
+
+          {summary?.platformSales?.count > 0 && (
+            <Alert severity="info">
+              {summary.platformSales.count} online bill(s) worth ₹{summary.platformSales.value.toLocaleString('en-IN')} had their GST paid by the
+              platform (section 9(5)). They are not in the taxable figures below; they are counted in the Document Summary.
+            </Alert>
+          )}
+          {summary?.adjustedBills > 0 && (
+            <Alert severity="warning">
+              {summary.adjustedBills} bill(s) were charged a different tax than today&apos;s Stock Group rates give. The tax on the bill is reported.
+            </Alert>
+          )}
 
           {error && (
             <Alert severity="error" onClose={() => setError('')}>
@@ -853,3 +873,5 @@ export default function GstReports() {
     </Box>
   );
 }
+
+GstReports.propTypes = { scope: PropTypes.oneOf(['hotel', 'restaurant']) };

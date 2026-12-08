@@ -22,6 +22,9 @@ import '../../features/takeaway/presentation/takeaway_screen.dart';
 import '../../features/takeaway/presentation/takeaway_bills_screen.dart';
 import '../../features/menu/presentation/menu_screen.dart';
 import '../../features/reports/presentation/reports_hub_screen.dart';
+import '../../features/reports/presentation/day_end_screen.dart';
+import '../../features/reports/presentation/gst_report_screen.dart';
+import '../../features/reports/presentation/more_reports_screens.dart';
 import '../../features/reports/presentation/billing_register_screen.dart';
 import '../../features/reports/presentation/kot_register_screen.dart';
 import '../../features/reports/presentation/generic_report_screen.dart';
@@ -37,6 +40,7 @@ import '../../features/masters/presentation/masters_screen.dart';
 import '../../features/menu/presentation/stock_groups_screen.dart';
 import '../../features/takeaway/presentation/takeaway_pending_screen.dart';
 import '../../features/online_orders/presentation/online_orders_screen.dart';
+import '../../features/qr_orders/presentation/qr_orders_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/notifications/presentation/notification_settings_screen.dart';
@@ -48,7 +52,7 @@ import 'app_shell.dart';
 /// them on a "Forbidden" error as the very first screen after login.
 String homeRouteFor(AppUser? user) {
   if (user == null) return '/dashboard';
-  for (final p in const ['/dashboard', '/floor', '/orders', '/kitchen']) {
+  for (final p in const ['/dashboard', '/floor', '/kitchen']) {
     final g = gateForPath(p);
     if (g == null || user.allows(g)) return p;
   }
@@ -156,10 +160,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Room Service (hotel tenants) — web room-service order type + pending panel.
       GoRoute(path: '/takeaway-pending', builder: (_, __) => const SystemBarSafe(child: TakeawayPendingScreen())),
       GoRoute(path: '/room-service', builder: (_, __) => const SystemBarSafe(child: RoomServiceScreen())),
+      // Web /qr-orders: what guests sent from their tables (features/qr_orders/).
+      GoRoute(path: '/qr-orders', builder: (_, __) => const SystemBarSafe(child: QrOrdersScreen())),
       // Web /online-orders (Zomato / Swiggy): see features/online_orders/.
       GoRoute(path: '/online-orders', builder: (_, __) => const SystemBarSafe(child: OnlineOrdersScreen())),
       GoRoute(path: '/menu', builder: (_, __) => const SystemBarSafe(child: MenuScreen())),
       GoRoute(path: '/reports', builder: (_, __) => const SystemBarSafe(child: ReportsHubScreen())),
+      GoRoute(path: '/reports/day-end', builder: (_, __) => const SystemBarSafe(child: RestaurantDayEndScreen())),
+      GoRoute(path: '/reports/gst', builder: (_, __) => const SystemBarSafe(child: RestaurantGstScreen())),
+      GoRoute(path: '/reports/bot-register', builder: (_, _) => const SystemBarSafe(child: BotRegisterScreen())),
+      GoRoute(path: '/reports/food-billing', builder: (_, _) => const SystemBarSafe(child: KindBillingScreen(kind: 'food'))),
+      GoRoute(path: '/reports/liquor-billing', builder: (_, _) => const SystemBarSafe(child: KindBillingScreen(kind: 'bar'))),
+      GoRoute(path: '/reports/online-orders-report', builder: (_, _) => const SystemBarSafe(child: OnlineOrdersReportScreen())),
       GoRoute(
           path: '/reports/billing',
           builder: (_, __) => const SystemBarSafe(child: BillingRegisterScreen())),

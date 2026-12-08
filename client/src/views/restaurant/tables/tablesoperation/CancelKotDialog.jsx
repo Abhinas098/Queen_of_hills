@@ -483,7 +483,7 @@ export default function CancelKotDialog({
                               </Typography>
 
                               <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#131E2C', fontSize: '0.85rem' }}>
-                                ₹{formatCurrency(lineTotal)}
+                                {formatCurrency(lineTotal)}
                               </Typography>
                             </Stack>
                           );
@@ -507,7 +507,7 @@ export default function CancelKotDialog({
           <Typography variant="body2" sx={{ color: '#131E2C', fontWeight: 800, fontSize: '0.85rem' }}>
             {allOrders.length} Total KOTs{' '}
             <Box component="span" sx={{ color: '#64748B', fontWeight: 600 }}>
-              · Total Amount: ₹{formatCurrency(totalTableAmount)}
+              · Total Amount: {formatCurrency(totalTableAmount)}
             </Box>
           </Typography>
 
@@ -766,13 +766,13 @@ export default function CancelKotDialog({
                               {item.quantity}x {itemName}
                             </Typography>
                             <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, fontSize: '0.72rem' }}>
-                              Rate: ₹{formatCurrency(unitPrice)}
+                              Rate: {formatCurrency(unitPrice)}
                             </Typography>
                           </Box>
                         </Stack>
 
                         <Typography variant="subtitle1" sx={{ fontWeight: 900, color: isItemSelected ? '#E11D48' : '#131E2C', fontSize: '0.92rem' }}>
-                          ₹{formatCurrency(lineTotal)}
+                          {formatCurrency(lineTotal)}
                         </Typography>
                       </Box>
                     );

@@ -6,6 +6,7 @@ const groupAdminSchema = require("../admin/groupAdminModel");
 const channelSyncCursorSchema = require("../admin/channelSyncCursorModel");
 const platformSettingsSchema = require("../admin/platformSettingsModel");
 const printPairCodeSchema = require("../admin/printPairCodeModel");
+const adminAccountSchema = require("../admin/adminAccountModel");
 
 let adminConn = null;
 let TenantModel = null;
@@ -85,9 +86,14 @@ function getPlatformSettingsModel() {
   return PlatformSettingsModel;
 }
 
+function getAdminAccountModel() {
+  if (!adminConn) throw new Error("Admin DB not ready. Call connectAdminDB() first.");
+  return adminConn.models.AdminAccounts || adminConn.model("AdminAccounts", adminAccountSchema);
+}
+
 function getPrintPairCodeModel() {
   if (!PrintPairCodeModel) throw new Error("Admin DB not ready. Call connectAdminDB() first.");
   return PrintPairCodeModel;
 }
 
-module.exports = { getPrintPairCodeModel, connectAdminDB, getAdminDB, getTenantModel, getSuperAdminModel, getGroupModel, getGroupAdminModel, getChannelSyncCursorModel, getPlatformSettingsModel };
+module.exports = { getAdminAccountModel, getPrintPairCodeModel, connectAdminDB, getAdminDB, getTenantModel, getSuperAdminModel, getGroupModel, getGroupAdminModel, getChannelSyncCursorModel, getPlatformSettingsModel };

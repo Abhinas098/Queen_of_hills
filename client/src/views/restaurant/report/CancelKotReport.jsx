@@ -34,6 +34,7 @@ import Grid from '@mui/system/Grid';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCancelKotReportData } from '../../../store/slices/restaurant';
 import { exportReportToExcel } from '../../../utils/reportExport';
+import useAuth from '../../../hooks/useAuth';
 import EditLogDialog from '../../../ui-component/EditLogDialog';
 import ReportExportSendButton from '../components/ReportExportSendButton';
 
@@ -58,7 +59,7 @@ function num(n) {
 const EXPORT_COLUMNS = [
   { key: 'sno',         header: 'S.No',        align: 'center', width: 6  },
   { key: 'date',        header: 'Date',        align: 'center', width: 12 },
-  { key: 'kotNo',       header: 'KOT No',      align: 'left',   width: 14 },
+  { key: 'kotNo',       header: 'Order No',    align: 'left',   width: 14 },
   { key: 'table',       header: 'Table',       align: 'left',   width: 12 },
   { key: 'area',        header: 'Area',        align: 'left',   width: 12 },
   { key: 'arrival',     header: 'Arrival',     align: 'center', width: 10 },
@@ -79,9 +80,29 @@ function todayIso() {
   return ist.toISOString().slice(0, 10);
 }
 
+// Added only with separate KOT / BOT.
+const KIND_COLUMNS = [
+  { key: 'kinds',   header: 'KOT / BOT',  align: 'center', width: 10 },
+  { key: 'tickets', header: 'Ticket No',  align: 'left',   width: 18 },
+];
+const KIND_FILTERS = ['All', 'KOT', 'BOT'];
+const KIND_STYLE = { KOT: { bgcolor: '#FFF7ED', color: '#C2410C' }, BOT: { bgcolor: '#EEF2FF', color: '#4338CA' } };
+
 export default function CancelKotReport() {
+  const { printConfig } = useAuth();
+  const botEnabled = Boolean(printConfig?.botEnabled);
+  const [kind, setKind] = useState('All');
   const dispatch = useDispatch();
-  const { cancelKotRows: rows = [], cancelKotLoading: loading = false, cancelKotError: error } = useSelector((s) => s.restaurant || {});
+  const { cancelKotRows: allRows = [], cancelKotLoading: loading = false, cancelKotError: error } = useSelector((s) => s.restaurant || {});
+  const rows = useMemo(
+    () => (botEnabled && kind !== 'All' ? allRows.filter((row) => row.kinds?.includes(kind)) : allRows),
+    [allRows, botEnabled, kind]
+  );
+  const columns = useMemo(
+    () => (botEnabled ? [...EXPORT_COLUMNS.slice(0, 3), ...KIND_COLUMNS, ...EXPORT_COLUMNS.slice(3)] : EXPORT_COLUMNS),
+    [botEnabled]
+  );
+  const columnCount = botEnabled ? 12 : 11;
 
   const [page, setPage]               = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(25);
@@ -124,6 +145,8 @@ export default function CancelKotReport() {
     sno: idx + 1,
     date: fmt(row.date),
     kotNo: row.kotNo || '—',
+    kinds: row.kinds?.join(' + ') || '—',
+    tickets: row.tickets?.join(', ') || '—',
     table: row.tableName || '—',
     area: row.area || '—',
     arrival: fmtTime(row.arrivalTime),
@@ -140,25 +163,12 @@ export default function CancelKotReport() {
     setExporting(true);
     try {
       await exportReportToExcel({
-        fileName: `Cancel_KOT_Report_${dateFrom || 'all'}_${dateTo || 'all'}.xlsx`,
-        sheetName: 'Cancel KOT',
-        title: 'Cancelled Kitchen Order Tickets (KOT) Report',
+        fileName: `Cancel_Order_Report_${dateFrom || 'all'}_${dateTo || 'all'}.xlsx`,
+        sheetName: 'Cancel Order',
+        title: 'Cancelled Orders Report',
         subtitle: dateFrom && dateTo ? `${fmt(dateFrom)} to ${fmt(dateTo)}` : (dateFrom ? `From ${fmt(dateFrom)}` : (dateTo ? `Up to ${fmt(dateTo)}` : 'All Dates')),
-        columns: EXPORT_COLUMNS,
-        rows: rows.map((row, idx) => ({
-          sno: idx + 1,
-          date: fmt(row.date),
-          kotNo: row.kotNo || '—',
-          table: row.tableName || '—',
-          area: row.area || '—',
-          arrival: fmtTime(row.arrivalTime),
-          departure: fmtTime(row.departureTime),
-          particulars: row.particulars || '—',
-          pax: row.pax ?? 1,
-          amount: Number(row.amount) || 0,
-          status: 'Cancelled',
-          remark: row.remark || '—',
-        })),
+        columns,
+        rows: sendRows,
         totalsRow: {
           particulars: 'Total',
           pax: totals.pax,
@@ -182,8 +192,8 @@ export default function CancelKotReport() {
 
   const statCards = [
     {
-      label: 'Cancelled KOTs',
-      value: `${totals.count} Void KOTs`,
+      label: 'Cancelled Orders',
+      value: `${totals.count} Void Orders`,
       icon: <CancelPresentationRoundedIcon sx={{ fontSize: 24, color: '#DC2626' }} />,
       bg: '#FEF2F2',
       border: '#FECACA',
@@ -196,14 +206,14 @@ export default function CancelKotReport() {
       border: '#BFDBFE',
     },
     {
-      label: 'Cancelled KOT Value',
+      label: 'Cancelled Order Value',
       value: `₹${totals.amount.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`,
       icon: <CurrencyRupeeRoundedIcon sx={{ fontSize: 24, color: '#D97706' }} />,
       bg: '#FFFBEB',
       border: '#FDE68A',
     },
     {
-      label: 'Avg Void KOT Value',
+      label: 'Avg Void Order Value',
       value: `₹${totals.avg.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`,
       icon: <ReceiptLongRoundedIcon sx={{ fontSize: 24, color: '#16A34A' }} />,
       bg: '#F0FDF4',
@@ -250,10 +260,10 @@ export default function CancelKotReport() {
               </Box>
               <Box>
                 <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: -0.5, color: '#FFFFFF' }}>
-                  Cancel KOT Report
+                  Cancel Order Report
                 </Typography>
                 <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.92)', mt: 0.3, fontWeight: 500 }}>
-                  Audit register of voided/cancelled Kitchen Order Tickets, staff remarks & value impact analysis
+                  {botEnabled ? 'Cancelled kitchen (KOT) and bar (BOT) orders, staff remarks & value impact' : 'Cancelled orders, staff remarks & value impact'}
                 </Typography>
               </Box>
             </Stack>
@@ -306,9 +316,9 @@ export default function CancelKotReport() {
               {exporting ? 'Exporting…' : 'Export Excel'}
             </Button>
             <ReportExportSendButton
-              title="Cancelled Kitchen Order Tickets (KOT) Report"
+              title="Cancelled Orders Report"
               subtitle={sendSubtitle}
-              columns={EXPORT_COLUMNS}
+              columns={columns}
               rows={sendRows}
               totalsRow={{ particulars: 'Total', pax: totals.pax, amount: totals.amount }}
             />
@@ -418,7 +428,7 @@ export default function CancelKotReport() {
             <TextField
               fullWidth
               size="small"
-              placeholder="Search by KOT number, table name, or particulars..."
+              placeholder="Search by order number or table..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               slotProps={{
@@ -457,6 +467,23 @@ export default function CancelKotReport() {
             )}
           </Grid>
         </Grid>
+        {botEnabled && (
+          <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
+            {KIND_FILTERS.map((option) => (
+              <Chip
+                key={option}
+                label={option}
+                color={kind === option ? 'primary' : 'default'}
+                variant={kind === option ? 'filled' : 'outlined'}
+                onClick={() => {
+                  setKind(option);
+                  setPage(0);
+                }}
+                sx={{ fontWeight: 700 }}
+              />
+            ))}
+          </Stack>
+        )}
       </Box>
 
       {/* Table Container */}
@@ -475,7 +502,8 @@ export default function CancelKotReport() {
               <TableRow sx={{ '& th': { bgcolor: '#FAF8F6', color: '#475569', fontWeight: 700, fontSize: '0.8rem', py: 1.5 } }}>
                 <TableCell align="center" sx={{ width: 60 }}>S.No</TableCell>
                 <TableCell align="center" sx={{ width: 110 }}>Date</TableCell>
-                <TableCell sx={{ width: 130 }}>KOT No</TableCell>
+                <TableCell sx={{ width: 130 }}>Order No</TableCell>
+                {botEnabled && <TableCell sx={{ width: 150 }}>KOT / BOT</TableCell>}
                 <TableCell sx={{ width: 130 }}>Table & Area</TableCell>
                 <TableCell sx={{ width: 150 }}>Arrival / Depart</TableCell>
                 <TableCell>Particular</TableCell>
@@ -489,24 +517,24 @@ export default function CancelKotReport() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={columnCount} align="center" sx={{ py: 8 }}>
                     <CircularProgress size={36} sx={{ color: BRAND }} />
                     <Typography variant="body2" sx={{ mt: 1.5, color: '#64748B', fontWeight: 500 }}>
-                      Loading cancelled KOT records...
+                      Loading cancelled orders...
                     </Typography>
                   </TableCell>
                 </TableRow>
               ) : displayedRows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={11} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={columnCount} align="center" sx={{ py: 8 }}>
                     <CancelPresentationRoundedIcon sx={{ fontSize: 44, color: '#CBD5E1', mb: 1 }} />
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#475569' }}>
-                      No cancelled KOT records found
+                      No cancelled orders found
                     </Typography>
                     <Typography variant="body2" sx={{ color: '#94A3B8' }}>
                       {hasActiveFilters
                         ? 'Try selecting a different date range or adjusting your search query.'
-                        : 'No cancelled Kitchen Order Tickets registered for this period.'}
+                        : 'No cancelled orders for this period.'}
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -530,6 +558,18 @@ export default function CancelKotReport() {
                     <TableCell sx={{ color: '#DC2626', fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem' }}>
                       {row.kotNo}
                     </TableCell>
+                    {botEnabled && (
+                      <TableCell>
+                        <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap>
+                          {(row.kinds || []).map((name) => (
+                            <Chip key={name} size="small" label={name} sx={{ height: 20, fontSize: '0.68rem', fontWeight: 800, ...KIND_STYLE[name] }} />
+                          ))}
+                        </Stack>
+                        <Typography variant="caption" sx={{ color: '#64748B' }}>
+                          {row.tickets?.join(', ') || '—'}
+                        </Typography>
+                      </TableCell>
+                    )}
                     <TableCell sx={{ fontWeight: 600, color: '#1E293B' }}>
                       <Stack direction="row" alignItems="center" spacing={0.8}>
                         <TableBarRoundedIcon sx={{ fontSize: 16, color: '#94A3B8' }} />
@@ -657,7 +697,7 @@ export default function CancelKotReport() {
                 Total Cancelled:
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 700, color: '#1E293B' }}>
-                {rows.length} KOTs
+                {rows.length} Orders
               </Typography>
             </Box>
             <Box>
@@ -670,7 +710,7 @@ export default function CancelKotReport() {
             </Box>
             <Box>
               <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600 }}>
-                Void KOT Value:
+                Void Order Value:
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 800, color: '#DC2626' }}>
                 ₹{totals.amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -698,8 +738,8 @@ export default function CancelKotReport() {
       <EditLogDialog
         open={logOpen}
         entries={logRow?.editLog}
-        title="KOT Cancellation & Audit Log"
-        subtitle={logRow ? `Ticket: ${logRow.kotNo} (${logRow.tableName || 'Table'})` : null}
+        title="Order Cancellation & Audit Log"
+        subtitle={logRow ? `Order: ${logRow.kotNo} (${logRow.tableName || 'Table'})` : null}
         gradient={GRADIENT}
         onClose={() => setLogOpen(false)}
       />

@@ -436,6 +436,28 @@ export async function printReceiptsInBrowser(configs, existingWindow = null) {
   return true;
 }
 
+// Each receipt is its own print job: shown alone and printed, then the next. window.print() waits until
+// its dialog is closed, so the jobs follow one another from the one window the click was allowed to open.
+function separateJobsDoc(htmls) {
+  const bodyStart = (h) => h.indexOf('>', h.indexOf('<body')) + 1;
+  const bodyOf = (h) => h.slice(bodyStart(h), h.lastIndexOf('</body>')).replace(RECEIPT_SCRIPT_RE, '');
+  const first = htmls[0];
+  const slips = htmls.map((h) => `<div class="job" style="display:none">${bodyOf(h)}</div>`).join('');
+  const script = `<script>
+    window.onload = function () {
+      var jobs = Array.prototype.slice.call(document.querySelectorAll('.job'));
+      var i = 0;
+      (function next() {
+        if (i >= jobs.length) { window.close(); return; }
+        jobs.forEach(function (job, j) { job.style.display = j === i ? 'block' : 'none'; });
+        i += 1;
+        setTimeout(function () { window.focus(); window.print(); next(); }, 30);
+      })();
+    };
+  </script>`;
+  return `${first.slice(0, bodyStart(first))}${slips}${script}</body></html>`;
+}
+
 async function openBrowserPrint(list, existingWindow = null) {
   // Opened before the awaits below so the click that started the print still allows the popup.
   const win = existingWindow || window.open('', '_blank', 'width=360,height=700');
@@ -446,7 +468,10 @@ async function openBrowserPrint(list, existingWindow = null) {
   try {
     const htmls = [];
     for (const config of list) htmls.push(await buildReceiptDoc(config));
-    win.document.write(mergeReceiptDocs(htmls));
+    // Replaces the "Preparing" text that callers may have put in the window while the numbers were fetched.
+    win.document.open();
+    // A KOT and a BOT are separate print jobs (each goes to its own printer, or its own paper); anything else stays one job.
+    win.document.write(list.length > 1 && list.every((c) => c.ticketKind) ? separateJobsDoc(htmls) : mergeReceiptDocs(htmls));
     win.document.close();
     return true;
   } catch (err) {
@@ -551,6 +576,9 @@ export function buildThermalReceiptHtml(rawConfig) {
     billCopyLabel = '',
     // KOT split by Print Station for a Print Agent (printing/printPlan.js): the station this ticket is for.
     stationName = '',
+    // Tenant.botEnabled: this ticket is a numbered KOT (food) or BOT (drinks) document.
+    ticketKind = '',
+    ticketNo = '',
     // The text inside the QR images above, so a Print Agent can draw the same QR itself.
     paymentQrData = '',
     reviewQrLinkData = '',
@@ -582,13 +610,16 @@ export function buildThermalReceiptHtml(rawConfig) {
       <div class="c b mt4" style="font-size:13pt;letter-spacing:1.5px;border-top:1px dashed #999;border-bottom:1px dashed #999;padding:4px 0;">ROOM SERVICE</div>
       ${roomNumber ? `<div class="c sm" style="font-weight:700;">Room No: ${roomNumber}</div>` : ''}
     ` : ''}
-    ${isDue || isKot || isWhite ? `<div class="c sm mt4">${isDue ? 'SETTLEMENT DUE' : isKot ? 'KITCHEN ORDER TICKET' : 'WHITE BILL'}</div>` : ''}
+    ${isDue || isKot || isWhite ? `<div class="c sm mt4">${isDue ? 'SETTLEMENT DUE' : isKot ? (ticketKind === 'BOT' ? 'BAR ORDER TICKET' : 'KITCHEN ORDER TICKET') : 'WHITE BILL'}</div>` : ''}
+    ${isKot && ticketNo ? `<div class="c b lg">${qrAttr(ticketNo)}</div>` : ''}
     ${isKot && stationName ? `<div class="c b xl mt4">${qrAttr(stationName.toUpperCase())}</div>` : ''}
     ${isKotReprint ? '<div class="c b lg mt4" style="letter-spacing:2px;">*** REPRINT ***</div>' : ''}
     ${billCopyLabel ? `<div class="c b lg mt4" style="letter-spacing:2px;">*** ${billCopyLabel} ***</div>` : ''}
   `;
 
-  /* ── meta rows ── (order: Date/Time · Table · Name · Phone · Company · GSTIN · Address · Bill No · Order No) ── */
+  /* ── meta rows ── (order: Date/Time · Table · Name · Phone · Company · GSTIN · Address · Bill No) ──
+     The Order No row is commented out below (2026-12-08, client requirement): a bill shows its
+     Bill No, a KOT/BOT its ticket number — never an order number alongside. */
   const R2 = (lbl, val) =>
     `<div class="sum-row"><span class="lbl">${lbl}</span><span class="sep">:</span><span class="val b">${val}</span></div>`;
 
@@ -623,7 +654,9 @@ export function buildThermalReceiptHtml(rawConfig) {
     companyBillDetails?.billingState   && R2('State',   `${companyBillDetails.billingState}${companyBillDetails.billingStateCode ? ` (${companyBillDetails.billingStateCode})` : ''}`),
     companyBillDetails?.billingPincode && R2('PIN',     companyBillDetails.billingPincode),
     receiptLabel && R2('Bill No',  `<strong style="letter-spacing:1px">${receiptLabel}</strong>`),
-    orderNoLabel && R2('Order No', orderNoLabel),
+    // Order No row commented out (2026-12-08, client requirement): documents show only their
+    // own number — Bill No on a bill, KOT/BOT number on a ticket slip.
+    // orderNoLabel && R2('Order No', orderNoLabel),
     waiterName   && R2('Waiter',   waiterName),
     // Pax (2026-09-22 fix) — same unconditional both-KOT-and-bill treatment as Waiter above.
     Number(pax) > 0 && R2('Pax', String(pax)),
@@ -774,7 +807,7 @@ export function buildThermalReceiptHtml(rawConfig) {
     : isKot
     ? (isKotReprint
         ? `<div class="c mt4"><div class="stamp">REPRINT</div></div>`
-        : `<div class="c mt4"><div class="stamp">KOT COPY</div></div>`)
+        : `<div class="c mt4"><div class="stamp">${ticketKind || 'KOT'} COPY</div></div>`)
     : isEstimate
     ? `<div class="c mt4"><div class="stamp">ESTIMATE</div></div>`
     : `<div class="c mt4"><div class="stamp">BILL COPY</div></div>${paymentQrHtml}`;
@@ -911,6 +944,7 @@ function buildCompactKotHtml(config) {
   const {
     receiptType, tableName = '', mergedTableNames = [], orderTypeLabel = '', roomNumber = '', items = [],
     enteredByName = '', kotShortNameEnabled = false, compactKotNo = '', kotRunning = false, billCopyLabel = '', stationName = '',
+    ticketKind = '', ticketNo = '',
   } = config;
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
@@ -931,7 +965,7 @@ function buildCompactKotHtml(config) {
 <html>
 <head>
   <meta charset="UTF-8"/>
-  <title>KOT — ${escapeHtml(tableName)}</title>
+  <title>${ticketKind || 'KOT'} — ${escapeHtml(tableName)}</title>
   <style>${THERMAL_CSS}
   /* Only the order type and table are bold on this ticket. */
   body { font-weight: 400; }
@@ -947,7 +981,7 @@ function buildCompactKotHtml(config) {
 <body>
   ${kotRunning ? '<div class="c">Running Table</div>' : ''}
   <div class="c">${stamp}</div>
-  <div class="c">KOT - ${escapeHtml(compactKotNo)}</div>
+  <div class="c">${ticketNo ? escapeHtml(ticketNo) : `${ticketKind || 'KOT'} - ${escapeHtml(compactKotNo)}`}</div>
   <div class="c b">${escapeHtml(orderType)}</div>
   ${stationName ? `<div class="c b">${escapeHtml(stationName)}</div>` : ''}
   ${roomNumber ? `<div class="c b">Room No: ${escapeHtml(roomNumber)}</div>` : `<div class="c b">Table No: ${escapeHtml(tables)}</div>`}
@@ -961,7 +995,7 @@ function buildCompactKotHtml(config) {
     <tbody>${rows}</tbody>
   </table>
   <div class="dash"></div>
-  <div class="c" style="margin-top:16px;"><div class="stamp">${isReprint ? 'REPRINT' : 'KOT COPY'}</div></div>
+  <div class="c" style="margin-top:16px;"><div class="stamp">${isReprint ? 'REPRINT' : `${ticketKind || 'KOT'} COPY`}</div></div>
   <script>
     window.onload = function () {
       window.focus();
@@ -1378,7 +1412,7 @@ function buildA4PageHtml(rawConfig) {
     <div class="dc"><span class="lbl">Check-out :</span><span>${fmtStayDateTime(stayDetails.departureDate, stayDetails.departureTime)}</span></div>
     ${stayDetails.nights ? `<div class="dc"><span class="lbl">Nights :</span><span>${stayDetails.nights}</span></div>` : ''}
     ${stayDetails.pax ? `<div class="dc"><span class="lbl">Pax :</span><span>${stayDetails.pax}</span></div>` : ''}
-    ${orderNoLabel ? `<div class="dc"><span class="lbl">Order No. :</span><span>${orderNoLabel}</span></div>` : ''}
+    ${/* Order No. row commented out (2026-12-08, client requirement) */ false && orderNoLabel ? `<div class="dc"><span class="lbl">Order No. :</span><span>${orderNoLabel}</span></div>` : ''}
     ${waiterName ? `<div class="dc"><span class="lbl">Waiter :</span><span>${waiterName}</span></div>` : ''}
   </div>` : `
   <div class="sec">BILL DETAILS</div>
@@ -1387,7 +1421,7 @@ function buildA4PageHtml(rawConfig) {
     <div class="dc"><span class="lbl">Date :</span><span>${today}${timeStr ? ` ${timeStr}` : ''}</span></div>
     ${tableDisplay ? `<div class="dc"><span class="lbl">Table :</span><span>${tableDisplay}</span></div>` : ''}
     ${roomNumber ? `<div class="dc"><span class="lbl">Room No. :</span><span>${roomNumber}</span></div>` : ''}
-    ${orderNoLabel ? `<div class="dc"><span class="lbl">Order No. :</span><span>${orderNoLabel}</span></div>` : ''}
+    ${/* Order No. row commented out (2026-12-08, client requirement) */ false && orderNoLabel ? `<div class="dc"><span class="lbl">Order No. :</span><span>${orderNoLabel}</span></div>` : ''}
     ${waiterName ? `<div class="dc"><span class="lbl">Waiter :</span><span>${waiterName}</span></div>` : ''}
     ${Number(pax) > 0 ? `<div class="dc"><span class="lbl">Pax :</span><span>${pax}</span></div>` : ''}
     ${customerName ? `<div class="dc"><span class="lbl">Guest Name :</span><span>${customerName}</span></div>` : ''}

@@ -1,6 +1,9 @@
 'use strict';
 
+const { billAmount } = require("../utils/billAmount");
 const { batchMenuData, buildTaxedItems } = require("../utils/restaurantBillItems");
+const { PARTS, separates } = require("../utils/barBill");
+const { rowsOfKind } = require("../utils/billKind");
 const { happyHourFields } = require('../utils/happyHourLine');
 const mongoose = require('mongoose');
 
@@ -14,8 +17,14 @@ const HotelTransaction       = require('../models/hotel/HotelTransaction');
 const HotelWalkInTransaction = require('../models/hotel/HotelWalkInTransaction');
 const BanquetReservation     = require('../models/BanquetReservation');
 const HotelBooking           = require('../models/hotel/HotelBooking');
+const { addItemKinds, discardedRegisterRows } = require('../utils/modifiedTickets');
+const { ticketsEnabled } = require('../utils/ticketDocuments');
+const { ticketRows } = require('../utils/ticketRegister');
+const { sanitizeEditLog, stripOrderNoFromAudit } = require('../utils/auditText');
+const OrderTicket = require('../models/OrderTicket');
 const catchAsync     = require('../middlewares/catchAyncError');
 const { findPosHeldBillIds, withoutPosHeldBills } = require('../utils/posHeldBill');
+const { collectionLegs } = require('../utils/restaurantCollections');
 const { istDayStart, istDayEnd } = require('../utils/istDateRange');
 // Split-payment bundled-bill allocation (2026-10-29, All Billing Register Cash/Card gap fix) —
 // same FIFO allocation already proven correct for Tally's Receipt Voucher. Used below so a
@@ -79,6 +88,23 @@ const POPULATE_ORDERS_WITH_ITEMS = (select, menuSelect) => [
   { path: 'orders', select, populate: { path: 'items.menuItem', select: menuSelect } },
 ];
 
+// One KOT Register row per live numbered KOT: its own number and the value of its food.
+async function kotTicketRows({ dateFrom, dateTo, search }) {
+  const filter = { kind: 'KOT', status: { $ne: 'cancelled' } };
+  if (dateFrom || dateTo) {
+    filter.sentAt = {};
+    if (dateFrom) filter.sentAt.$gte = istDayStart(dateFrom);
+    if (dateTo)   filter.sentAt.$lte = istDayEnd(dateTo);
+  }
+  const term = String(search || '').trim().slice(0, 60);
+  if (term) {
+    const pattern = { $regex: term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+    filter.$or = [{ ticketNo: pattern }, { tableName: pattern }, { orderNo: pattern }, { 'items.name': pattern }];
+  }
+  const tickets = await OrderTicket.find(filter).sort({ sentAt: -1, serial: -1 }).limit(2000).lean();
+  return (await ticketRows(tickets)).map(({ number, lines, ticket, ...row }) => ({ ...row, kotNo: number, area: row.area || '—', remark: '' }));
+}
+
 // KitchenTickets are deleted on checkout, so we source history from Orders.
 // Any order that moved past "ordering" had a KOT raised against it.
 const getKotRegister = catchAsync(async (req, res) => {
@@ -103,10 +129,18 @@ const getKotRegister = catchAsync(async (req, res) => {
     ];
   }
 
-  const orders = await Order.find(filter)
+  let orders = await Order.find(filter)
     .populate('table', 'code name area')
     .sort({ startedAt: -1 })
     .lean();
+
+  // Separate KOT / BOT: the register lists the numbered KOTs (food only), added below. An order is
+  // listed whole, as before, only when it has no KOT or BOT at all (taken before the switch).
+  const numbered = ticketsEnabled(req) && !status && req.query.kinds !== '1';
+  if (numbered && orders.length) {
+    const ticketed = new Set((await OrderTicket.distinct('items.order', { 'items.order': { $in: orders.map((o) => o._id) } })).map(String));
+    orders = orders.filter((o) => !ticketed.has(String(o._id)));
+  }
 
   const orderIds = orders.map((o) => o._id);
   const transactions = await PosTransaction.find({
@@ -133,7 +167,7 @@ const getKotRegister = catchAsync(async (req, res) => {
     // Round-off fix (2026-10-31, agent.md) — totalPaid alone is the raw pre-round-off amount
     // (e.g. 473.35); the bill actually collected/printed totalPaid+roundOff (473). Same fix
     // applied across every report below that read totalPaid alone.
-    const total = (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+    const total = billAmount(tx);
     const pm = String(tx.paymentMethod || '').toLowerCase();
     const hoAdvance = pm === 'hoadvance'
       ? total
@@ -184,7 +218,7 @@ const getKotRegister = catchAsync(async (req, res) => {
       status:        o.status,
       remark:        o.cancelRemark || '',
       orderId:       String(o._id),
-      editLog:       o.editLog || [],
+      editLog:       sanitizeEditLog(o.editLog || []),
     };
   });
 
@@ -198,12 +232,32 @@ const getKotRegister = catchAsync(async (req, res) => {
     present.forEach((r) => { r.hoAdvance = Math.round(hoAdvance * (Number(r.amount) || 0) / sum * 100) / 100; });
   });
 
+  if (numbered) {
+    rows.push(...(await kotTicketRows({ dateFrom, dateTo, search })));
+    rows.sort((a, b) => new Date(b.date) - new Date(a.date));
+    rows.forEach((row, index) => { row.sl = index + 1; });
+  }
+
+  // Cancel Order Report with separate KOT / BOT: say which each item was.
+  if (req.query.kinds === '1' && req.tenant?.botEnabled === true) {
+    await addItemKinds(rows, orders);
+    if (status === 'cancelled') {
+      const discarded = await discardedRegisterRows(filter.startedAt);
+      const term = String(search || '').trim().toLowerCase();
+      rows.push(...discarded.filter((row) => !term || `${row.kotNo} ${row.tableName}`.toLowerCase().includes(term)));
+    }
+  }
+
   res.status(200).json({ success: true, status: 200, message: 'KOT Register fetched successfully', count: rows.length, data: rows });
 });
 
 // Billing Register — sources from PosTransactions (permanent record, never deleted)
 const getBillingRegister = catchAsync(async (req, res) => {
-  const { dateFrom, dateTo, search, paymentMethod, gstOnly, orderType, hasDiscount, discountType, guestType, dateMode, isEvent } = req.query;
+  const { dateFrom, dateTo, search, paymentMethod, gstOnly, orderType, hasDiscount, discountType, guestType, dateMode, isEvent, billKind, pending } = req.query;
+
+  if (billKind && (!PARTS.includes(billKind) || !separates(req))) {
+    return res.status(403).json({ success: false, status: 403, message: 'This feature is not enabled for this property' });
+  }
 
   const filter = { status: { $ne: 'void' } };
 
@@ -352,14 +406,29 @@ const getBillingRegister = catchAsync(async (req, res) => {
     });
   }
 
+  // pending=true (Dashboard's "Settlement Pending" card): only the bills that can still owe money are
+  // loaded, instead of every bill of the range. Wider than needed on purpose; the exact rule is the
+  // settlementPending filter applied to the finished rows below.
+  if (pending === 'true') {
+    andConditions.push({
+      $or: [
+        { paymentMethod: { $in: ['btc', 'room'] } },
+        { 'splitPayments.method': 'btc' },
+        { postToRoom: true, settledViaHotel: { $ne: true } },
+      ],
+    });
+  }
+
   if (andConditions.length) filter.$and = andConditions;
 
   const transactions = await PosTransaction.find(filter)
     .populate(POPULATE_ORDERS_WITH_ITEMS('guests items startedAt closedAt tableName tableCode orderType roomServiceBillMode waiterName notes', 'hsn'))
     .populate('table', 'code name area')
     .populate('settledBy', 'name')
-    .sort({ paidAt: -1 })
     .lean();
+  // Newest first. Sorted here, not in the query: asked to sort by paidAt, the database walked every
+  // bill ever made in paidAt order instead of using the date filter's own index.
+  transactions.sort((a, b) => new Date(b.paidAt || 0) - new Date(a.paidAt || 0));
 
   const missingHsnItemIds = new Set();
   transactions.forEach((tx) => {
@@ -887,7 +956,9 @@ const getBillingRegister = catchAsync(async (req, res) => {
   const istDayOf = (value) => new Date(new Date(value).getTime() + 5.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const timeOf = (row) => new Date(row.createdAt || row.date).getTime() || 0;
   const dayOf = (row) => (row.date ? istDayOf(row.date) : "");
-  const rows = [...txRows, ...wbRows, ...partialLegRows]
+  const everyRow = [...txRows, ...wbRows, ...partialLegRows];
+  const rows = (billKind ? await rowsOfKind(req, everyRow, billKind) : everyRow)
+    .filter((row) => pending !== 'true' || Number(row.settlementPending) > 0)
     .sort((a, b) => dayOf(b).localeCompare(dayOf(a)) || timeOf(b) - timeOf(a))
     .map((row, idx) => ({ ...row, sl: idx + 1 }));
 
@@ -1019,7 +1090,7 @@ const getNcReport = catchAsync(async (req, res) => {
       orderType:   o.orderType || 'dine-in',
       type:        'nc',
       generatedBy: o.billGeneratedBy || '',
-      editLog:     o.editLog || [],
+      editLog:     sanitizeEditLog(o.editLog || []),
     };
   });
 
@@ -1068,7 +1139,7 @@ const getNcReport = catchAsync(async (req, res) => {
         generatedBy: group.find((o) => o.billGeneratedBy)?.billGeneratedBy || '',
         // One row can cover several orders; their logs read as one timeline.
         editLog:     group
-          .flatMap((o) => (o.editLog || []).map((e) => (group.length > 1 ? { ...e, summary: `${o.orderNo} | ${e.summary}` } : e)))
+          .flatMap((o) => (o.editLog || []).map((e) => (group.length > 1 ? { ...e, summary: `${o.orderNo} | ${stripOrderNoFromAudit(e.summary)}` } : { ...e, summary: stripOrderNoFromAudit(e.summary) })))
           .sort((a, b) => new Date(a.at) - new Date(b.at)),
       });
     });
@@ -1121,7 +1192,7 @@ const getVoidBillReport = catchAsync(async (req, res) => {
       tableName:    order.tableName || tx.tableCode || (tx.hotelRoomNumber ? `Room ${tx.hotelRoomNumber}` : '—'),
       custName:     tx.custName || tx.hotelGuestName || '—',
       particulars,
-      amount:       (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0),
+      amount:       billAmount(tx),
       voidReason:   tx.voidReason || '',
       voidedByName: tx.voidedBy?.name || '—',
       orderType:    order.orderType || 'dine-in',
@@ -1195,7 +1266,7 @@ const getDeletedBillsReport = catchAsync(async (req, res) => {
   const rows = [
     ...restaurant.map((t) => ({
       module: 'Restaurant', billNo: t.billNo || t.invoiceNumber || '—', reference: t.orderNo || '—',
-      guestName: t.custName || t.hotelGuestName || '—', amount: (Number(t.totalPaid) || 0) + (Number(t.roundOff) || 0),
+      guestName: t.custName || t.hotelGuestName || '—', amount: billAmount(t),
       reason: t.voidReason || '', deletedBy: t.voidedBy?.name || '—', deletedAt: t.voidedAt, billDate: t.paidAt,
     })),
     ...hotel.map((t) => ({
@@ -1305,59 +1376,11 @@ const getDashboardSummary = catchAsync(async (req, res) => {
     const range = {};
     if (dateFrom) range.$gte = istDayStart(dateFrom);
     if (dateTo)   range.$lte = istDayEnd(dateTo);
-    // NOTE (2026-10-29): a bundled restaurant bill (settledViaHotel:true, posted into a hotel
-    // checkout) must NEVER be counted here, bundled-method-resolved or otherwise — its money is
-    // already inside hotelCollByPaidAt's own lump totalPaid for that checkout (DayEndReport.jsx
-    // sums HotelTransaction.totalPaid whole, same "lumped onto one row" convention used everywhere
-    // else in this report). An earlier attempt to resolve these bills' real payment method via the
-    // same legacy-gap/FIFO logic getBillingRegister uses (for a DIFFERENT purpose: BillingRegister
-    // shows per-bill rows, never a hotel-lump total) double-counted them here — confirmed live,
-    // headline Card total overshot the drill-down's own total by exactly the 2 bundled bills'
-    // combined amount. Reverted; this filter intentionally only ever matches a bill genuinely
-    // settled on its OWN record (roomSettledAt stamped directly, or a direct-pay paidAt) — a
-    // settledViaHotel bill with no roomSettledAt of its own simply isn't counted here, by design.
-    // Partial Receipt Collection exclusion (2026-11-03, agent.md) — a bill fully paid THROUGH the
-    // standalone Receipt Collection Register still gets roomSettledAt/btcSettledAt stamped on its
-    // final leg (so every pre-existing consumer of those two fields keeps working), which would
-    // make it match the $or branches below and count its FULL totalPaid on that one date — wrong,
-    // since the money actually arrived across several different dates/legs. Any bill with
-    // partialReceipts is excluded from this whole-amount query and instead counted leg-by-leg,
-    // each on its own real receiptDate, in the block right after this one.
-    const noPartialLegs = { $or: [{ partialReceipts: { $exists: false } }, { partialReceipts: { $size: 0 } }] };
-    const paidAtFilter = { status: { $ne: 'void' }, ...noPartialLegs, $or: [
-      { btcSettledAt: range },
-      { btcSettledAt: null, roomSettledAt: range },
-      { btcSettledAt: null, roomSettledAt: null, paymentMethod: { $nin: ['btc', 'room'] }, paidAt: range },
-    ]};
-    const paidAtTx = await PosTransaction.find(paidAtFilter)
-      .select('totalPaid roundOff paymentMethod splitPayments btcSettledAt roomSettledAt')
-      .lean();
+    // Which bills count, and on which day: utils/restaurantCollections.js, shared with the restaurant Day End.
     const paCol = { cash: 0, card: 0, upi: 0, wallet: 0, cheque: 0, btc: 0, banktransfer: 0, advance: 0 };
-    for (const tx of paidAtTx) {
-      if (tx.splitPayments?.length) {
-        tx.splitPayments.forEach((sp) => {
-          const key = normalizePmKey(sp.method);
-          if (paCol[key] !== undefined && sp.method !== 'room') paCol[key] += Number(sp.amount) || 0;
-        });
-      } else {
-        const key = normalizePmKey(tx.paymentMethod);
-        if (paCol[key] !== undefined) paCol[key] += (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
-      }
-    }
-
-    // Partial Receipt Collection legs (2026-11-03, agent.md) — each leg counted on its OWN
-    // receiptDate instead of the bill's last leg, mirroring getReceiptRegister's identical fix.
-    const partialLegTx = await PosTransaction.find({ status: { $ne: 'void' }, 'partialReceipts.0': { $exists: true } })
-      .select('partialReceipts').lean();
-    for (const tx of partialLegTx) {
-      for (const leg of (tx.partialReceipts || [])) {
-        if (!leg.amount || !leg.receiptDate) continue;
-        const t = new Date(leg.receiptDate).getTime();
-        if (range.$gte && t < range.$gte.getTime()) continue;
-        if (range.$lte && t > range.$lte.getTime()) continue;
-        const key = normalizePmKey(leg.mode);
-        if (paCol[key] !== undefined) paCol[key] += Number(leg.amount) || 0;
-      }
+    const bounds = { $gte: range.$gte || new Date(0), $lte: range.$lte || new Date(8640000000000000) };
+    for (const leg of await collectionLegs(bounds)) {
+      if (paCol[leg.method] !== undefined) paCol[leg.method] += leg.amount;
     }
 
     collectionsByPaidAt = paCol;
@@ -1393,7 +1416,7 @@ const getDashboardSummary = catchAsync(async (req, res) => {
 
   for (const tx of transactions) {
     const order     = tx.order || {};
-    const total     = (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+    const total     = billAmount(tx);
     // Event switch (2026-11-19) — an Event-tagged bill is bucketed under its own "event" channel
     // instead of dine-in/takeaway/etc. on the Sales by Channels chart. tx.isEvent (the settled
     // snapshot) is checked first, falling back to order.isEvent for safety; either is false for
@@ -1493,7 +1516,7 @@ const istTodayKey = () => dayKey(new Date());
 // normalizePmKey mapping — BTC counts as collected immediately (PosTransaction.status has no
 // separate pending state, same convention documented on getDashboardSummary's own collections).
 function addCollections(bucket, tx) {
-  const total = (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+  const total = billAmount(tx);
   if (tx.splitPayments?.length) {
     tx.splitPayments.forEach((sp) => {
       const key = normalizePmKey(sp.method);
@@ -1768,7 +1791,7 @@ const getWaiterReport = catchAsync(async (req, res) => {
     if (tx.splitPayments?.length) {
       tx.splitPayments.forEach((sp) => addPm(b, normalizePmKey(sp.method), Number(sp.amount) || 0));
     } else {
-      addPm(b, normalizePmKey(tx.paymentMethod), (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0));
+      addPm(b, normalizePmKey(tx.paymentMethod), billAmount(tx));
     }
 
     // Item-wise Net Amount pro-rates this bill's discount across its live items by each item's
@@ -1893,7 +1916,7 @@ const getCashierReport = catchAsync(async (req, res) => {
         b.bills.push({ billNo: tx.billNo, type: 'restaurant', label, pmField: pmField(sp.method), amount: Number(sp.amount) || 0 });
       });
     } else {
-      const amt = (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+      const amt = billAmount(tx);
       addPm(b, normalizePmKey(tx.paymentMethod), amt);
       b.bills.push({ billNo: tx.billNo, type: 'restaurant', label, pmField: pmField(tx.paymentMethod), amount: amt });
     }
@@ -1918,7 +1941,7 @@ const getCashierReport = catchAsync(async (req, res) => {
     const id = tx.settledBy ? String(tx.settledBy) : '';
     if (cashier && id !== cashier) return;
     if (!byCashier[id || 'unassigned']) return;
-    byCashier[id || 'unassigned'].refund += (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+    byCashier[id || 'unassigned'].refund += billAmount(tx);
   });
 
   // Hotel booking advances — cash/card/upi taken at check-in, no cashier attribution on HotelBooking
@@ -2204,10 +2227,10 @@ const getRepeatCustomerReport = catchAsync(async (req, res) => {
       billNo: tx.billNo || tx.invoiceNumber || '—',
       tableNo: order.tableName || tx.tableCode || '—',
       waiter: order.waiterName || '—',
-      amount: (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0),
+      amount: billAmount(tx),
       paymentMode: tx.paymentMethod || '—',
     });
-    c.totalSales += (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+    c.totalSales += billAmount(tx);
     c.totalDiscount += Number(tx.discountAmount) || 0;
   });
 
@@ -2296,7 +2319,7 @@ const getReceiptRegister = catchAsync(async (req, res) => {
     if (!receiptDate) return;
     // Round-off fix (2026-10-31) — only the restaurant leg needs +roundOff; Hotel/Walk-In's own
     // totalPaid already has round-off baked in before save (see their explodeLegs calls below).
-    explodeLegs(tx.paymentMethod, (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0), tx.splitPayments).forEach((leg) => {
+    explodeLegs(tx.paymentMethod, billAmount(tx), tx.splitPayments).forEach((leg) => {
       if (!leg.amount) return;
       rows.push({
         source: 'restaurant', date: receiptDate, billNo: tx.billNo || tx.invoiceNumber || '—',

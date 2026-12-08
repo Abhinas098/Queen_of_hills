@@ -442,6 +442,17 @@ export default function Login() {
               Contact Administrator
             </Box>
           </Typography>
+          <Typography sx={{ fontFamily: TOKENS.fontFamily, fontSize: 12, textAlign: 'center', color: TOKENS.textSecondary, mt: 1.5 }}>
+            By signing in you accept the{' '}
+            <Link to="/terms" style={{ color: TOKENS.primary }}>
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" style={{ color: TOKENS.primary }}>
+              Privacy Policy
+            </Link>
+            .
+          </Typography>
         </Box>
       </Box>
 

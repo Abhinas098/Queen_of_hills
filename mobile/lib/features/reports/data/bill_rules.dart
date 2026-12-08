@@ -22,10 +22,6 @@ class BillRules {
   /// opens for a manager — the edit sheet then offers payment re-tagging only.
   bool get canEdit => !tx.isWhiteBill && !_einvoiced && (_admin || _manager);
 
-  /// Web Cancel Bill: `bill-cancel-access`; once the final bill is printed only an admin keeps it.
-  bool get canVoid =>
-      !tx.isWhiteBill && !_einvoiced && _can(Permits.billCancel) && (!tx.finalBillPrinted || _admin);
-
   /// A bill still tagged to a live room is settled from the Guest Account, not here.
   bool get heldByRoom =>
       tx.pending && tx.raw['postToRoom'] == true && (tx.raw['hotelBookingId'] ?? '').toString().isNotEmpty;

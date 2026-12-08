@@ -37,7 +37,7 @@ export function getDefaultLandingRoute(user) {
     '/banquet',
     '/hotel/dashboard',
     '/table',
-    '/order',
+    // '/order', // Order tab hidden for now (2026-12-08)
     '/pos',
     '/kitchen',
     '/menu',

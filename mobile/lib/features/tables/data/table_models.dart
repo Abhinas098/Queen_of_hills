@@ -33,6 +33,17 @@ class TableReservation {
       );
 }
 
+/// A waiter who looks after a table. Some write answers give only the id.
+class TableWaiter {
+  final String id;
+  final String name;
+  const TableWaiter(this.id, [this.name = '']);
+
+  factory TableWaiter.fromJson(dynamic j) => j is Map
+      ? TableWaiter((j['_id'] ?? j['id'] ?? '').toString(), (j['name'] ?? '').toString())
+      : TableWaiter(j.toString());
+}
+
 class RestaurantTable {
   final String id;
   final String code;
@@ -49,6 +60,8 @@ class RestaurantTable {
   final bool billPrinted;
   final Map<String, dynamic>? billDraft;
   final String? reservedBillNo;
+  /// Separate food and bar bills: which of the two [reservedBillNo] was drawn for.
+  final String reservedBillPart;
   final List<String> mergedWith;
   final List<String> mergedTableNames;
   final List<TableReservation> reservations;
@@ -62,6 +75,9 @@ class RestaurantTable {
   /// Make Bill discount kept when staff go back without paying (RestaurantTable.discountDraft,
   /// 2026-11-29): `{type, value, category, reason, specialOffer?, orderIds, savedAt}`.
   final Map<String, dynamic>? discountDraft;
+
+  /// RestaurantTable.assignedWaiters: they get this table's alerts.
+  final List<TableWaiter> assignedWaiters;
 
   const RestaurantTable({
     required this.id,
@@ -77,6 +93,7 @@ class RestaurantTable {
     this.billPrinted = false,
     this.billDraft,
     this.reservedBillNo,
+    this.reservedBillPart = '',
     this.mergedWith = const [],
     this.mergedTableNames = const [],
     this.reservations = const [],
@@ -85,7 +102,48 @@ class RestaurantTable {
     this.hasSplitSession = false,
     this.splitSession,
     this.discountDraft,
+    this.assignedWaiters = const [],
   });
+
+  bool looksAfter(String staffId) => assignedWaiters.any((w) => w.id == staffId);
+
+  /// "Asha" or "Asha +1" for the floor card.
+  String get waiterLabel {
+    final names = [
+      for (final w in assignedWaiters)
+        if (w.name.trim().isNotEmpty) w.name.trim().split(' ').first
+    ];
+    if (names.isEmpty) return '';
+    return names.length > 1 ? '${names.first} +${names.length - 1}' : names.first;
+  }
+
+  /// The same table with another printed-bill state (one of its two bills, see bill_part.dart).
+  RestaurantTable withBill({required bool billPrinted, Map<String, dynamic>? billDraft, String? reservedBillNo}) =>
+      RestaurantTable(
+        id: id,
+        name: name,
+        code: code,
+        area: area,
+        isBar: isBar,
+        zoneKey: zoneKey,
+        seats: seats,
+        guestsCurrent: guestsCurrent,
+        status: status,
+        runningBill: runningBill,
+        billPrinted: billPrinted,
+        billDraft: billDraft,
+        reservedBillNo: reservedBillNo,
+        reservedBillPart: reservedBillPart,
+        mergedWith: mergedWith,
+        mergedTableNames: mergedTableNames,
+        reservations: reservations,
+        notes: notes,
+        startedAt: startedAt,
+        hasSplitSession: hasSplitSession,
+        splitSession: splitSession,
+        discountDraft: discountDraft,
+        assignedWaiters: assignedWaiters,
+      );
 
   bool get occupied => status.toLowerCase() == 'occupied';
   bool get free => status.toLowerCase() == 'available';
@@ -146,6 +204,7 @@ class RestaurantTable {
           ? Map<String, dynamic>.from(j['billDraft'])
           : null,
       reservedBillNo: j['reservedBillNo']?.toString(),
+      reservedBillPart: (j['reservedBillPart'] ?? '').toString(),
       mergedWith: merged,
       mergedTableNames: mergedNames,
       reservations: reservations,
@@ -156,6 +215,9 @@ class RestaurantTable {
           ? Map<String, dynamic>.from(j['splitBillSession'] as Map)
           : null,
       discountDraft: j['discountDraft'] is Map ? Map<String, dynamic>.from(j['discountDraft'] as Map) : null,
+      assignedWaiters: j['assignedWaiters'] is List
+          ? [for (final w in j['assignedWaiters'] as List) if (w != null) TableWaiter.fromJson(w)]
+          : const [],
     );
   }
 }

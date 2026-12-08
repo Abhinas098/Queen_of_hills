@@ -18,7 +18,7 @@ const HotelRoomCancellation = require("../models/hotel/HotelRoomCancellation");
 const HotelBooking      = require("../models/hotel/HotelBooking");
 const HotelTransaction  = require("../models/hotel/HotelTransaction");
 const BillSequence     = require("../models/BillSequence");
-const { buildFyLabel }  = require("../utils/documentNumbering");
+const { buildFyLabel, joinDocNo, fyCounterId } = require("../utils/documentNumbering");
 const { withTenantTransaction } = require("../utils/tenantTransaction");
 const { ROLES, normalizeRole } = require("../utils/roles");
 
@@ -174,9 +174,10 @@ async function nextBookingNo(tenant) {
   const month   = now.getMonth() + 1;
   const year    = now.getFullYear();
   const fyStart = month >= 4 ? year : year - 1;
-  // fyFormat (brain.md §28.6) — "full" ("26-27") or "short" ("26"), defaults to "full".
-  const fyLabel = buildFyLabel(fyStart, tenant?.numberingConfig?.fyFormat);
-  const docId   = `bkg_${String(fyStart).slice(-2)}`;
+  // fyFormat (brain.md §28.6) — "full" ("26-27"), "short" ("26") or "none" (no year segment).
+  const fyFormat = tenant?.numberingConfig?.fyFormat;
+  const fyLabel = buildFyLabel(fyStart, fyFormat);
+  const docId   = fyCounterId("bkg", fyStart, fyFormat);
   const prefix  = String(tenant?.numberingConfig?.bookingPrefix || "").trim() || "BK";
 
   const doc = await BillSequence.findOneAndUpdate(
@@ -184,7 +185,7 @@ async function nextBookingNo(tenant) {
     { $inc: { seq: 1 } },
     { new: true, upsert: true }
   );
-  return `${prefix}/${fyLabel}/${String(doc.seq).padStart(3, "0")}`;
+  return joinDocNo(prefix, fyLabel, String(doc.seq).padStart(3, "0"));
 }
 
 // ─── FLOORS ──────────────────────────────────────────────────────────────────

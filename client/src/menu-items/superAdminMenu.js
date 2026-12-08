@@ -1,4 +1,4 @@
-import { IconBuilding, IconBuildingSkyscraper, IconHeadset } from '@tabler/icons-react';
+import { IconBuilding, IconBuildingSkyscraper, IconHeadset, IconUserShield } from '@tabler/icons-react';
 
 const superAdminMenu = {
   id: 'platform-admin',
@@ -21,6 +21,15 @@ const superAdminMenu = {
       type: 'item',
       url: '/admin/groups',
       icon: IconBuildingSkyscraper,
+      superAdminOnly: true,
+      breadcrumbs: false,
+    },
+    {
+      id: 'restaurant-admins-page',
+      title: 'Restaurant Admins',
+      type: 'item',
+      url: '/admin/restaurant-admins',
+      icon: IconUserShield,
       superAdminOnly: true,
       breadcrumbs: false,
     },

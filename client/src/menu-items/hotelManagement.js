@@ -298,19 +298,21 @@ const hotelManagement = {
     },
     // GST Reports (2026-10-04) — company-wide GSTR-1 style reports (GstReports.jsx), one page with
     // a tab per report; each item deep-links to its own tab.
-    {
-      id: 'hotel-gst-reports',
-      title: 'GST Reports',
-      type: 'collapse',
-      icon: icons.IconFileInvoice,
-      children: [
-        { id: 'gst-b2b',  title: 'B2B Invoices',       type: 'item', url: '/hotel/report/gst/b2b',  permissionKey: 'hotel', icon: icons.IconReceipt2,        breadcrumbs: false },
-        { id: 'gst-b2c',  title: 'B2C Invoices',       type: 'item', url: '/hotel/report/gst/b2c',  permissionKey: 'hotel', icon: icons.IconReceipt,         breadcrumbs: false },
-        { id: 'gst-nil',  title: 'Nil Rated Invoices', type: 'item', url: '/hotel/report/gst/nil',  permissionKey: 'hotel', icon: icons.IconReceiptOff,      breadcrumbs: false },
-        { id: 'gst-hsn',  title: 'HSN/SAC Summary',    type: 'item', url: '/hotel/report/gst/hsn',  permissionKey: 'hotel', icon: icons.IconReportAnalytics, breadcrumbs: false },
-        { id: 'gst-docs', title: 'Document Summary',   type: 'item', url: '/hotel/report/gst/docs', permissionKey: 'hotel', icon: icons.IconClipboardList,   breadcrumbs: false }
-      ]
-    }
+    // Hidden from the Hotel sidebar (2026-12-07): GST Reports are shown under Restaurant Report.
+    // The /hotel/report/gst/* routes are kept; uncomment to show this menu again.
+    // {
+    //   id: 'hotel-gst-reports',
+    //   title: 'GST Reports',
+    //   type: 'collapse',
+    //   icon: icons.IconFileInvoice,
+    //   children: [
+    //     { id: 'gst-b2b',  title: 'B2B Invoices',       type: 'item', url: '/hotel/report/gst/b2b',  permissionKey: 'hotel', icon: icons.IconReceipt2,        breadcrumbs: false },
+    //     { id: 'gst-b2c',  title: 'B2C Invoices',       type: 'item', url: '/hotel/report/gst/b2c',  permissionKey: 'hotel', icon: icons.IconReceipt,         breadcrumbs: false },
+    //     { id: 'gst-nil',  title: 'Nil Rated Invoices', type: 'item', url: '/hotel/report/gst/nil',  permissionKey: 'hotel', icon: icons.IconReceiptOff,      breadcrumbs: false },
+    //     { id: 'gst-hsn',  title: 'HSN/SAC Summary',    type: 'item', url: '/hotel/report/gst/hsn',  permissionKey: 'hotel', icon: icons.IconReportAnalytics, breadcrumbs: false },
+    //     { id: 'gst-docs', title: 'Document Summary',   type: 'item', url: '/hotel/report/gst/docs', permissionKey: 'hotel', icon: icons.IconClipboardList,   breadcrumbs: false }
+    //   ]
+    // }
   ]
 };
 

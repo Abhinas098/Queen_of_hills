@@ -8,6 +8,7 @@
 // dynoService.queueAction. Prices are never taken from the platform: lines are priced from the POS menu.
 const Order = require("../../models/Order");
 const KitchenTicket = require("../../models/KitchenTicket");
+const { cancelTickets } = require("../../utils/ticketDocuments");
 const PosTransaction = require("../../models/PosTransaction");
 const AggregatorOrder = require("../../models/AggregatorOrder");
 const AggregatorConnection = require("../../models/AggregatorConnection");
@@ -83,6 +84,7 @@ async function cancelPosOrder(aggOrder, reason) {
   order.editLog.push({ at: new Date(), by, source: "system", summary: `Order cancelled — ${reason}` });
   await order.save();
   await KitchenTicket.deleteMany({ order: order._id });
+  await cancelTickets([order._id], reason, by);
   await voidAutoConsumption(order._id);
   return wasWaiting ? "" : `${reason}. Tell the kitchen to stop ${order.orderNo}.`;
 }

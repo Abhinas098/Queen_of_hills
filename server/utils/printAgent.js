@@ -79,7 +79,7 @@ function reconcileAssignments(assignments, printers) {
   for (const [stationId, value] of Object.entries(assignments?.stations || {})) {
     if (keep(value)) stations[stationId] = value;
   }
-  const next = { receipt: keep(assignments?.receipt || ""), kot: keep(assignments?.kot || ""), stations };
+  const next = { receipt: keep(assignments?.receipt || ""), kot: keep(assignments?.kot || ""), bot: keep(assignments?.bot || ""), stations };
   if (printers.length === 1 && !next.receipt && !next.kot && !Object.keys(stations).length) {
     next.receipt = printers[0].printerId;
     next.kot = printers[0].printerId;

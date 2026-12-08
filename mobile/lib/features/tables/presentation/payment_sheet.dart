@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../bill_part.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/widgets/cheque_photo_field.dart';
 import '../../../core/auth/permissions.dart';
@@ -13,6 +14,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/print/print_service.dart';
 import '../../../core/print/print_ui.dart';
 import '../../../core/print/receipt_builder.dart';
+import '../../../core/print/receipt_template.dart';
 import '../../../core/print/section_bill.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -52,24 +54,37 @@ void showPaymentSheet(
   VoidCallback? onDone,
   Map<String, dynamic>? initialRoom,
 }) {
-  // A table bill first prices Happy Hour bill-time offers (web runAfterBillPricing('open')).
+  // A table bill first prices Happy Hour bill-time offers (web runAfterBillPricing('open')), then,
+  // with separate food and bar bills, asks which of the two to take (web bill gate).
   // Take-away / delivery carts are priced by their own screen; room service is not a table bill.
-  final tableBill = (standaloneItems == null || standaloneItems.isEmpty) &&
-      table.id.isNotEmpty &&
-      orderType != 'room-service' &&
-      ref.read(currentUserProvider)?.printConfig['happyHourEnabled'] == true;
-  if (tableBill) {
+  final pc = ref.read(currentUserProvider)?.printConfig ?? const <String, dynamic>{};
+  final isTable = (standaloneItems == null || standaloneItems.isEmpty) && table.id.isNotEmpty && orderType != 'room-service';
+  final tableBill = isTable && pc['happyHourEnabled'] == true;
+  final twoBills = isTable && orderType == 'dine-in' && !table.isBar && pc['separateBarBillEnabled'] == true;
+  if (tableBill || twoBills) {
     () async {
-      final priced = await priceTableBill(context, ref, table: table, orders: orders);
-      if (priced == null || !context.mounted) return;
+      var billing = orders;
+      var on = table;
+      var part = '';
+      if (tableBill) {
+        final priced = await priceTableBill(context, ref, table: table, orders: orders);
+        if (priced == null || !context.mounted) return;
+        billing = priced;
+      }
+      if (twoBills) {
+        final chosen = await chooseBillPart(context, ref, table: table, orders: billing);
+        if (chosen == null || !context.mounted) return;
+        (on, billing, part) = (chosen.table, chosen.orders, chosen.part);
+      }
       _openPaymentSheet(context, ref,
-          table: table,
-          orders: priced,
+          table: on,
+          orders: billing,
           standaloneItems: standaloneItems,
           orderType: orderType,
           startInSplit: startInSplit,
           onDone: onDone,
-          initialRoom: initialRoom);
+          initialRoom: initialRoom,
+          billPart: part);
     }();
     return;
   }
@@ -93,6 +108,7 @@ void _openPaymentSheet(
   bool startInSplit = false,
   VoidCallback? onDone,
   Map<String, dynamic>? initialRoom,
+  String billPart = '',
 }) {
   showAppSheet(
     context: context,
@@ -113,6 +129,7 @@ void _openPaymentSheet(
           startInSplit: startInSplit,
           onDone: onDone,
           initialRoom: initialRoom,
+          billPart: billPart,
         ),
       ),
     ),
@@ -162,6 +179,8 @@ class _PaymentSheet extends ConsumerStatefulWidget {
   final String orderType;
   final bool startInSplit;
   final VoidCallback? onDone;
+  /// 'food' or 'bar' when this is one of a table's two bills, else empty.
+  final String billPart;
   const _PaymentSheet({
     required this.scroll,
     required this.table,
@@ -171,6 +190,7 @@ class _PaymentSheet extends ConsumerStatefulWidget {
     required this.startInSplit,
     required this.onDone,
     this.initialRoom,
+    this.billPart = '',
   });
 
   @override
@@ -439,6 +459,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       _discCategory = const ['general', 'staff', 'promotional'].contains(cat) ? cat : 'general';
       _discReason.text = (dd['reason'] ?? '').toString();
       if (v > 0) _restoreSpecial(dd['specialOffer']);
+      _restoreItemDiscounts(dd['itemDiscounts']);
     }
     if (_tableBill && _staffEnabled && ref.read(staffDiscountTagProvider(widget.table.id))) {
       _discCategory = 'staff';
@@ -500,6 +521,31 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
     _ensureLegs();
   }
 
+  List<String> get _itemKeys => itemDiscountKeys([
+        for (final l in _lines)
+          (orderNo: l.orderNo, itemId: l.itemId, name: l.name, rateLabel: l.rateLabel, uom: l.selectedUom, price: l.rate)
+      ]);
+
+  /// Item discounts saved with this bill, here or on the website (web restoredItemDiscounts).
+  void _restoreItemDiscounts(dynamic saved) {
+    if (saved is! List || saved.isEmpty) return;
+    final values = {for (final e in saved) if (e is Map) '${e['key']}': toDouble(e['value'])};
+    final keys = _itemKeys;
+    for (var i = 0; i < keys.length; i++) {
+      final v = values[keys[i]] ?? 0;
+      if (v > 0) _itemDisc[i] = v.clamp(0, 100).toDouble();
+    }
+  }
+
+  List<Map<String, dynamic>> get _savedItemDiscounts {
+    if (_itemDisc.isEmpty) return const [];
+    final keys = _itemKeys;
+    return [
+      for (final e in _itemDisc.entries)
+        if (e.value > 0 && e.key < keys.length) {'key': keys[e.key], 'value': e.value}
+    ];
+  }
+
   void _restoreSpecial(dynamic sp) {
     if (sp is! Map || (sp['customerId'] ?? '').toString().isEmpty) return;
     _special = (
@@ -522,6 +568,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
     final draft = {
       'type': a?.type ?? 'flat',
       'value': a?.value ?? 0,
+      'itemDiscounts': _savedItemDiscounts,
       'category': _discCategory,
       'reason': _discReason.text,
       if (_special != null)
@@ -871,8 +918,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
   }
 
   String get _orderNos => widget.orders.map((o) => o.orderNo).where((n) => n.isNotEmpty).join(', ');
-  bool get _isBarBill =>
-      widget.table.isBar || widget.orderType == 'bar' || (widget.orderType == 'room-service' && _rsBarBill);
+  bool get _isBarBill => widget.billPart.isNotEmpty
+      ? widget.billPart == 'bar' // a part bill takes its series from what it covers
+      : widget.table.isBar || widget.orderType == 'bar' || (widget.orderType == 'room-service' && _rsBarBill);
 
   /// Room service has no table to decide the bill sequence, so web offers a Dine / Bar choice when
   /// the tenant keeps a separate bar sequence; it starts from the mode saved on the order.
@@ -890,6 +938,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             quantity: _lines[i].qty,
             price: _lines[i].rate,
             total: _lineAdjusted(i),
+            itemDiscAmt: (_itemDisc[i] ?? 0) > 0 ? double.parse((_lines[i].amount - _lineAdjusted(i)).toStringAsFixed(2)) : 0,
+            itemDiscPct: _itemDisc[i] ?? 0,
             hsn: _lines[i].hsn,
             selectedUom: _lines[i].selectedUom,
             rateLabel: _lines[i].rateLabel,
@@ -1010,7 +1060,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       _billNo = no;
       if (!_standalone && _t.id.isNotEmpty) {
         try {
-          await repo.reserveBillNo(_t.id, no);
+          await repo.reserveBillNo(_t.id, no, billPart: widget.billPart);
         } catch (_) {/* reservation is a convenience; the checkout still carries the number */}
       }
       if (mounted) setState(() {});
@@ -1068,7 +1118,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
         _itemDisc.remove(i);
       }
     });
-    _syncOrderDiscount();
+    _saveDiscountDraft();
   }
 
   void _setCategory(String c) {
@@ -1202,11 +1252,13 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             if (_specialActive)
               'specialOffer': {'customerId': _special!.customerId, 'occasion': _special!.occasion, 'label': _special!.label},
             'billNo': no,
+            if (widget.billPart.isNotEmpty) 'billPart': widget.billPart,
           });
           ref.read(floorProvider.notifier).patchTable(t);
           if (no.isNotEmpty) {
             final provisional = await repo.checkoutTable(_t.id, {
               'provisional': true,
+              if (widget.billPart.isNotEmpty) 'billPart': widget.billPart,
               'billNo': no,
               'paymentMethod': 'btc',
               'subtotal': c.postDiscSubtotal,
@@ -1598,6 +1650,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
         final inner = tx['transaction'] is Map ? tx['transaction'] as Map : tx;
         return (inner['_id'] ?? inner['id'] ?? tx['txId'] ?? tx['transactionId'])?.toString();
       }
+      var otherBillWaiting = false;
       if (_standalone) {
         final tx = await repo.standaloneCheckout({
           ...body,
@@ -1611,8 +1664,13 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
         // Room Service (no table): checkout by order id, like the web pending panel.
         _paidTxId = txIdOf(await repo.checkout(widget.orders.first.id, body));
       } else {
-        final tx = await repo.checkoutTable(_t.id, {...body, if (_copyPrinted) 'billCopyPrinted': true});
+        final tx = await repo.checkoutTable(_t.id, {
+          ...body,
+          if (_copyPrinted) 'billCopyPrinted': true,
+          if (widget.billPart.isNotEmpty) 'billPart': widget.billPart,
+        });
         _paidTxId = txIdOf(tx);
+        otherBillWaiting = tx['tableStillOpen'] == true;
         if (_emailOnPay) _emailBillQuietly(_paidTxId, _emailController.text.trim());
       }
       clearTableSession(container, _t.id); // the bill is settled — nothing may leak into the next one
@@ -1630,6 +1688,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             : room != null
                 ? 'Posted to Room ${(room['room'] is Map ? room['room']['roomNumber'] : '') ?? ''} • Bill $no'
                 : 'Payment collected • Bill $no';
+        if (otherBillWaiting) {
+          _doneMessage = '$_doneMessage\nThe ${widget.billPart == 'bar' ? 'food' : 'bar'} bill of this table is still to be paid.';
+        }
       });
     } catch (e) {
       if (mounted) showAppSnack(context, errorMessage(e), error: true);
@@ -1660,7 +1721,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text(L.processPayment, style: AppText.h2),
-                  Text('$_tableLabel${_orderNos.isEmpty ? '' : ' · $_orderNos'}', style: AppText.caption),
+                  Text(
+                      '$_tableLabel${widget.billPart.isEmpty ? '' : widget.billPart == 'bar' ? ' · Bar bill' : ' · Food bill'}${_orderNos.isEmpty ? '' : ' · $_orderNos'}',
+                      style: AppText.caption),
                 ]),
               ),
               IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop()),
@@ -2235,8 +2298,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             ]),
           ),
         ],
-        // Web: a locked (printed) bill offers Reprint only — no White Bill / NC.
-        if ((_whiteEnabled || _ncEnabled) && !_billLocked) ...[
+        // Web: a locked (printed) bill offers Reprint only — no White Bill / NC. Both close the whole
+        // table, so they are not offered on one of a table's two bills.
+        if ((_whiteEnabled || _ncEnabled) && !_billLocked && widget.billPart.isEmpty) ...[
           const SizedBox(height: 10),
           Row(children: [
             if (_whiteEnabled)

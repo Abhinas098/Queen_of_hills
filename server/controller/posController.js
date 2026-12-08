@@ -1,15 +1,18 @@
+const { billAmount } = require("../utils/billAmount");
 const mongoose = require("mongoose");
+const cacheStore = require("../utils/cacheStore");
 const { happyHourFields } = require("../utils/happyHourLine");
 const Order = require("../models/Order");
 const PosTransaction = require("../models/PosTransaction");
 const RestaurantTable = require("../models/RestaurantTable");
 const KitchenTicket = require("../models/KitchenTicket");
+const { syncOrderTicketsQuietly } = require("../utils/ticketDocuments");
 const BillSequence = require("../models/BillSequence");
 const { isPosHeldBill, POS_HELD_MESSAGE } = require("../utils/posHeldBill");
 const catchAsync = require("../middlewares/catchAyncError");
 const { splitLegDetailsError } = require("../utils/splitLegDetails");
 const ErrorHandler = require("../middlewares/errorHandler");
-const { buildFyLabel } = require("../utils/documentNumbering");
+const { buildFyLabel, joinDocNo, fyCounterId } = require("../utils/documentNumbering");
 const { getCurrentBusinessDate, assertBusinessDateEditAllowed, isBusinessDateLocked } = require("../utils/businessDate");
 const { istDayStart } = require("../utils/istDateRange");
 const EinvoiceRecord = require("../models/EinvoiceRecord");
@@ -17,6 +20,7 @@ const { getProvider } = require("../utils/einvoiceProviders");
 const { buildGenerateIrnPayload, EinvoiceValidationError, resolveSellerAddress } = require("../utils/einvoiceBuilder");
 const { buildEinvoiceQrDataUri } = require("../utils/einvoiceQrImage");
 const { batchMenuData, buildTaxedItems, getTxItems } = require("../utils/restaurantBillItems");
+const { PARTS, separates, hasBothParts, separateTableOrders, ordersOfPart } = require("../utils/barBill");
 const BillSection = require("../models/BillSection");
 const { buildSectionBill, sectionPayable } = require("../utils/sectionBill");
 const { buildEditSummary, buildCreateSummary } = require("../utils/editSummary");
@@ -221,6 +225,15 @@ async function roundedBillTotal(req, { items, netSubtotal, serviceCharge, busine
   return sectionPayable(data, serviceCharge) ?? single;
 }
 
+// Divides a table\u2019s orders into its food bill and bar bill, and says what each covers.
+const separateTableBills = catchAsync(async (req, res, next) => {
+  if (!separates(req)) return next(new ErrorHandler("Separate bar billing is not enabled for this property", 403));
+  const table = await RestaurantTable.findById(req.params.tableId).select("billPrinted billDraft").lean();
+  if (!table) return next(new ErrorHandler("Table not found", 404));
+  const parts = await separateTableOrders(req, req.params.tableId);
+  res.status(200).json({ success: true, status: 200, data: parts });
+});
+
 const checkoutOrder = catchAsync(async (req, res, next) => {
   let orders = [];
   if (req.body.tableId) {
@@ -233,6 +246,25 @@ const checkoutOrder = catchAsync(async (req, res, next) => {
   }
 
   if (!orders.length) return next(new ErrorHandler("No active orders found", 404));
+
+  // Separate food and bar bills: one payment covers one part, and the table stays open for the other.
+  // NC and White Bill close the whole table, so they are left alone.
+  let billPart = "";
+  let remainingOrders = [];
+  if (separates(req) && req.body.tableId && req.body.isNonChargeable !== true && req.body.isWhiteBillCheckout !== true) {
+    const asked = String(req.body.billPart || "");
+    if (PARTS.includes(asked)) {
+      await separateTableOrders(req, req.body.tableId);
+      const all = await Order.find({ table: req.body.tableId, status: { $nin: ["completed", "cancelled"] } });
+      orders = await ordersOfPart(all, asked);
+      if (!orders.length) return next(new ErrorHandler(`Nothing is waiting on the ${asked} bill of this table`, 404));
+      const billing = new Set(orders.map((o) => String(o._id)));
+      remainingOrders = all.filter((o) => !billing.has(String(o._id)));
+      billPart = asked;
+    } else if (await hasBothParts(orders)) {
+      return next(new ErrorHandler("This table has food and liquor. Make the food bill and the bar bill separately.", 400));
+    }
+  }
 
   const rawSubtotal = orders.reduce((sum, o) => sum + orderItemsRawTotal(o), 0);
   // Client sends postDiscSubtotal (already has all discounts applied); use it when provided.
@@ -383,6 +415,8 @@ const checkoutOrder = catchAsync(async (req, res, next) => {
     if (existingBill) {
       isReusableProvisional = !!(existingBill.table && mainOrder.table
         && existingBill.table.toString() === mainOrder.table.toString()
+        // The printed food bill must never be overwritten by the bar bill, or the reverse.
+        && (!separates(req) || (existingBill.billPart || "") === billPart)
         && existingBill.paymentMethod === "btc");
       if (!isReusableProvisional) {
         return next(new ErrorHandler("This bill has already been generated. Please refresh the table.", 409));
@@ -519,6 +553,7 @@ const checkoutOrder = catchAsync(async (req, res, next) => {
     orderNo: orders.map(o => o.orderNo).join(', '),
     tableCode: mainOrder.tableCode || "",
     billNo:         String(req.body.billNo         || "").trim(),
+    ...(billPart && { billPart }),
     custName:       String(req.body.custName       || "").trim(),
     customerPhone:  String(req.body.customerPhone  || hotelBookingDetails?.phone            || "").trim(),
     companyName:    String(req.body.companyName    || hotelBookingDetails?.companyName      || "").trim(),
@@ -724,7 +759,21 @@ const checkoutOrder = catchAsync(async (req, res, next) => {
       await o.save({ session });
     }
 
-    if (mainOrder.table) {
+    if (mainOrder.table && remainingOrders.length) {
+      // The other part is still to be billed: the table stays as it is, ready for its own bill.
+      // The part just paid is done; the other part keeps whatever was printed for it.
+      const tableNow = await RestaurantTable.findById(mainOrder.table).select("billDraft").session(session).lean();
+      const keepParts = { ...(tableNow?.billDraft?.parts || {}) };
+      if (billPart) delete keepParts[billPart];
+      const keptPrinted = Object.values(keepParts).find((part) => part?.billNo);
+      await RestaurantTable.findByIdAndUpdate(mainOrder.table, {
+        runningBill: +remainingOrders.reduce((sum, o) => sum + orderItemsRawTotal(o), 0).toFixed(2),
+        billPrinted: Boolean(keptPrinted),
+        reservedBillNo: "",
+        billDraft: keptPrinted ? { ...keptPrinted, parts: keepParts } : Object.keys(keepParts).length ? { ...EMPTY_BILL_DRAFT, parts: keepParts } : EMPTY_BILL_DRAFT,
+        splitBillSession: null,
+      }, { session });
+    } else if (mainOrder.table) {
       await RestaurantTable.findByIdAndUpdate(mainOrder.table, {
         status: "Cleaning",
         guestsCurrent: 0,
@@ -794,7 +843,7 @@ const checkoutOrder = catchAsync(async (req, res, next) => {
     success: true,
     status: 201,
     message: "Order checked out successfully",
-    data: transaction,
+    data: remainingOrders.length ? { ...transaction.toObject(), tableStillOpen: true } : transaction,
   });
 });
 
@@ -834,6 +883,14 @@ const getTransactionById = catchAsync(async (req, res, next) => {
 });
 
 const getPosSummary = catchAsync(async (req, res) => {
+  // Adds up every paid bill ever made, so it is kept for 30 s per restaurant and shared by whoever asks
+  // meanwhile. (The mobile app reads it on each refresh.)
+  const cacheKey = `possummary:${req.tenant?.dbName || "default"}`;
+  const cached = await cacheStore.get(cacheKey);
+  if (cached) {
+    res.status(200).type("application/json").send(cached);
+    return;
+  }
   const summary = await PosTransaction.aggregate([
     {
       $match: { status: "paid" },
@@ -856,12 +913,14 @@ const getPosSummary = catchAsync(async (req, res) => {
     },
   ]);
 
-  res.status(200).json({
+  const body = JSON.stringify({
     success: true,
     status: 200,
     message: "POS summary fetched successfully",
     data: summary[0] || { totalSales: 0, transactions: 0, avgBillValue: 0 },
   });
+  await cacheStore.set(cacheKey, Buffer.from(body), 30);
+  res.status(200).type("application/json").send(body);
 });
 
 const settleTransaction = catchAsync(async (req, res, next) => {
@@ -1762,7 +1821,7 @@ const generateEinvoice = catchAsync(async (req, res, next) => {
           .filter((i) => i.taxType !== "GST")
           .reduce((s, i) => s + i.taxableValue + i.taxAmount, 0)
           .toFixed(2);
-        const trueInvoiceTotal = Math.round((Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0) - nonGstTotal);
+        const trueInvoiceTotal = Math.round(billAmount(tx) - nonGstTotal);
         const roundOff = +(trueInvoiceTotal - taxableValue - cgstValue - sgstValue).toFixed(2);
         return {
           taxableValue,
@@ -2007,6 +2066,11 @@ const splitCheckout = catchAsync(async (req, res, next) => {
     : [];
   const allSplitOrders = [order, ...siblingOrders];
   const allSplitOrderIds = allSplitOrders.map((o) => o._id);
+
+  // One blended split cannot tax food and liquor correctly, and they must not share a bill.
+  if (separates(req) && order.table && (await hasBothParts(allSplitOrders))) {
+    return next(new ErrorHandler("This table has food and liquor. Bill one of them first, then split what is left.", 400));
+  }
 
   // Same duplicate-checkout guard as checkoutOrder (see its comment) — checked for every bill in
   // the batch up front, before any transaction in this split is created, so a double-submitted
@@ -2390,12 +2454,17 @@ const standaloneCheckout = catchAsync(async (req, res, next) => {
     startedAt: new Date(),
     closedAt:  new Date(),
     kotPrinted: true,
+    ...(/^[A-Za-z0-9_-]{8,64}$/.test(String(req.body.ticketDraftKey || "")) && { ticketDraftKey: String(req.body.ticketDraftKey) }),
     hotelRoomNumber: String(req.body.hotelRoomNumber || '').trim(),
     hotelGuestName:  String(req.body.hotelGuestName  || '').trim(),
     hotelBookingId:  req.body.hotelBookingId || null,
     isEvent: !!req.body.isEvent,
     channelType: String(req.body.channelType || "").trim(),
   });
+
+  // A take-away / delivery / bar bill saved in one go: link the KOT / BOT already printed from the
+  // cart, and write tickets for anything that was never printed.
+  await syncOrderTicketsQuietly(req, order._id);
 
   const VALID_PM = ['cash', 'card', 'upi', 'wallet', 'split', 'btc', 'check', 'room', 'banktransfer', 'hoadvance', 'onaccount'];
   const rawPm = String(paymentMethod || 'cash').toLowerCase().replace(/\s+/g, '');
@@ -2542,12 +2611,14 @@ async function drawBillNo(req, isBar = false) {
   const month = now.getMonth() + 1;           // 1-12
   const year  = now.getFullYear();
   const fyStart = month >= 4 ? year : year - 1;
-  // fyFormat (brain.md §28.6) — "full" ("26-27") or "short" ("26"), defaults to "full" (the
-  // pre-existing hardcoded format). Shared across every document type, Bar bill included.
-  const fyLabel = buildFyLabel(fyStart, req.tenant?.numberingConfig?.fyFormat);
+  // fyFormat (brain.md §28.6) — "full" ("26-27"), "short" ("26") or "none" (no year segment,
+  // plain {prefix}/{seq} off the timeless counter), defaults to "full" (the pre-existing
+  // hardcoded format). Shared across every document type, Bar bill included.
+  const fyFormat = req.tenant?.numberingConfig?.fyFormat;
+  const fyLabel = buildFyLabel(fyStart, fyFormat);
 
   const isBarBill = isBar === true && !!req.tenant?.numberingConfig?.separateBarBillSequence;
-  const docId = isBarBill ? `barbill_${String(fyStart).slice(-2)}` : `bill_${String(fyStart).slice(-2)}`;
+  const docId = fyCounterId(isBarBill ? "barbill" : "bill", fyStart, fyFormat);
 
   const doc = await BillSequence.findOneAndUpdate(
     { _id: docId },
@@ -2560,7 +2631,7 @@ async function drawBillNo(req, isBar = false) {
   const prefix = isBarBill
     ? (String(req.tenant?.numberingConfig?.barBillPrefix || '').trim() || 'BAR')
     : (String(req.tenant?.numberingConfig?.restaurantBillPrefix || '').trim() || 'SO');
-  return `${prefix}/${fyLabel}/${String(doc.seq).padStart(3, '0')}`;
+  return joinDocNo(prefix, fyLabel, String(doc.seq).padStart(3, '0'));
 }
 
 const getNextBillNo = catchAsync(async (req, res) => {
@@ -2656,7 +2727,7 @@ const sendTransactionWhatsapp = catchAsync(async (req, res, next) => {
     billDate:         tx.paidAt,
     // Round-off fix (2026-10-31) — totalPaid alone is the raw pre-round-off amount; the client
     // actually paid totalPaid+roundOff, same figure the printed bill shows.
-    totalPaid:      (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0),
+    totalPaid:      billAmount(tx),
     roundOff:       tx.roundOff,
     subtotal:       tx.subtotal,
     taxAmount:      tx.taxAmount,
@@ -2700,7 +2771,7 @@ const sendTransactionEmail = catchAsync(async (req, res, next) => {
     billingPincode:   tx.billingPincode,
     billDate:         tx.paidAt,
     // Round-off fix (2026-10-31) — same as sendTransactionWhatsapp above.
-    totalPaid:      (Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0),
+    totalPaid:      billAmount(tx),
     roundOff:       tx.roundOff,
     subtotal:       tx.subtotal,
     taxAmount:      tx.taxAmount,
@@ -2759,7 +2830,7 @@ const collectPartialPayment = catchAsync(async (req, res, next) => {
   const mode = String(req.body.mode || "").toLowerCase().trim();
   if (!mode) return next(new ErrorHandler("Payment mode is required", 400));
 
-  const billTotal = (Number(tx.roomPostAmount) || Number(tx.totalPaid) || 0) + (Number(tx.roundOff) || 0);
+  const billTotal = Number(tx.roomPostAmount) || billAmount(tx);
   const alreadyCollected = (tx.partialReceipts || []).reduce((s, l) => s + (Number(l.amount) || 0), 0);
   const remainingDue = Math.round((billTotal - alreadyCollected) * 100) / 100;
   if (amount > remainingDue + 0.5) {
@@ -2807,6 +2878,7 @@ const collectPartialPayment = catchAsync(async (req, res, next) => {
 });
 
 module.exports = {
+  separateTableBills,
   checkoutOrder,
   splitCheckout,
   standaloneCheckout,

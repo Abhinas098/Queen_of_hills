@@ -28,6 +28,7 @@ const counterView = (counter) => ({
   assignments: {
     receipt: counter.assignments?.receipt || "",
     kot: counter.assignments?.kot || "",
+    bot: counter.assignments?.bot || "",
     stations: counter.assignments?.stations || {},
   },
 });
@@ -163,7 +164,7 @@ const saveAssignments = catchAsync(async (req, res, next) => {
     const chosen = read(value, true);
     if (chosen) stations[stationId] = chosen;
   }
-  const assignments = { receipt: read(req.body.receipt, false), kot: read(req.body.kot, true), stations };
+  const assignments = { receipt: read(req.body.receipt, false), kot: read(req.body.kot, true), bot: read(req.body.bot, true), stations };
   const saved = await PrintCounter.findByIdAndUpdate(counter._id, { $set: { assignments }, $inc: { rev: 1 } }, { new: true }).lean();
   agent.wake(req.tenant.tenantId, counter._id);
   return res.json({ success: true, data: counterView(saved) });

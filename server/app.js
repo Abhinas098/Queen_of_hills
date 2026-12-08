@@ -136,7 +136,8 @@ app.use(
       return callback(new Error("Not allowed by CORS"));
     },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "X-Tenant-ID"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "X-Tenant-ID", "X-Device-Key"],
+    exposedHeaders: ["ETag"],
     credentials: true,
   }),
 );
@@ -190,13 +191,29 @@ const groupAdminAuthLimiter = rateLimit({
   message: { success: false, status: 429, message: "Too many login attempts, please try again after 15 minutes" },
 });
 
-const apiLimiter = rateLimit({
+// The general API budget is counted per signed-in person (like onlineOrdersLimiter below), not per address:
+// a restaurant's staff all sit behind one router address, so 100 devices were sharing 300 requests a minute
+// and the app answered "Too many requests" in the middle of service. A second, much larger cap per
+// address still stops anyone who sends requests without a real login.
+const apiUserLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 300,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: (req) => {
+    const auth = String(req.headers.authorization || "");
+    return auth.startsWith("Bearer ") ? `user:${auth.slice(-32)}` : `ip:${req.ip}`;
+  },
   message: { success: false, status: 429, message: "Too many requests" },
 });
+const apiIpCeiling = rateLimit({
+  windowMs: 60 * 1000,
+  max: Number(process.env.API_IP_CEILING) || 6000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, status: 429, message: "Too many requests" },
+});
+const apiLimiter = [apiUserLimiter, apiIpCeiling];
 
 // Online orders (2026-12-02) — its own request budget. The alert polls every few seconds on every signed-in device and
 // the Online Orders page polls too, so on the shared 300-a-minute-per-address limit above a busy outlet (many devices
@@ -253,7 +270,7 @@ if (MULTI_TENANT) {
 
 // Live updates: a successful write on these routes tells the company's open screens to read again.
 app.use(
-  ["/api/v1/orders", "/api/v1/kitchen", "/api/v1/tables", "/api/v1/pos", "/api/v1/online-orders"],
+  ["/api/v1/orders", "/api/v1/tickets", "/api/v1/kitchen", "/api/v1/tables", "/api/v1/pos", "/api/v1/online-orders", "/api/v1/qr-ordering/orders", "/api/v1/qr-ordering/service", "/api/v1/menu", "/api/v1/dyno", "/api/v1/staff"],
   require("./utils/liveEvents").liveChangeNotifier,
 );
 
@@ -308,6 +325,14 @@ if (MULTI_TENANT) {
   });
   app.use("/api/v1/dyno/:tenantKey/:secret", dynoHookLimiter, require("./routes/dynoHookRoutes"));
 }
+// Ordering by customers from a table QR code or NFC tag. The public part has no login: the link in the
+// address names the restaurant and table, so it exists in multi-tenant mode only.
+if (MULTI_TENANT) {
+  // Mounted first: table games ask often and have their own request budget.
+  app.use("/api/v1/public/qr/:tenantKey/:token/games", require("./routes/qrGameRoutes"));
+  app.use("/api/v1/public/qr/:tenantKey/:token", require("./routes/qrPublicRoutes"));
+}
+app.use("/api/v1/qr-ordering", onlineOrdersLimiter, tenantResolver, requireModule("restaurant"), requireTenantFlag("qrOrderingEnabled"), require("./routes/qrRoutes"));
 // Data Backup — self-serve ZIP export of a tenant's own DB (date-range filtered), for a client's
 // own Super Admin to download locally without needing a developer to run a mongodump.
 app.use("/api/v1/data-backup", apiLimiter, tenantResolver, requireModule(["data-backup", "data-restore"]), require("./routes/dataBackupRoutes"));
@@ -328,6 +353,8 @@ app.use("/api/v1/tables",  apiLimiter, tenantResolver, requireModule("restaurant
 app.use("/api/v1/orders",  apiLimiter, tenantResolver, requireModule(["restaurant", "takeaway"]), require("./routes/orderRoutes"));
 app.use("/api/v1/live",    apiLimiter, tenantResolver, requireModule(["restaurant", "takeaway"]), require("./routes/liveRoutes"));
 app.use("/api/v1/kitchen", apiLimiter, tenantResolver, requireModule("restaurant"), require("./routes/kitchenRoutes"));
+// KOT / BOT documents: registers, printing and routing settings.
+app.use("/api/v1/tickets", apiLimiter, tenantResolver, requireModule(["restaurant", "takeaway"]), requireTenantFlag("botEnabled"), require("./routes/ticketRoutes"));
 app.use("/api/v1/receipt-notes", apiLimiter, tenantResolver, requireModule("restaurant-inventory"), require("./routes/receiptNoteRoutes"));
 app.use("/api/v1/restaurant-masters", apiLimiter, tenantResolver, requireModule("portion-control"), require("./routes/restaurantMasterRoutes"));
 app.use("/api/v1/restaurant-channel-masters", apiLimiter, tenantResolver, requireModule("restaurant"), require("./routes/restaurantChannelMasterRoutes"));
@@ -405,6 +432,7 @@ app.use((req, res, next) => {
 const distPath = path.join(__dirname, "./dist");
 const distIndexPath = path.join(distPath, "index.html");
 const hasBuiltClient = fs.existsSync(distIndexPath);
+const assetsPath = path.join(distPath, "assets") + path.sep;
 
 if (hasBuiltClient) {
   app.use(
@@ -421,9 +449,14 @@ if (hasBuiltClient) {
         } else if (filePath.endsWith(".json")) {
           res.setHeader("Content-Type", "application/json");
         }
+        // Everything under assets/ carries a hash of its content in its name, so a browser may keep it
+        // for good. A new build is picked up through index.html, which is always checked.
+        if (filePath.startsWith(assetsPath)) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       },
     })
   );
+  // A chunk from before the last deploy is gone: answer 404, not the app's HTML.
+  app.use("/assets", (req, res) => res.status(404).end());
 
   app.get("*", (req, res, next) => {
     if (

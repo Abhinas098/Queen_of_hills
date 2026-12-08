@@ -59,6 +59,7 @@ import {
   uploadRestaurantMenuImage
 } from '../../store/slices/restaurant';
 import { useGetMenuMaster } from '../../api/menu';
+import MenuOrderingFields from './MenuOrderingFields';
 import useAuth from '../../hooks/useAuth';
 import { hasPermission } from '../../utils/accessControl';
 import BarStockSection from './barInventory/BarStockSection';
@@ -122,6 +123,9 @@ function getInitialFormState() {
     image: '',
     imageAssetId: '',
     kotStation: '',
+    // KOT / BOT routing and QR ordering add-ons (MenuOrderingFields.jsx).
+    addOnItems: [],
+    qrModifiers: [],
     // Alternate named prices for this item (e.g. "Student" @ ₹70) — see RateCategory master.
     // Empty by default: an item with no rateOptions shows no rate picker at order time at all.
     rateOptions: [],
@@ -574,7 +578,7 @@ function DietaryToggle({ value, onChange }) {
   const isNonVeg = value === 'non-veg';
 
   return (
-    <Stack direction="row" spacing={1.5} sx={{ width: '100%' }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ width: '100%' }}>
       {/* 100% Pure Veg Button */}
       <Box
         onClick={() => onChange('veg')}
@@ -1416,6 +1420,7 @@ export default function Menu() {
           hsn: menuForm.hsn.trim(),
           stockGroup: menuForm.stockGroup || null,
           kotStation: menuForm.kotStation || null,
+          ...(printConfig?.qrOrderingEnabled ? { addOnItems: menuForm.addOnItems, qrModifiers: menuForm.qrModifiers } : {}),
           // With the Bar Item switch on, the bar lines are the rate options.
           rateOptions: (useBar && rateOptionsEnabled ? barRates : menuForm.rateOptions)
             .filter((r) => r.category && r.price !== '')
@@ -1493,6 +1498,8 @@ export default function Menu() {
       prepTime: item.prepTime || item.prepTimeLabel || '',
       hsn: item.hsn || '',
       stockGroup: item.stockGroup?._id || item.stockGroup || '',
+      addOnItems: (item.addOnItems || []).map(String),
+      qrModifiers: item.qrModifiers || [],
       kotStation: item.kotStation?._id || item.kotStation || '',
       rateOptions: (item.rateOptions || []).map((r) => ({
         category: r.category?._id || r.category || '',
@@ -1593,6 +1600,7 @@ export default function Menu() {
       hsn: editForm.hsn.trim(),
       stockGroup: editForm.stockGroup || null,
       kotStation: editForm.kotStation || null,
+      ...(printConfig?.qrOrderingEnabled ? { addOnItems: editForm.addOnItems, qrModifiers: editForm.qrModifiers } : {}),
       rateOptions: (editBarOn && rateOptionsEnabled ? barRates : editForm.rateOptions)
         .filter((r) => r.category && r.price !== '')
         .map((r) => ({ category: r.category, price: Number(r.price) })),
@@ -3221,6 +3229,7 @@ export default function Menu() {
                         <Switch checked={menuForm.isLiquor} disabled={barOn} onChange={(e) => setMenuForm((prev) => ({ ...prev, isLiquor: e.target.checked }))} />
                       </Stack>
                     )}
+                    <MenuOrderingFields value={menuForm} menuItems={menuItems} onChange={(patch) => setMenuForm((prev) => ({ ...prev, ...patch }))} />
                   </Stack>
                 </Box>
 
@@ -3604,6 +3613,16 @@ export default function Menu() {
                 (agent.md §8). Bar Stock Report/Excise Report read this flag. Bar Item implies Liquor
                 Item (2026-11-29): forced on and locked while editBarOn, see handleEditBarToggle and
                 the sync effect right after it above. */}
+            {printConfig?.qrOrderingEnabled && (
+              <Grid size={{ xs: 12 }}>
+                <MenuOrderingFields
+                  value={editForm}
+                  menuItems={menuItems}
+                  selfId={editTarget?.id || ''}
+                  onChange={(patch) => setEditForm((prev) => ({ ...prev, ...patch }))}
+                />
+              </Grid>
+            )}
             {barModuleEnabled && (
               <Grid size={{ xs: 12, sm: 6 }}>
                 <Stack direction="row" justifyContent="space-between" alignItems="center"

@@ -12,7 +12,7 @@ const BillSequence            = require("../models/BillSequence");
 const PosTransaction          = require("../models/PosTransaction");
 const Order                   = require("../models/Order");
 const BanquetReservation      = require("../models/BanquetReservation");
-const { buildFyLabel }        = require("../utils/documentNumbering");
+const { buildFyLabel, joinDocNo, fyCounterId } = require("../utils/documentNumbering");
 const { getCurrentBusinessDate, assertBusinessDateEditAllowed, isBusinessDateLocked } = require("../utils/businessDate");
 const { istDayStart } = require("../utils/istDateRange");
 const { withTenantTransaction }  = require("../utils/tenantTransaction");
@@ -80,9 +80,10 @@ async function nextHotelBillNo(tenant) {
   const month   = now.getMonth() + 1;
   const year    = now.getFullYear();
   const fyStart = month >= 4 ? year : year - 1;
-  // fyFormat (brain.md §28.6) — "full" ("26-27") or "short" ("26"), defaults to "full".
-  const fyLabel = buildFyLabel(fyStart, tenant?.numberingConfig?.fyFormat);
-  const docId   = `htl_${String(fyStart).slice(-2)}`;
+  // fyFormat (brain.md §28.6) — "full" ("26-27"), "short" ("26") or "none" (no year segment).
+  const fyFormat = tenant?.numberingConfig?.fyFormat;
+  const fyLabel = buildFyLabel(fyStart, fyFormat);
+  const docId   = fyCounterId("htl", fyStart, fyFormat);
   const prefix  = String(tenant?.numberingConfig?.hotelBillPrefix || "").trim() || "HTL";
 
   const doc = await BillSequence.findOneAndUpdate(
@@ -91,7 +92,7 @@ async function nextHotelBillNo(tenant) {
     { new: true, upsert: true }
   );
 
-  return `${prefix}/${fyLabel}/${String(doc.seq).padStart(3, "0")}`;
+  return joinDocNo(prefix, fyLabel, String(doc.seq).padStart(3, "0"));
 }
 
 const ok = (res, data, statusCode = 200) =>
@@ -1474,9 +1475,10 @@ exports.settleWalkInBill = catchAsync(async (req, res) => {
   const month   = now.getMonth() + 1;
   const year    = now.getFullYear();
   const fyStart = month >= 4 ? year : year - 1;
-  // fyFormat (brain.md §28.6) — "full" ("26-27") or "short" ("26"), defaults to "full".
-  const fyLabel = buildFyLabel(fyStart, req.tenant?.numberingConfig?.fyFormat);
-  const docId   = `htlsvc_${String(fyStart).slice(-2)}`;
+  // fyFormat (brain.md §28.6) — "full" ("26-27"), "short" ("26") or "none" (no year segment).
+  const fyFormat = req.tenant?.numberingConfig?.fyFormat;
+  const fyLabel = buildFyLabel(fyStart, fyFormat);
+  const docId   = fyCounterId("htlsvc", fyStart, fyFormat);
 
   const doc = await BillSequence.findOneAndUpdate(
     { _id: docId },
@@ -1487,7 +1489,7 @@ exports.settleWalkInBill = catchAsync(async (req, res) => {
   // Per-tenant prefix (brain.md §28) — defaults to "SVC", the hardcoded value every tenant had
   // before this was configurable.
   const svcPrefix = String(req.tenant?.numberingConfig?.otherServicesPrefix || "").trim() || "SVC";
-  const invoiceNumber = `${svcPrefix}/${fyLabel}/${String(doc.seq).padStart(3, "0")}`;
+  const invoiceNumber = joinDocNo(svcPrefix, fyLabel, String(doc.seq).padStart(3, "0"));
 
   // Defensive backstop (mirrors settleHotelBill above) — a stale client that still computes GST
   // for a non-GST-registered tenant must not have it persisted here regardless.

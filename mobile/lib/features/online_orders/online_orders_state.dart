@@ -1,8 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/alerts/alert_ring.dart';
+import '../../core/alerts/alert_settings.dart';
 
 import '../../core/auth/permissions.dart';
 import '../../core/network/api_exception.dart';
@@ -31,12 +33,11 @@ class OnlineAlertState {
 const _pollEvery = Duration(seconds: 5);
 const _ringEvery = Duration(seconds: 3);
 
-/// Polls `/online-orders/pending` while the app is on screen and signed in, and rings (system alert
-/// sound + vibration) until every waiting order is answered or the sound is muted.
-///
-/// A phone app cannot ring while it is closed (there is no push service in this app), so staff keep
-/// the app open on the device that takes online orders. Polling backs off on errors and stops for
-/// good when the server says this person or company has no access (401 / 403 / 404).
+/// Polls `/online-orders/pending` while signed in, and rings (sound + vibration, as the alert
+/// settings say) until every waiting order is answered or the sound is muted. In the background it
+/// goes on only with "alert me in the background" (core/alerts); a closed app relies on push.
+/// Polling backs off on errors and stops for good when the server says this person or company has
+/// no access (401 / 403 / 404).
 class OnlineAlertNotifier extends StateNotifier<OnlineAlertState> {
   final OnlineOrdersRepository _repo;
   final bool enabled;
@@ -46,6 +47,7 @@ class OnlineAlertNotifier extends StateNotifier<OnlineAlertState> {
         onResume: () {
           _foreground = true;
           _ensurePolling(immediately: true);
+          _syncRinging();
         },
         onHide: () {
           _foreground = false;
@@ -72,7 +74,7 @@ class OnlineAlertNotifier extends StateNotifier<OnlineAlertState> {
 
   Future<void> _tick() async {
     if (!mounted || _stopped) return;
-    if (!_foreground) return; // resumed later by the lifecycle listener
+    if (!_foreground && !AlertSettings.current.background) return; // resumed later by the lifecycle listener
     await refresh();
     if (!mounted || _stopped) return;
     final step = _failures > 3 ? 3 : _failures;
@@ -132,10 +134,7 @@ class OnlineAlertNotifier extends StateNotifier<OnlineAlertState> {
     _ringTimer = Timer.periodic(_ringEvery, (_) => _ring());
   }
 
-  void _ring() {
-    SystemSound.play(SystemSoundType.alert);
-    HapticFeedback.heavyImpact();
-  }
+  void _ring() => ringOnce();
 
   void _stopRinging() {
     _ringTimer?.cancel();

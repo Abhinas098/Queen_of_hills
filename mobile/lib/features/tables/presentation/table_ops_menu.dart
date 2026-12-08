@@ -99,7 +99,7 @@ void showTableOpsMenu(
                 child: Text(
                     tableOnly
                         ? 'The Final Bill is printed — please ask the cashier.'
-                        : 'The Final Bill is printed — only Make Bill is available (other actions need a Super Admin).',
+                        : 'The Final Bill is printed — only Settle Bill is available (other actions need a Super Admin).',
                     style: AppText.caption),
               ),
             if (!locked) ...[
@@ -142,7 +142,9 @@ void showTableOpsMenu(
                 if (!locked)
                   _Op(Icons.merge_rounded, AppColors.successDark, L.mergeBill, L.mergeBillHint, true,
                       () => go(() => showMergeBillSheet(context, ref, table, onChanged))),
-                _Op(Icons.receipt_long_rounded, AppColors.successDark, L.makeBill, L.makeBillHint,
+                _Op(Icons.receipt_long_rounded, AppColors.successDark,
+                    table.isBillPrinted ? L.settleBill : L.makeBill,
+                    table.isBillPrinted ? L.settleBillHint : L.makeBillHint,
                     kots.isNotEmpty,
                     () => go(() => showPaymentSheet(context, ref,
                         table: table, orders: kots, onDone: onChanged))),

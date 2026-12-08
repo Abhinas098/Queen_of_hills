@@ -19,6 +19,8 @@ const printCounterSchema = new mongoose.Schema(
     assignments: {
       receipt: { type: String, default: "" },
       kot: { type: String, default: "" },
+      // bot: the bar's ticket (Tenant.botEnabled). Same values as kot; "" follows kot.
+      bot: { type: String, default: "" },
       stations: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
     },
     // Raised on every settings change, so the agent is told to refresh them.

@@ -13,6 +13,7 @@ import '../compact_kot.dart';
 import '../merge_bill_lines.dart';
 import '../notice_slip.dart';
 import '../receipt_builder.dart';
+import '../receipt_template.dart';
 
 typedef Block = Map<String, dynamic>;
 
@@ -22,6 +23,8 @@ const _large = 30;
 const _huge = 34;
 const _roomService = 35;
 const _normal = 600;
+const _light = 500;
+const _endLine = 29; // web 11 pt
 const _bold = 800;
 
 /// A row's right side stays on one line, so a long value is written out as text, which wraps.
@@ -70,6 +73,12 @@ class _Doc {
     }
   }
 
+  /// Two columns, kept even when one is empty or long (the compact KOT's table).
+  void pair(String left, String right, {required int weight}) =>
+      _out.add({'type': 'row', 'left': _clean(left), 'right': _clean(right), 'size': _base, 'weight': weight});
+
+  void picture(String url, String fallback) => _out.add({'type': 'logo', 'url': url, 'fallback': fallback});
+
   void rule({bool strong = false}) => _out.add({'type': 'rule', if (strong) 'strong': true});
   void space() => _out.add({'type': 'space', 'height': 10});
   void stamp(String text) => raw('*** $text ***', align: 'center', size: _huge, weight: _bold);
@@ -80,10 +89,12 @@ class _Doc {
       {'type': 'row', 'left': _clean(name), 'right': _clean(qty), 'size': header ? _base : _large, 'weight': _bold});
 
   /// A priced line: the name, then "qty x rate ... amount" (the agent has two columns).
-  void pricedItem(Object? name, Object? qty, String rate, String amount, {String hsn = ''}) {
+  void pricedItem(Object? name, Object? qty, String rate, String amount, {String hsn = '', String disc = ''}) {
     raw(_clean(name));
     final code = _clean(hsn);
-    final detail = '   ${_clean(qty)} x $rate${code.isNotEmpty && code != '—' ? '   HSN $code' : ''}';
+    // An item's discount sits beside "qty x rate", so it takes no line of its own.
+    final detail =
+        '   ${_clean(qty)} x $rate${code.isNotEmpty && code != '—' ? '   HSN $code' : ''}${disc.isEmpty ? '' : '   $disc'}';
     _out.add({'type': 'row', 'left': detail, 'right': amount, 'size': _base, 'weight': _normal});
   }
 
@@ -91,11 +102,11 @@ class _Doc {
       .add({'type': 'row', 'left': 'ITEM  (QTY x RATE)', 'right': amountLabel, 'size': _base, 'weight': _bold});
 
   /// A picture on our server is given its full address, so the counter computer can fetch it.
-  void logo(Object? url) {
+  void logo(Object? url, {String size = ''}) {
     var u = '${url ?? ''}'.trim();
     if (u.isEmpty) return;
     if (u.startsWith('/')) u = '$serverUrl$u';
-    _out.add({'type': 'logo', 'url': u, 'fallback': ''});
+    _out.add({'type': 'logo', 'url': u, 'fallback': '', if (size.isNotEmpty) 'logoSize': size});
   }
 
   void qr(String data) => _out.add({'type': 'qr', 'data': data});
@@ -118,20 +129,17 @@ List<Map<String, dynamic>> _maps(Object? v) =>
     [for (final e in (v as List? ?? const [])) if (e is Map) Map<String, dynamic>.from(e)];
 
 void _header(_Doc d, Map<String, dynamic> r) {
-  if (r['printLogoEnabled'] == true) d.logo(r['logo']);
+  if (r['printLogoEnabled'] == true) d.logo(r['logo'], size: logoSizeMark(r));
   d.center(_str(r, 'name').toUpperCase(), size: _large, weight: _bold);
-  for (final (key, label) in const [
-    ('address', ''),
-    ('city', ''),
-    ('pin', 'PIN: '),
-    ('stateName', 'State: '),
-    ('tel', 'Tel: '),
-    ('email', 'Email: '),
-    ('gstin', 'GSTIN: '),
-    ('fssai', 'FSSAI: '),
-  ]) {
-    if (_str(r, key).isNotEmpty) d.center('$label${_str(r, key)}', size: _small);
+  for (final l in headerLines(r)) {
+    d.center(l, size: _small);
   }
+}
+
+/// "Thank You, Visit Again" on an unpaid bill, then a compact-header bill's FSSAI line.
+void _closing(_Doc d, Map<String, dynamic> r, {required bool thanks}) {
+  if (thanks) d.center('Thank You, Visit Again', weight: _bold);
+  d.center(endLine(r), size: _endLine, weight: _bold);
 }
 
 /// Time … Pax. [kot] adds "Entered By".
@@ -169,7 +177,9 @@ void _meta(_Doc d, Map<String, dynamic> c, {required bool kot}) {
   }
   if (_str(co, 'billingPincode').isNotEmpty) bold('PIN', co['billingPincode']);
   if (_str(c, 'receiptLabel').isNotEmpty) bold('Bill No', c['receiptLabel']);
-  if (_str(c, 'orderNoLabel').isNotEmpty) bold('Order No', c['orderNoLabel']);
+  // Order No row commented out (2026-12-08, client requirement; web utils.js parity): a bill
+  // shows its Bill No, a KOT/BOT its ticket number — never an order number alongside.
+  // if (_str(c, 'orderNoLabel').isNotEmpty) bold('Order No', c['orderNoLabel']);
   if (_str(c, 'waiterName').isNotEmpty) bold('Waiter', c['waiterName']);
   if (_n(c['pax']) > 0) bold('Pax', _num(c['pax']));
   if (kot && _str(c, 'enteredByName').isNotEmpty) bold('Entered By', c['enteredByName']);
@@ -235,27 +245,35 @@ void _splitLegs(_Doc d, Map<String, dynamic> c) {
   }
 }
 
-/// The compact KOT in text blocks. Used only when its picture (compact_kot.dart) cannot be drawn.
-List<Block> _compactKotText(Map<String, dynamic> c, Map<String, dynamic> restaurant, String serverUrl) {
+/// The compact KOT in text blocks, as the website sends it; its boxed stamp is the website's picture.
+List<Block> _compactKotBlocks(Map<String, dynamic> c, Map<String, dynamic> restaurant, String serverUrl) {
   final k = compactKot(c, restaurant: restaurant);
   final d = _Doc(serverUrl);
   if (k.running) d.center('Running Table');
   d.center(k.stamp);
-  d.center('KOT - ${k.kotNo}');
+  d.center(k.numberLine);
   d.center(k.orderType, weight: _bold);
   d.center(k.station, weight: _bold);
   d.center(k.place, weight: _bold);
-  if (k.copyLabel.isNotEmpty) d.center('*** ${k.copyLabel} ***', weight: _bold);
+  if (k.copyLabel.isNotEmpty) {
+    d.space();
+    d.center('*** ${k.copyLabel} ***', weight: _bold);
+  }
   d.rule();
   d.line('Entry By: ${k.enteredBy}');
   d.rule();
-  d.row('Item', 'Qty.');
+  d.pair('Item', 'Qty.', weight: _normal);
   for (final r in k.rows) {
-    d.row(r.item, r.qty, size: _large);
-    if (r.note.isNotEmpty) d.note('[Note] ${r.note}');
+    d.pair(r.item, r.qty, weight: _light);
+    if (r.note.isNotEmpty) d.raw('   Note: ${_clean(r.note)}', size: _small, weight: _light);
   }
   d.rule();
-  d.stamp(k.footer);
+  // The website has pictures for "KOT COPY" and "REPRINT" only; a BOT's stamp prints as text.
+  if (k.reprint || k.footer == 'KOT COPY') {
+    d.picture('$serverUrl/${k.reprint ? 'kot-stamp-reprint.png' : 'kot-stamp-copy.png'}', '*** ${k.footer} ***');
+  } else {
+    d.stamp(k.footer);
+  }
   return d.done();
 }
 
@@ -268,7 +286,7 @@ List<Block> _orderCopyBlocks(Map<String, dynamic> c, Map<String, dynamic> r, Str
     if (_clean(value).isNotEmpty) d.row(label, value, weight: _bold);
   }
 
-  if (r['printLogoEnabled'] == true) d.logo(r['logo']);
+  if (r['printLogoEnabled'] == true) d.logo(r['logo'], size: logoSizeMark(r));
   d.center(_str(r, 'name').toUpperCase(), size: _large, weight: _bold);
   for (final (key, label) in const [
     ('address', ''),
@@ -351,7 +369,7 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
   final type = _str(c, 'receiptType').isEmpty ? 'bill' : _str(c, 'receiptType');
   final isKot = type == 'kot' || type == 'latest-kot';
   final isWhite = c['whiteBill'] == true;
-  if (isCompactKot(c)) return _compactKotText(c, restaurant, serverUrl);
+  if (isCompactKot(c)) return _compactKotBlocks(c, restaurant, serverUrl);
   if (type == 'order-copy') return _orderCopyBlocks(c, restaurant, serverUrl);
   if (!isKot && !isWhite && c['sectionBill'] is Map) return _sectionBlocks(c, restaurant, serverUrl);
 
@@ -375,19 +393,12 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
     d.rule();
     if (_str(c, 'roomNumber').isNotEmpty) d.center('Room No: ${c['roomNumber']}', size: _small, weight: _bold);
   }
-  d.center(
-      isDue
-          ? 'SETTLEMENT DUE'
-          : isPaid
-              ? 'PAYMENT RECEIPT'
-              : isKot
-                  ? 'KITCHEN ORDER TICKET'
-                  : isWhite
-                      ? 'WHITE BILL'
-                      : isEstimate
-                          ? 'ESTIMATED BILL'
-                          : 'CUSTOMER BILL',
-      size: _small);
+  // KOT / BOT: the bar's slip says so, and each carries its own ticket number (web order: heading,
+  // number, station).
+  if (isDue || isKot || isWhite) {
+    d.center(isDue ? 'SETTLEMENT DUE' : isKot ? (_str(c, 'ticketKind') == 'BOT' ? 'BAR ORDER TICKET' : 'KITCHEN ORDER TICKET') : 'WHITE BILL', size: _small);
+  }
+  if (isKot && _str(c, 'ticketNo').isNotEmpty) d.center(_str(c, 'ticketNo'), size: _large, weight: _bold);
   if (isKot && _str(c, 'stationName').isNotEmpty) {
     d.center(_str(c, 'stationName').toUpperCase(), size: _huge, weight: _bold);
   }
@@ -419,11 +430,13 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
       }
       if (rateLabel.isNotEmpty) d.note(rateLabel);
     } else {
-      d.pricedItem(i['name'], _qtyOf(i), _fixed(i['price']), _fixed(i['lineTotal']),
-          hsn: hasHsn ? _str(i, 'hsn') : '');
+      final discounted = isDiscountLine(i);
+      d.pricedItem(i['name'], _qtyOf(i), _fixed(i['price']), grossAmount(i).toStringAsFixed(2),
+          hsn: hasHsn ? _str(i, 'hsn') : '', disc: discounted ? shownNote(i) : '');
       if (rateLabel.isNotEmpty) d.note(rateLabel);
       final offer = _happyHour(i);
       if (offer != null) d.note(offer);
+      if (discounted) continue;
     }
     if (_str(i, 'note').isNotEmpty) d.note(i['note']);
   }
@@ -431,11 +444,15 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
   // ── totals ──
   d.rule();
   if (priced) {
-    d.row('Subtotal', 'Rs.${_money(c['subtotal'])}');
+    final totals = billTotals(items, c['subtotal'], c['discountAmount']);
+    d.row('Subtotal', 'Rs.${_money(totals.gross)}');
+    final itemDisc = itemDiscountTotal(items);
+    if (itemDisc > 0) d.row('Item Discount', '-Rs.${_money(itemDisc)}', size: _huge, weight: _bold);
     if (_n(c['discountAmount']) > 0) {
       final label = c['discountLabel'] == null ? 'Discount' : _str(c, 'discountLabel');
-      d.row(label, '-Rs.${_money(c['discountAmount'])}');
+      d.row(label, '-Rs.${_money(c['discountAmount'])}', size: _huge, weight: _bold);
     }
+    if (totals.discounted) d.row('Total', 'Rs.${_money(totals.total)}', size: _large, weight: _bold);
     if (_n(c['scPct']) > 0) d.row('Svc Chg(${_num(c['scPct'])}%)', 'Rs.${_money(c['serviceChargeAmt'])}');
     final vat = _n(c['vatAmount']), tax = _n(c['taxAmount']);
     if (vat > 0) d.row(vatRowLabel(_str(c, 'taxLabel')), 'Rs.${_money(vat)}');
@@ -495,13 +512,14 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
     d.stamp('WHITE BILL');
     d.center('Prices not shown — for verification only', size: _small);
   } else if (isKot) {
-    d.stamp(isReprint ? 'REPRINT' : 'KOT COPY');
+    d.stamp(isReprint ? 'REPRINT' : '${_str(c, 'ticketKind').isEmpty ? 'KOT' : _str(c, 'ticketKind')} COPY');
   } else if (isEstimate) {
     d.stamp('ESTIMATE');
   } else {
     d.stamp('BILL COPY');
     _payQr(d, payQr);
   }
+  _closing(d, restaurant, thanks: !isPaid && !isDue && !isKot && !isWhite);
   _end(d);
   return d.done();
 }
@@ -517,15 +535,7 @@ List<Block> _sectionBlocks(Map<String, dynamic> c, Map<String, dynamic> restaura
 
   if (isEstimate) d.center('** NOT FOR PAYMENT **', weight: _bold);
   _header(d, restaurant);
-  d.center(
-      isDue
-          ? 'SETTLEMENT DUE'
-          : isPaid
-              ? 'PAYMENT RECEIPT'
-              : isEstimate
-                  ? 'ESTIMATED BILL'
-                  : 'CUSTOMER BILL',
-      size: _small);
+  if (isDue) d.center('SETTLEMENT DUE', size: _small);
   if (_str(c, 'billCopyLabel').isNotEmpty) d.center('*** ${c['billCopyLabel']} ***', size: _large, weight: _bold);
   d.rule();
   _meta(d, c, kot: false);
@@ -543,18 +553,23 @@ List<Block> _sectionBlocks(Map<String, dynamic> c, Map<String, dynamic> restaura
     d.pricedHeader('AMT');
     d.rule();
     for (final i in items) {
-      d.pricedItem(i['name'], _qtyOf(i, zeroIsBlank: false), _money(i['price']), _money(i['lineTotal']),
-          hsn: hasHsn ? _str(i, 'hsn') : '');
+      final discounted = isDiscountLine(i);
+      d.pricedItem(i['name'], _qtyOf(i, zeroIsBlank: false), _money(i['price']), _money(grossAmount(i)),
+          hsn: hasHsn ? _str(i, 'hsn') : '', disc: discounted ? shownNote(i) : '');
       if (_str(i, 'rateLabel').isNotEmpty) d.note(i['rateLabel']);
       final offer = _happyHour(i);
       if (offer != null) d.note(offer);
-      if (_str(i, 'note').isNotEmpty) d.note(i['note']);
+      if (!discounted && _str(i, 'note').isNotEmpty) d.note(i['note']);
     }
     d.rule();
-    d.row('Quantity: ${_num(s['quantity'])} Gross', _money(s['gross']));
-    if (_n(s['discount']) > 0) d.row('Less Discount @ ${_fixed(s['discountPct'])}%', _money(s['discount']));
+    final itemDisc = itemDiscountTotal(items);
+    d.row('Quantity: ${_num(s['quantity'])} Gross', _money(_n(s['gross']) + itemDisc));
+    if (itemDisc > 0) d.row('Item Discount', _money(itemDisc), size: _huge, weight: _bold);
+    if (_n(s['discount']) > 0) {
+      d.row('Discount @ ${_fixed(s['discountPct'])}%', _money(s['discount']), size: _huge, weight: _bold);
+    }
+    d.row('Total', _money(s['taxable']), size: _large, weight: _bold);
     final taxes = _maps(s['taxes']);
-    if (taxes.isNotEmpty) d.row('Total', _money(s['taxable']));
     for (final t in taxes) {
       d.row('Add @ ${_fixed(t['rate'])}% ${_str(t, 'label')}', _money(t['amount']));
     }
@@ -592,6 +607,7 @@ List<Block> _sectionBlocks(Map<String, dynamic> c, Map<String, dynamic> restaura
     _payQr(d, payQr);
   }
   _poweredBy(d);
+  _closing(d, restaurant, thanks: !isPaid && !isDue);
   _end(d);
   return d.done();
 }

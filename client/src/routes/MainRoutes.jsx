@@ -23,6 +23,8 @@ const POS = Loadable(lazy(() => import('../views/restaurant/POS')));
 const TakeAway = Loadable(lazy(() => import('../views/restaurant/TakeAway')));
 const Kitchen = Loadable(lazy(() => import('../views/restaurant/Kitchen')));
 const OnlineOrders = Loadable(lazy(() => import('../views/restaurant/OnlineOrders')));
+const QrOrdersPage = Loadable(lazy(() => import('../views/restaurant/qr/QrOrdersPage')));
+const QrSetupPage = Loadable(lazy(() => import('../views/restaurant/qr/QrSetupPage')));
 const OnlineOrdersReport = Loadable(lazy(() => import('../views/restaurant/report/OnlineOrdersReport')));
 const Table = Loadable(lazy(() => import('../views/restaurant/Table')));
 const Order = Loadable(lazy(() => import('../views/restaurant/Order')));
@@ -76,6 +78,7 @@ const WaiterReport = Loadable(lazy(() => import('../views/restaurant/report/Wait
 const CashierReport = Loadable(lazy(() => import('../views/restaurant/report/CashierReport')));
 const RepeatCustomerReport = Loadable(lazy(() => import('../views/restaurant/report/RepeatCustomerReport')));
 const CompaniesPage = Loadable(lazy(() => import('../views/superAdmin/CompaniesPage')));
+const AdminAccountsPage = Loadable(lazy(() => import('../views/superAdmin/AdminAccountsPage')));
 const GroupsPage = Loadable(lazy(() => import('../views/superAdmin/GroupsPage')));
 const PlatformSettingsPage = Loadable(lazy(() => import('../views/superAdmin/PlatformSettingsPage')));
 
@@ -110,6 +113,7 @@ const GuestReport = Loadable(lazy(() => import('../views/hotel/reports/GuestRepo
 const HotelRepeatCustomerReport = Loadable(lazy(() => import('../views/hotel/reports/HotelRepeatCustomerReport')));
 const GuestWiseGstReport = Loadable(lazy(() => import('../views/hotel/reports/GuestWiseGstReport')));
 const GstReports = Loadable(lazy(() => import('../views/hotel/reports/GstReports')));
+const RestaurantDayEnd = Loadable(lazy(() => import('../views/restaurant/report/RestaurantDayEnd')));
 const GuestSpecialRequestsReport = Loadable(lazy(() => import('../views/hotel/reports/GuestSpecialRequestsReport')));
 const DayEndReport = Loadable(lazy(() => import('../views/hotel/reports/DayEndReport')));
 const ManagerReport = Loadable(lazy(() => import('../views/hotel/reports/ManagerReport')));
@@ -119,6 +123,8 @@ const ComplimentaryRoomReport = Loadable(lazy(() => import('../views/hotel/repor
 const BookingRegisterReport = Loadable(lazy(() => import('../views/hotel/reports/BookingRegisterReport')));
 const ConsolidatedBillingReport = Loadable(lazy(() => import('../views/hotel/reports/ConsolidatedBillingReport')));
 const AllBillingRegister = Loadable(lazy(() => import('../views/hotel/reports/AllBillingRegister')));
+const BotRegister = Loadable(lazy(() => import('../views/restaurant/report/BotRegister')));
+const KindBillingRegister = Loadable(lazy(() => import('../views/restaurant/report/KindBillingRegister')));
 const ReceiptRegister = Loadable(lazy(() => import('../views/hotel/reports/ReceiptRegister')));
 const AdvanceReceiptReport = Loadable(lazy(() => import('../views/hotel/reports/AdvanceReceiptReport')));
 const CashierSummaryReport = Loadable(lazy(() => import('../views/hotel/reports/CashierSummaryReport')));
@@ -211,6 +217,14 @@ const MainRoutes = {
     {
       path: '/online-orders',
       element: withAccess('online-orders', withTenantFlag('onlineOrdersEnabled', <OnlineOrders />))
+    },
+    {
+      path: '/qr-orders',
+      element: withTenantFlag('qrOrderingEnabled', withAccess('qr-orders', <QrOrdersPage />))
+    },
+    {
+      path: '/qr-setup',
+      element: withTenantFlag('qrOrderingEnabled', withAccess('qr-ordering', <QrSetupPage />))
     },
     {
       path: '/kitchen',
@@ -313,6 +327,18 @@ const MainRoutes = {
       element: withAccess('restaurant-report', <KotRegister />)
     },
     {
+      path: '/report/bot-register',
+      element: withTenantFlag('botEnabled', withAccess('restaurant-report', <BotRegister />))
+    },
+    {
+      path: '/report/food-billing-register',
+      element: withTenantFlag('separateBarBillEnabled', withAccess('restaurant-report', <KindBillingRegister key="food" kind="food" />))
+    },
+    {
+      path: '/report/liquor-billing-register',
+      element: withTenantFlag('separateBarBillEnabled', withAccess('restaurant-report', <KindBillingRegister key="bar" kind="bar" />))
+    },
+    {
       path: '/report/cancel-kot',
       element: withAccess('restaurant-report', <CancelKotReport />)
     },
@@ -352,6 +378,9 @@ const MainRoutes = {
       path: '/report/gst-wise-guest',
       element: withAccess('restaurant-report', <GstWiseGuest />)
     },
+    { path: '/report/day-end', element: withAccess('restaurant-report', <RestaurantDayEnd />) },
+    { path: '/report/gst', element: withTenantFlag('gstRegistered', withAccess('restaurant-report', <GstReports scope="restaurant" />)) },
+    { path: '/report/gst/:tab', element: withTenantFlag('gstRegistered', withAccess('restaurant-report', <GstReports scope="restaurant" />)) },
     {
       path: '/report/nc-report',
       element: withAccess('restaurant-report', <NcReport />)
@@ -400,10 +429,6 @@ const MainRoutes = {
       element: withAccess('restaurant-report', <CategorySaleReport category="food" />)
     },
     {
-      path: '/report/bakery-sale',
-      element: withAccess('restaurant-report', <CategorySaleReport category="bakery" />)
-    },
-    {
       path: '/report/bar-sale',
       element: withAccess('restaurant-report', <CategorySaleReport category="bar" />)
     },
@@ -436,6 +461,14 @@ const MainRoutes = {
       element: (
         <SuperAdminGuard>
           <CompaniesPage />
+        </SuperAdminGuard>
+      )
+    },
+    {
+      path: '/admin/restaurant-admins',
+      element: (
+        <SuperAdminGuard>
+          <AdminAccountsPage />
         </SuperAdminGuard>
       )
     },

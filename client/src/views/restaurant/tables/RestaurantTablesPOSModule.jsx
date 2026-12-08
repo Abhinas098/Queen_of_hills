@@ -69,15 +69,19 @@ import Grid from '@mui/system/Grid';
 
 import MainCard from '../../../ui-component/cards/MainCard';
 import MenuList from './components/MenuList';
+import MyTablesBar from './components/MyTablesBar';
+import useTableWaiters from '../../../hooks/useTableWaiters';
 import OrderPanel from './components/OrderPanel';
 import BillReceiptDialog from './components/BillReceiptDialog';
 import ProcessPaymentDialog from './components/ProcessPaymentDialog';
+import BillPartDialog from './components/BillPartDialog';
 import StatusChip from './components/StatusChip';
 import TableGrid from './components/TableGrid';
 import FloorOperationsHeader from './components/FloorOperationsHeader';
 import useTableZoom from './useTableZoom';
 import FloatingTableFilterBadge from './components/FloatingTableFilterBadge';
 import useLiveRestaurantUpdates from '../../../hooks/useLiveRestaurantUpdates';
+import FreezeWhenClosed from '../../../ui-component/FreezeWhenClosed';
 import { useGetMenuMaster } from '../../../api/menu';
 import CancelKotDialog from './tablesoperation/CancelKotDialog';
 import CreateOrderDialog from './tablesoperation/CreateOrderDialog';
@@ -92,6 +96,9 @@ import MergeTableDialog from './tablesoperation/MergeTableDialog';
 import EditTableDialog from './tablesoperation/EditTableDialog';
 import OpenItemDialog from './tablesoperation/OpenItemDialog';
 import PrintKotDialog from './tablesoperation/PrintKotDialog';
+import { cancelDraftTickets } from '../../../api/tickets';
+import { isSavedId, newDraftKey } from './ticketPrint';
+import { billGuest } from './qrGuest';
 import ReservationDrawer from './tablesoperation/ReservationDrawer';
 import SplitBillDialog from './tablesoperation/SplitBillDialog';
 import PrintAllSplitBillsDialog from './components/PrintAllSplitBillsDialog';
@@ -104,12 +111,13 @@ import RatePrice from './components/RatePrice';
 import happyHourPreview from './happyHourPreview';
 import useHappyHourOnScreen from './useHappyHourOnScreen';
 import freeUnitHints, { addFreeUnit } from './freeUnitHints';
-import { updateOrderItemNotes, fetchNextBillNo, createOrder as createOrderApi, fetchTableWithOrders, sendBillEmailById, markTransactionBillCopyPrinted, markOrdersBillCopyPrinted, saveTableDiscountDraft, fetchSplitTaxRate } from '../../../api/restaurant';
+import { updateOrderItemNotes, fetchNextBillNo, createOrder as createOrderApi, fetchTableWithOrders, sendBillEmailById, markTransactionBillCopyPrinted, markOrdersBillCopyPrinted, saveTableDiscountDraft, fetchSplitTaxRate, separateTableBills } from '../../../api/restaurant';
 import { fetchCheckedInBookings } from '../../../api/hotel';
 import useAuth from '../../../hooks/useAuth';
 import { hasPermission } from '../../../utils/accessControl';
+import { shallowEqual } from 'react-redux';
 import { useDispatch, useSelector } from 'store';
-import { refreshRestaurantOperations, createRestaurantTable, updateRestaurantTable, deleteRestaurantTable, syncRestaurantKitchenTicket, splitCheckoutRestaurantOrder, standaloneCheckoutRestaurantOrder, checkoutRestaurantOrder, updateRestaurantOrder, markTableBillPrinted, reserveTableBillNo, saveSplitBillSession, cancelOrderItemThunk, createRestaurantOrder, deleteRestaurantOrder, cancelRestaurantOrder, updateRestaurantTableStatus, fetchChannelMastersData, fetchSaleTypeMastersData, refreshTableStatus, replaceOrders } from '../../../store/slices/restaurant';
+import { refreshRestaurantOperations, createRestaurantTable, updateRestaurantTable, deleteRestaurantTable, syncRestaurantKitchenTicket, splitCheckoutRestaurantOrder, standaloneCheckoutRestaurantOrder, checkoutRestaurantOrder, updateRestaurantOrder, markTableBillPrinted, reserveTableBillNo, saveSplitBillSession, cancelOrderItemThunk, createRestaurantOrder, deleteRestaurantOrder, cancelRestaurantOrder, updateRestaurantTableStatus, fetchChannelMastersData, fetchSaleTypeMastersData, refreshTableStatus, replaceOrders, fetchRestaurantLiveData, flushOrderSaves, hasUnsavedOrders } from '../../../store/slices/restaurant';
 import { normalizeOrder } from '../../../api/restaurant';
 import { defaultSplitLegs, splitLegsError, usedSplitLegs } from './splitLegs';
 import { openSnackbar } from '../../../store/slices/snackbar';
@@ -288,7 +296,10 @@ export default function RestaurantTablesPOSModule({
   // the item's plain base price as a choice, only its named Rate Options (e.g. RUM: 30 ML/60 ML,
   // no selectable ₹100 "Normal"). agent.md §8: a price that shouldn't apply must be absent.
   const hideNormalPriceWithRateOptions = !!(printConfig?.hideNormalPriceWithRateOptionsEnabled);
-  const { kitchenTickets, rateCategories, channelMasters, saleTypeMasters } = useSelector((state) => state.restaurant);
+  const { kitchenTickets, rateCategories, channelMasters, saleTypeMasters } = useSelector(
+    ({ restaurant: r }) => ({ kitchenTickets: r.kitchenTickets, rateCategories: r.rateCategories, channelMasters: r.channelMasters, saleTypeMasters: r.saleTypeMasters }),
+    shallowEqual
+  );
   useEffect(() => {
     dispatch(fetchChannelMastersData());
     dispatch(fetchSaleTypeMastersData());
@@ -342,6 +353,8 @@ export default function RestaurantTablesPOSModule({
   const [splitReceiptPayload, setSplitReceiptPayload] = useState(null);
   const [pendingKotRedirectTableId, setPendingKotRedirectTableId] = useState(null);
   const [paymentOpen, setPaymentOpen] = useState(false);
+  // Separate food and bar bills: which part of which table is being billed. null until looked up.
+  const [billGate, setBillGate] = useState(null);
   const [paymentResult, setPaymentResult] = useState(null); // { paymentMethod, customerPhone, grandTotal }
   // Guards handlePaidReceiptComplete against firing twice for the same bill. BillReceiptDialog
   // wires BOTH onClose (fires immediately if staff closes/dismisses the receipt) and onAfterPrint
@@ -947,7 +960,8 @@ export default function RestaurantTablesPOSModule({
           area: normalizedCreateTableArea,
           isBar: Boolean(createTableForm.isBar),
           seats: Number(createTableForm.seats) || 1,
-          notes: String(createTableForm.notes || '').trim()
+          notes: String(createTableForm.notes || '').trim(),
+          assignedWaiters: createTableForm.assignedWaiters || []
         })
       ).unwrap();
 
@@ -988,7 +1002,8 @@ export default function RestaurantTablesPOSModule({
       area: table.area || '',
       isBar: Boolean(table.isBar),
       seats: table.seats || 1,
-      notes: table.notes || ''
+      notes: table.notes || '',
+      assignedWaiters: (table.assignedWaiters || []).map((waiter) => waiter.id)
     });
     setEditTableTarget(table);
   };
@@ -1051,7 +1066,8 @@ export default function RestaurantTablesPOSModule({
             // Seats optional on Edit too (Sinclairs point 55) — blank keeps the table's existing
             // value; server model still requires seats >= 1, so never send 0/blank.
             seats: Number(editTableForm.seats) || Number(editTableTarget.seats) || 1,
-            notes: String(editTableForm.notes || '').trim()
+            notes: String(editTableForm.notes || '').trim(),
+            assignedWaiters: editTableForm.assignedWaiters || []
           }
         })
       ).unwrap();
@@ -1129,17 +1145,35 @@ export default function RestaurantTablesPOSModule({
   const reservationTable = tables.find((table) => table.id === reservationTarget) || null;
   const diningTables = useMemo(() => tables.filter((table) => !tableIsBar(table)), [tables]);
   const barTables = useMemo(() => tables.filter((table) => tableIsBar(table)), [tables]);
+  // A waiter starts on their own tables, plus any table where the open order is theirs. With none
+  // assigned they see every table. The cards and every count on the floor come from floorTables.
+  const { me: myStaffId } = useTableWaiters(isWaiterRole);
+  const [onlyMyTables, setOnlyMyTables] = useState(true);
+  const myTableIds = useMemo(
+    () => new Set(myStaffId ? tables.filter((table) => table.assignedWaiters?.some((waiter) => waiter.id === myStaffId)).map((table) => table.id) : []),
+    [tables, myStaffId]
+  );
+  const myTables = useMemo(
+    () =>
+      myTableIds.size
+        ? tables.filter((table) => myTableIds.has(table.id) || (tableOrders[table.id] || []).some((order) => order.waiter === myStaffId))
+        : [],
+    [tables, myTableIds, myStaffId, tableOrders]
+  );
+  const showingMyTables = onlyMyTables && myTableIds.size > 0;
+  const floorTables = showingMyTables ? myTables : tables;
+
   // Channel Master (2026-11-22) — tables bucketed by their actual zone key (dine-in/bar/a custom
   // Channel Master zone) instead of just the old binary dining/bar split, so a custom zone pill
   // only shows tables assigned to it.
   const tablesByZoneKey = useMemo(() => {
     const map = {};
-    tables.forEach((table) => {
+    floorTables.forEach((table) => {
       const zoneKey = resolveTableZoneKey(table);
       (map[zoneKey] || (map[zoneKey] = [])).push(table);
     });
     return map;
-  }, [tables]);
+  }, [floorTables]);
   // Floor pill switcher (2026-11-22, fully generalized) — "Dine In"/"Bar" are seeded Channel Master
   // rows (see restaurantMasterController.js's getChannels auto-seed); "Event" is now JUST a third
   // seeded row with anyTable:true, not a hardcoded sentinel — any channel with anyTable:true behaves
@@ -1184,7 +1218,7 @@ export default function RestaurantTablesPOSModule({
     [channelNameByKey]
   );
   const activeChannelMeta = floorViewPills.find((p) => p.key === selectedTableView);
-  const activeTableCollection = activeChannelMeta?.anyTable ? tables : (tablesByZoneKey[selectedTableView] || []);
+  const activeTableCollection = activeChannelMeta?.anyTable ? floorTables : (tablesByZoneKey[selectedTableView] || []);
 
   const statusCounts = useMemo(() => ({
     all: activeTableCollection.length,
@@ -1353,6 +1387,40 @@ export default function RestaurantTablesPOSModule({
   // Only orders that have a kitchen ticket are truly "confirmed" KOTs.
   // Draft orders (items added but not yet sent to kitchen) must not appear
   // in Edit / Cancel / Print KOT dialogs or on the bill.
+  const separateBarBill = printConfig?.separateBarBillEnabled === true;
+  const gateNeeded = separateBarBill && activeOrderType === 'dine-in';
+  // What was already printed or numbered for each bill of this table (server: billDraft.parts).
+  const partDrafts = activeSelectedTable?.billDraft?.parts || {};
+  const partDraft = billGate?.part ? partDrafts[billGate.part] || null : null;
+  // Before payment opens, a table with both food and liquor is divided and staff pick the bill to take.
+  useEffect(() => {
+    if (!paymentOpen) {
+      // The paid receipt still needs the part that was billed.
+      if (billGate && !paymentResult) setBillGate(null);
+      return;
+    }
+    if (!gateNeeded || !activeDineInTableId || billGate?.tableId === activeDineInTableId) return;
+    const tableId = activeDineInTableId;
+    setBillGate({ tableId, ready: false });
+    separateTableBills(tableId)
+      .then(async (parts) => {
+        await dispatch(refreshRestaurantOperations()).unwrap();
+        const both = parts.food.orderIds.length > 0 && parts.bar.orderIds.length > 0;
+        // One part is left: if its bill was already printed, it carries on under that bill's number.
+        // A lone BAR part always keeps part='bar' even when never printed — dropping to the whole
+        // bill would draw it off the restaurant series instead of the bar series (dining table's
+        // drinks after the food bill is paid). A lone food part needs no part: the whole-bill
+        // flow already numbers it from the restaurant series.
+        const lone = parts.food.orderIds.length ? 'food' : parts.bar.orderIds.length ? 'bar' : '';
+        if (!both) setBillGate({ tableId, ready: true, ...(lone && (lone === 'bar' || partDrafts[lone]?.billNo) ? { parts, part: lone } : {}) });
+        else setBillGate({ tableId, parts, choosing: true });
+      })
+      .catch((error) => {
+        setPaymentOpen(false);
+        dispatch(openSnackbar({ open: true, message: error?.message || 'Could not prepare the bill', variant: 'alert', alert: { color: 'error' }, close: true }));
+      });
+  }, [paymentOpen, paymentResult, gateNeeded, activeDineInTableId, billGate, dispatch]);
+
   const confirmedOrderIdSet = useMemo(
     () =>
       new Set(
@@ -1385,6 +1453,16 @@ export default function RestaurantTablesPOSModule({
     return result;
   }, [tableOrders, confirmedOrderIdSet]);
 
+  const ordersOnBill = useCallback(
+    (tableId) => {
+      const all = tableId ? confirmedTableOrders[tableId] || [] : [];
+      if (!billGate?.part || billGate.tableId !== tableId) return all;
+      const wanted = new Set(billGate.parts[billGate.part].orderIds.map(String));
+      return all.filter((order) => wanted.has(String(order.id || order._id)));
+    },
+    [confirmedTableOrders, billGate]
+  );
+
   const activeBillingItems = useMemo(() => {
     // Single Item Cancel (2026-08-10) — a cancelled item was never collected and must be ABSENT
     // from the bill entirely (agent.md §8 — absent, not a zeroed-out line), not just excluded
@@ -1393,7 +1471,7 @@ export default function RestaurantTablesPOSModule({
 
     // Only include items from confirmed KOTs (orders with a kitchen ticket).
     // Draft items that haven't been sent to kitchen must not appear on the bill.
-    const billingOrders = activeDineInTableId ? confirmedTableOrders[activeDineInTableId] || [] : [];
+    const billingOrders = ordersOnBill(activeDineInTableId);
     return billingOrders.flatMap((order) =>
       (order.items || [])
         .filter((item) => item.status !== 'cancelled')
@@ -1427,7 +1505,7 @@ export default function RestaurantTablesPOSModule({
         };
       })
     );
-  }, [activeDineInTableId, activeOrderItems, activeOrderType, activeSelectedTable?.name, menuItemsCatalog, printStationsCatalog, confirmedTableOrders]);
+  }, [activeDineInTableId, activeOrderItems, activeOrderType, activeSelectedTable?.name, menuItemsCatalog, printStationsCatalog, ordersOnBill]);
   const activeOrderTotal = useMemo(() => activeOrderItems.reduce((sum, item) => sum + item.lineTotal, 0), [activeOrderItems]);
   // Split Bill "By People" total (2026-10-02) — activeOrderTotal above is ONE order only (the latest
   // KOT: currentOrder), so with 2+ KOTs on a table the Table subtotal / equal split missed the other
@@ -1922,10 +2000,10 @@ export default function RestaurantTablesPOSModule({
       return latestActiveTicketNo || activeCurrentOrder?.orderNo || `${activeSelectedTable?.id || 'POS'}${String(Date.now()).slice(-4)}`;
     }
 
-    const billingOrders = activeDineInTableId ? confirmedTableOrders[activeDineInTableId] || [] : [];
+    const billingOrders = ordersOnBill(activeDineInTableId);
     const joinedOrderNos = billingOrders.map((order) => order.orderNo).filter(Boolean).join(', ');
     return joinedOrderNos || latestActiveTicketNo || activeCurrentOrder?.orderNo || `${activeSelectedTable?.id || 'POS'}${String(Date.now()).slice(-4)}`;
-  }, [activeCurrentOrder?.orderNo, activeDineInTableId, activeOrderType, activeSelectedTable?.id, latestActiveTicketNo, confirmedTableOrders]);
+  }, [activeCurrentOrder?.orderNo, activeDineInTableId, activeOrderType, activeSelectedTable?.id, latestActiveTicketNo, ordersOnBill]);
 
   // Persist SplitBillDialog's session to the table as it progresses (2026-08-12, brain.md §65
   // follow-up). Split into TWO effects, not one:
@@ -2890,6 +2968,15 @@ export default function RestaurantTablesPOSModule({
     }
   };
 
+  // A printed cart that is emptied by hand: its KOT / BOT are marked cancelled in the registers.
+  const discardDraftTickets = (type) => {
+    const key = standaloneOrders[type]?.ticketDraftKey;
+    if (!key || !printConfig?.botEnabled) return;
+    cancelDraftTickets(key).catch(() => {
+      dispatch(openSnackbar({ open: true, message: 'The printed KOT / BOT could not be marked cancelled.', severity: 'warning' }));
+    });
+  };
+
   const handleStandaloneReset = (type) => {
     setDiscountDrafts((prev) => ({ ...prev, [`POS-${type}`]: undefined }));
     setPrintedBillKeys((prev) => new Set([...prev].filter((key) => key !== `POS-${type}`)));
@@ -2913,7 +3000,8 @@ export default function RestaurantTablesPOSModule({
     if (printConfig?.compactKotEnabled && activeOrderType === 'dine-in' && orderId && Object.keys(notes || {}).length) {
       // Compact KOT: keep the kitchen notes on the order for reprints. Saved before the ticket is
       // sent, because sending rewrites the order's items. A failure never holds up the KOT.
-      updateOrderItemNotes(orderId, notes)
+      flushOrderSaves()
+        .then(() => updateOrderItemNotes(orderId, notes))
         .catch((err) => console.error('[KOT] Item notes not saved:', err))
         .finally(sendKot);
     } else {
@@ -2972,6 +3060,8 @@ export default function RestaurantTablesPOSModule({
   // order types price the cart held in the browser. With the tenant switch off the action just runs.
   const billPricingBusyRef = useRef(false);
   const runAfterBillPricing = async (stage, tableId, action) => {
+    // The bill is priced from the server's copy, so the last taps have to be there first.
+    if (hasUnsavedOrders() && !(await flushOrderSaves())) return;
     if (!printConfig?.happyHourEnabled) {
       action();
       return;
@@ -3010,6 +3100,46 @@ export default function RestaurantTablesPOSModule({
   };
   billPricingRef.current = runAfterBillPricing;
   const dineInBillTableId = () => (activeOrderType === 'dine-in' ? activeSelectedTable?.id : null);
+
+  // "Make Bill" on a customer's bill request (QR alert / QR Orders page) opens that table's bill here.
+  const makeBillRequest = location.state?.makeBillTableId || null;
+  const handledBillRequestRef = useRef('');
+  const [billRequestTableId, setBillRequestTableId] = useState(null);
+
+  useEffect(() => {
+    if (isPosRoute || !makeBillRequest || handledBillRequestRef.current === location.key) return;
+    handledBillRequestRef.current = location.key;
+    // A page reload must not open the bill again.
+    window.history.replaceState({ ...window.history.state, usr: {} }, '');
+    // The order may have been accepted on another page a moment ago, so read the floor first.
+    dispatch(fetchRestaurantLiveData()).finally(() => setBillRequestTableId(makeBillRequest));
+  }, [dispatch, isPosRoute, location.key, makeBillRequest]);
+
+  useEffect(() => {
+    if (!billRequestTableId || floorDataLoading || !tables.length) return;
+    setBillRequestTableId(null);
+    const warn = (message) => dispatch(openSnackbar({ open: true, message, variant: 'alert', alert: { color: 'warning' }, close: true }));
+    const table = tables.find((entry) => entry.id === billRequestTableId);
+    if (!table || !canBillSettle) {
+      warn(table ? 'You do not have permission to make bills.' : 'This table was not found.');
+      return;
+    }
+    if (table.splitBillSession) {
+      resumeOrStartSplitBill(table);
+      return;
+    }
+    if (!(confirmedTableOrders[table.id] || []).length) {
+      warn(`Table ${table.name} has no order to bill. Accept its waiting order first.`);
+      return;
+    }
+    const mergedNames = (table.mergedTableNames || []).filter((name) => name && name !== table.name);
+    setSelectedTableId(table.id);
+    setSplitReceiptPayload(null);
+    setPendingKotRedirectTableId(null);
+    frozenMergedTableNamesRef.current = mergedNames;
+    frozenMergedPaxRef.current = mergedNames.length ? Number(table.guestsCurrent) || 0 : 0;
+    billPricingRef.current('open', table.id, () => setPaymentOpen(true));
+  }, [billRequestTableId, floorDataLoading, tables, confirmedTableOrders, canBillSettle, resumeOrStartSplitBill, setSelectedTableId, dispatch]);
 
   const withKotSaved = (action) => (...args) => {
     if (!requestKotSave('send', () => action(...args))) action(...args);
@@ -3062,8 +3192,19 @@ export default function RestaurantTablesPOSModule({
       return;
     }
 
+    // A table just opened is still getting its order number, which the ticket prints.
+    if (activeOrderType === 'dine-in' && hasUnsavedOrders() && !(await flushOrderSaves())) return;
+
     if (activeOrderType !== 'dine-in') {
       confirmActiveKotState();
+    }
+
+    // Separate KOT / BOT: a cart that is not saved yet is known to the server by this reference.
+    let draftKey = activeStandaloneOrder?.ticketDraftKey || '';
+    if (printConfig?.botEnabled && activeOrderType !== 'dine-in' && !draftKey) {
+      draftKey = newDraftKey();
+      const key = draftKey;
+      updateStandaloneOrder(activeOrderType, (order) => ({ ...order, ticketDraftKey: key }));
     }
 
     // Room-service: persist the order to DB on first KOT print so it appears in the pending panel
@@ -3105,6 +3246,7 @@ export default function RestaurantTablesPOSModule({
           })),
           kotPrinted: true,
           status: 'pending',
+          ...(draftKey ? { ticketDraftKey: draftKey } : {}),
           hotelRoomNumber: postedRoom?.room?.roomNumber || '',
           hotelGuestName: postedRoom?.guestName || '',
           hotelBookingId: postedRoom?.bookingId || postedRoom?._id || null,
@@ -3211,6 +3353,26 @@ export default function RestaurantTablesPOSModule({
     });
   };
 
+  // What the server turns into numbered KOT / BOT documents when the open KOT preview is printed.
+  const kotTicketSource = () => {
+    if (!printConfig?.botEnabled || (billReceiptType !== 'kot' && billReceiptType !== 'latest-kot')) return null;
+    if (splitReceiptPayload?.orderIds) return { orderIds: splitReceiptPayload.orderIds.filter(isSavedId), ticketIds: splitReceiptPayload.ticketIds };
+    if (activeOrderType === 'dine-in') {
+      const current = activeCurrentOrder?.id || activeCurrentOrder?._id;
+      const ids = billReceiptType === 'kot' ? [current] : [...activeBillOrders.map((o) => o.id || o._id), current];
+      const orderIds = [...new Set(ids.filter(isSavedId))];
+      return orderIds.length ? { orderIds } : null;
+    }
+    if (!activeStandaloneOrder?.ticketDraftKey) return null;
+    return {
+      draftKey: activeStandaloneOrder.ticketDraftKey,
+      items: serializeOrderItems(activeOrderItems, menuItemsCatalog),
+      orderType: activeOrderType,
+      roomNumber: postedRoom?.room?.roomNumber || '',
+      waiterName: waiters.find((w) => w.id === activeStandaloneOrder.waiter)?.name || ''
+    };
+  };
+
   const handlePrintBill = () => {
     // Same placeholder-table guard as handlePrintKot above (2026-09-16, agent.md) — this entry
     // point had no guard at all, so a dine-in bill printed before a real table was selected leaked
@@ -3229,7 +3391,19 @@ export default function RestaurantTablesPOSModule({
       );
       return;
     }
-    runAfterBillPricing('print', dineInBillTableId(), () => {
+    runAfterBillPricing('print', dineInBillTableId(), async () => {
+      if (separateBarBill && activeOrderType === 'dine-in') {
+        try {
+          const parts = await separateTableBills(dineInBillTableId());
+          if (parts.food.orderIds.length && parts.bar.orderIds.length) {
+            setPaymentOpen(true);
+            return;
+          }
+        } catch (error) {
+          dispatch(openSnackbar({ open: true, message: error?.message || 'Could not prepare the bill', variant: 'alert', alert: { color: 'error' }, close: true }));
+          return;
+        }
+      }
       setSplitReceiptPayload(null);
       setBillReceiptType('bill');
       setPendingKotRedirectTableId(null);
@@ -3692,12 +3866,17 @@ export default function RestaurantTablesPOSModule({
       // stale checked box from this one.
       const sendPref = billSendPrefRef.current;
       billSendPrefRef.current = { sendWhatsapp: false, sendEmail: false, email: '' };
+      let tableStillOpen = false;
+      const saving = generateBill({
+        ...paymentPayload,
+        sendWhatsapp: sendPref.sendWhatsapp,
+        billCopyPrinted: paidReceiptPrintedRef.current
+      });
+      setSelectedTableId(null);
+      navigate('/table', { replace: true, state: {} });
       try {
-        const tx = await generateBill({
-          ...paymentPayload,
-          sendWhatsapp: sendPref.sendWhatsapp,
-          billCopyPrinted: paidReceiptPrintedRef.current
-        });
+        const tx = await saving;
+        tableStillOpen = tx?.tableStillOpen === true;
         if (sendPref.sendEmail && sendPref.email && tx?._id) {
           sendBillEmailById(tx._id, sendPref.email).catch(() => {
             dispatch(openSnackbar({
@@ -3718,13 +3897,17 @@ export default function RestaurantTablesPOSModule({
           open: true,
           message: `Bill was printed but NOT saved (${error?.message || 'checkout failed'}). The table has been kept open — please retry checkout.`,
           variant: 'alert',
+          severity: 'error',
           alert: { color: 'error' },
           close: false
         }));
-        setSelectedTableId(null);
         return;
       }
-      if (completedTableKey) {
+      if (tableStillOpen) {
+        // The other part of this table's bill is still waiting, so its guest details stay.
+        const [paid, waiting] = paymentPayload?.billPart === 'bar' ? ['Bar', 'food'] : ['Food', 'bar'];
+        dispatch(openSnackbar({ open: true, message: `${paid} bill saved. The table stays open for the ${waiting} bill.`, variant: 'alert', alert: { color: 'success' }, close: true }));
+      } else if (completedTableKey) {
         setGuestDetailsByTable((prev) => {
           const next = { ...prev };
           delete next[completedTableKey];
@@ -3736,14 +3919,44 @@ export default function RestaurantTablesPOSModule({
           return next;
         });
       }
-      setSelectedTableId(null);
-      navigate('/table', { replace: true, state: {} });
       return;
     }
 
     handleStandaloneReset(activeOrderType);
     setSelectedTableId(null);
     navigate(backRoute, { replace: true, state: {} });
+  };
+
+  // White Bill and NC close a table the same way: leave at once, and say so if it was refused.
+  const closeDineInTable = async (checkout, billName) => {
+    const completedTableKey = activeDineInTableId || activeSelectedTable?.id;
+    const saving = checkout();
+    setSelectedTableId(null);
+    navigate('/table', { replace: true, state: {} });
+    try {
+      await saving;
+    } catch (error) {
+      dispatch(openSnackbar({
+        open: true,
+        message: `${billName} was printed but NOT saved (${error?.message || 'checkout failed'}). The table has been kept open.`,
+        variant: 'alert',
+        severity: 'error',
+        alert: { color: 'error' },
+        close: false
+      }));
+      return;
+    }
+    if (!completedTableKey) return;
+    setGuestDetailsByTable((prev) => {
+      const next = { ...prev };
+      delete next[completedTableKey];
+      return next;
+    });
+    setPaxConfirmedTableIds((prev) => {
+      const next = { ...prev };
+      delete next[completedTableKey];
+      return next;
+    });
   };
 
   // Fires after a White Bill (price-less verification receipt) is printed from
@@ -3756,22 +3969,7 @@ export default function RestaurantTablesPOSModule({
     setNcTag(null);
 
     if (activeOrderType === 'dine-in') {
-      const completedTableKey = activeDineInTableId || activeSelectedTable?.id;
-      await generateWhiteBillCheckout(billNo, whiteBillRemark);
-      if (completedTableKey) {
-        setGuestDetailsByTable((prev) => {
-          const next = { ...prev };
-          delete next[completedTableKey];
-          return next;
-        });
-        setPaxConfirmedTableIds((prev) => {
-          const next = { ...prev };
-          delete next[completedTableKey];
-          return next;
-        });
-      }
-      setSelectedTableId(null);
-      navigate('/table', { replace: true, state: {} });
+      await closeDineInTable(() => generateWhiteBillCheckout(billNo, whiteBillRemark), 'The White Bill');
       return;
     }
 
@@ -3888,22 +4086,7 @@ export default function RestaurantTablesPOSModule({
     setNcTag(null);
 
     if (activeOrderType === 'dine-in') {
-      const completedTableKey = activeDineInTableId || activeSelectedTable?.id;
-      await generateNcCheckout(billNo, ncReason);
-      if (completedTableKey) {
-        setGuestDetailsByTable((prev) => {
-          const next = { ...prev };
-          delete next[completedTableKey];
-          return next;
-        });
-        setPaxConfirmedTableIds((prev) => {
-          const next = { ...prev };
-          delete next[completedTableKey];
-          return next;
-        });
-      }
-      setSelectedTableId(null);
-      navigate('/table', { replace: true, state: {} });
+      await closeDineInTable(() => generateNcCheckout(billNo, ncReason), 'The NC bill');
       return;
     }
 
@@ -3923,8 +4106,9 @@ export default function RestaurantTablesPOSModule({
     <>
       {/* Split Bill resume loading overlay (2026-08-14) — see resumeOrStartSplitBill's comment.
           Blocks the Order Panel underneath instead of leaving it bare/interactive during the
-          fetch that decides whether to resume the saved split session. */}
-      <Backdrop open={resumingSplitBill} sx={{ zIndex: (theme) => theme.zIndex.modal + 1, color: '#fff' }}>
+          fetch that decides whether to resume the saved split session. unmountOnExit: a hidden spinner left on
+          the page keeps animating and kept the whole screen busy. */}
+      <Backdrop open={resumingSplitBill} unmountOnExit sx={{ zIndex: (theme) => theme.zIndex.modal + 1, color: '#fff' }}>
         <Stack spacing={1.5} alignItems="center">
           <CircularProgress color="inherit" />
           <Typography sx={{ color: '#fff', fontWeight: 600 }}>Resuming Split Bill…</Typography>
@@ -4319,10 +4503,10 @@ export default function RestaurantTablesPOSModule({
         } : {}}
       >
         {isPosRoute ? (
-          <Grid size={{ xs: 12, lg: 8, xl: 8.2 }} sx={{ order: { xs: 2, lg: 1 }, height: { xs: 'auto', lg: '100%' }, maxHeight: { lg: '100%' }, minHeight: 0 }}>
+          <Grid size={{ xs: 12, lg: 8, xl: 8.2 }} sx={{ order: { xs: 2, lg: 1 }, height: { xs: '70vh', lg: '100%' }, maxHeight: { lg: '100%' }, minHeight: { xs: 480, lg: 0 } }}>
             <Box
               sx={{
-                height: { xs: 'auto', lg: '100%' },
+                height: '100%',
                 maxHeight: { lg: '100%' },
                 minHeight: 0,
                 bgcolor: '#FFFFFF',
@@ -4412,6 +4596,9 @@ export default function RestaurantTablesPOSModule({
                 transition: 'padding-top 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
               }}
             >
+              {isWaiterRole && myStaffId ? (
+                <MyTablesBar mine={myTables.length} total={tables.length} onlyMine={showingMyTables} onChange={setOnlyMyTables} />
+              ) : null}
               <TableGrid
                 zoom={tableZoom}
                 frozen={addKotModalOpen}
@@ -4458,10 +4645,11 @@ export default function RestaurantTablesPOSModule({
             flexDirection: 'column',
             width: '100%',
             mx: !isPosRoute && showOrderFlow ? 'auto' : 0,
+            // Stacked below lg, both panels scroll inside, so each needs a height of its own there.
             ...(isPosRoute && {
-              height: { xs: 'auto', lg: '100%' },
+              height: { xs: '75vh', lg: '100%' },
               maxHeight: { lg: '100%' },
-              minHeight: 0
+              minHeight: { xs: 520, lg: 0 }
             })
           }}
         >
@@ -4644,6 +4832,7 @@ export default function RestaurantTablesPOSModule({
                       if (activeOrderType === 'room-service' && roomServiceOrderId) {
                         try { await dispatch(cancelRestaurantOrder({ id: roomServiceOrderId, remark: 'Room service items cleared' })).unwrap(); } catch (_) {}
                       }
+                      discardDraftTickets(activeOrderType);
                       handleStandaloneReset(activeOrderType);
                     }
                   }}
@@ -4762,1190 +4951,1312 @@ export default function RestaurantTablesPOSModule({
       </Grid>
       </Box>
 
-      <CreateOrderDialog
-        open={Boolean(createOrderTarget)}
-        createOrderTarget={createOrderTarget}
-        createOrderTargetName={tables.find((t) => t.id === createOrderTarget)?.name || tables.find((t) => t.id === createOrderTarget)?.code || ''}
-        isEditingExisting={Boolean(tableOrders[createOrderTarget]?.length)}
-        guestInputValue={guestInputValue}
-        waiters={waiters}
-        createOrderWaiter={createOrderWaiter}
-        isCreateOrderValid={isCreateOrderValid}
-        onClose={() => {
-          setGuestDetailsByTable((prev) => {
-            const next = { ...prev };
-            delete next[createOrderTarget];
-            return next;
-          });
-          setCreateOrderTarget(null);
-        }}
-        onGuestDetailsChange={(details) => {
-          if (createOrderTarget) {
-            setGuestDetailsByTable((prev) => ({ ...prev, [createOrderTarget]: details }));
-          }
-        }}
-        onGuestInputChange={handleGuestInputChange}
-        onWaiterChange={setCreateOrderWaiter}
-        onConfirm={() => {
-          if (isCreateOrderValid) {
-            // Clear stale KOT snapshot only when this is genuinely a NEW order — reusing this
-            // dialog to edit Guest Details/Pax on an already-Occupied table (isEditingExisting)
-            // must never wipe that table's already-confirmed/printed KOT tracking state.
-            const isNewOrder = !tableOrders[createOrderTarget]?.length;
-            if (createOrderTarget && isNewOrder) {
-              setPrintedKotSnapshots((prev) => { const next = { ...prev }; delete next[createOrderTarget]; return next; });
-              setPrintedKotKeys((prev) => { const next = { ...prev }; delete next[createOrderTarget]; return next; });
-              setConfirmedOrders((prev) => { const next = { ...prev }; delete next[createOrderTarget]; return next; });
-            }
-            createOrder();
-            setGuestInputValue('2');
+      <FreezeWhenClosed open={Boolean(createOrderTarget)}>
+        <CreateOrderDialog
+          open={Boolean(createOrderTarget)}
+          createOrderTarget={createOrderTarget}
+          createOrderTargetName={tables.find((t) => t.id === createOrderTarget)?.name || tables.find((t) => t.id === createOrderTarget)?.code || ''}
+          isEditingExisting={Boolean(tableOrders[createOrderTarget]?.length)}
+          guestInputValue={guestInputValue}
+          waiters={waiters}
+          createOrderWaiter={createOrderWaiter}
+          isCreateOrderValid={isCreateOrderValid}
+          onClose={() => {
+            setGuestDetailsByTable((prev) => {
+              const next = { ...prev };
+              delete next[createOrderTarget];
+              return next;
+            });
+            setCreateOrderTarget(null);
+          }}
+          onGuestDetailsChange={(details) => {
             if (createOrderTarget) {
-              setPaxConfirmedTableIds((prev) => ({ ...prev, [createOrderTarget]: true }));
+              setGuestDetailsByTable((prev) => ({ ...prev, [createOrderTarget]: details }));
             }
-          }
-        }}
-      />
+          }}
+          onGuestInputChange={handleGuestInputChange}
+          onWaiterChange={setCreateOrderWaiter}
+          onConfirm={() => {
+            if (isCreateOrderValid) {
+              // Clear stale KOT snapshot only when this is genuinely a NEW order — reusing this
+              // dialog to edit Guest Details/Pax on an already-Occupied table (isEditingExisting)
+              // must never wipe that table's already-confirmed/printed KOT tracking state.
+              const isNewOrder = !tableOrders[createOrderTarget]?.length;
+              if (createOrderTarget && isNewOrder) {
+                setPrintedKotSnapshots((prev) => { const next = { ...prev }; delete next[createOrderTarget]; return next; });
+                setPrintedKotKeys((prev) => { const next = { ...prev }; delete next[createOrderTarget]; return next; });
+                setConfirmedOrders((prev) => { const next = { ...prev }; delete next[createOrderTarget]; return next; });
+              }
+              createOrder();
+              setGuestInputValue('2');
+              if (createOrderTarget) {
+                setPaxConfirmedTableIds((prev) => ({ ...prev, [createOrderTarget]: true }));
+              }
+            }
+          }}
+        />
+      </FreezeWhenClosed>
 
-      <CreateTableDialog
-        open={createTableOpen}
-        createTableForm={createTableForm}
-        createTableConflict={createTableConflict}
-        newQuickAreaValue={newQuickArea}
-        quickDiningAreas={quickDiningAreas}
-        quickBarAreas={quickBarAreas}
-        suggestedTableIdentity={suggestedTableIdentity}
-        isCreateTableValid={isCreateTableValid}
-        isCashierTableView={isCashierTableView}
-        onClose={() => setCreateTableOpen(false)}
-        onFieldChange={handleCreateTableFieldChange}
-        onAreaSelect={handleCreateTableAreaSelect}
-        onAddQuickArea={handleAddQuickArea}
-        onRequestDeleteArea={handleRequestDeleteArea}
-        onCreateTable={handleCreateTable}
-        onNewQuickAreaChange={(val) => setNewQuickArea(val)}
-      />
+      <FreezeWhenClosed open={createTableOpen}>
+        <CreateTableDialog
+          open={createTableOpen}
+          createTableForm={createTableForm}
+          createTableConflict={createTableConflict}
+          newQuickAreaValue={newQuickArea}
+          quickDiningAreas={quickDiningAreas}
+          quickBarAreas={quickBarAreas}
+          suggestedTableIdentity={suggestedTableIdentity}
+          isCreateTableValid={isCreateTableValid}
+          isCashierTableView={isCashierTableView}
+          onClose={() => setCreateTableOpen(false)}
+          onFieldChange={handleCreateTableFieldChange}
+          onAreaSelect={handleCreateTableAreaSelect}
+          onAddQuickArea={handleAddQuickArea}
+          onRequestDeleteArea={handleRequestDeleteArea}
+          onCreateTable={handleCreateTable}
+          onNewQuickAreaChange={(val) => setNewQuickArea(val)}
+        />
+      </FreezeWhenClosed>
 
-      <DeleteTableDialog
-        target={deleteTableTarget}
-        onClose={() => setDeleteTableTarget(null)}
-        onConfirm={handleConfirmDeleteTable}
-      />
+      <FreezeWhenClosed open={Boolean(deleteTableTarget)}>
+        <DeleteTableDialog
+          target={deleteTableTarget}
+          onClose={() => setDeleteTableTarget(null)}
+          onConfirm={handleConfirmDeleteTable}
+        />
+      </FreezeWhenClosed>
 
-      <EditTableDialog
-        open={Boolean(editTableTarget)}
-        form={editTableForm}
-        conflict={editTableConflict}
-        isValid={Boolean(isEditTableValid)}
-        onClose={() => setEditTableTarget(null)}
-        onFieldChange={handleEditTableFieldChange}
-        onSave={handleConfirmEditTable}
-      />
+      <FreezeWhenClosed open={Boolean(editTableTarget)}>
+        <EditTableDialog
+          open={Boolean(editTableTarget)}
+          form={editTableForm}
+          conflict={editTableConflict}
+          isValid={Boolean(isEditTableValid)}
+          onClose={() => setEditTableTarget(null)}
+          onFieldChange={handleEditTableFieldChange}
+          onSave={handleConfirmEditTable}
+        />
+      </FreezeWhenClosed>
 
-      <DeleteAreaDialog
-        target={deleteAreaTarget}
-        onClose={() => setDeleteAreaTarget(null)}
-        onConfirm={handleConfirmDeleteArea}
-      />
+      <FreezeWhenClosed open={Boolean(deleteAreaTarget)}>
+        <DeleteAreaDialog
+          target={deleteAreaTarget}
+          onClose={() => setDeleteAreaTarget(null)}
+          onConfirm={handleConfirmDeleteArea}
+        />
+      </FreezeWhenClosed>
 
-      <ReservationDrawer
-        open={Boolean(reservationTarget)}
-        isCashierTableView={isCashierTableView}
-        reservationTable={reservationTable}
-        reservationForm={reservationForm}
-        downMD={downMD}
-        onClose={() => setReservationTarget(null)}
-        onUpdateField={updateReservationField}
-        onSeatNow={(reservationId, guestCount) => { seatReservedTable(reservationId, guestCount); setReservationTarget(null); }}
-        onSaveReservation={() => { if (reservationTarget) createReservation(reservationTarget); }}
-        onCancelReservation={(reservationId) => { if (reservationTarget) cancelReservation(reservationTarget, reservationId); }}
-        onCompleteReservation={(reservationId) => { if (reservationTarget) completeReservation(reservationTarget, reservationId); }}
-      />
+      <FreezeWhenClosed open={Boolean(reservationTarget)}>
+        <ReservationDrawer
+          open={Boolean(reservationTarget)}
+          isCashierTableView={isCashierTableView}
+          reservationTable={reservationTable}
+          reservationForm={reservationForm}
+          downMD={downMD}
+          onClose={() => setReservationTarget(null)}
+          onUpdateField={updateReservationField}
+          onSeatNow={(reservationId, guestCount) => { seatReservedTable(reservationId, guestCount); setReservationTarget(null); }}
+          onSaveReservation={() => { if (reservationTarget) createReservation(reservationTarget); }}
+          onCancelReservation={(reservationId) => { if (reservationTarget) cancelReservation(reservationTarget, reservationId); }}
+          onCompleteReservation={(reservationId) => { if (reservationTarget) completeReservation(reservationTarget, reservationId); }}
+        />
+      </FreezeWhenClosed>
 
-      <SplitBillDialog
-        open={splitConfig.open}
-        tableName={activeSelectedTable?.name || activeSelectedTable?.code || ''}
-        mode={splitConfig.mode}
-        billCount={splitConfig.billCount}
-        splitBills={splitConfig.bills}
-        itemAssignments={splitConfig.itemAssignments}
-        normalizedSplitBills={normalizedSplitBills}
-        activePeopleSplitBills={activePeopleSplitBills}
-        activeItemSplitBills={activeItemSplitBills}
-        normalizedItemAssignments={normalizedItemAssignments}
-        peopleSplitRemaining={peopleSplitRemaining}
-        activeOrderTotal={activeSplitTotal}
-        activeBillingItems={activeBillingItems}
-        activeTaxLabel={activeTaxLabel}
-        activeSplitGst={activeSplitGst}
-        hasHotelModule={hasHotelModule}
-        hotelBookings={splitHotelBookings}
-        loadingHotelBookings={loadingSplitHotelBookings}
-        onClose={closeSplitDialog}
-        onModeChange={(mode) => {
-          if (hasFixedSplitBill && mode !== splitConfig.mode) showSplitWarning('The split type cannot change after a bill is printed or paid.');
-          else updateSplitConfigState({ mode });
-        }}
-        discountReasonMandatory={!!printConfig?.discountReasonMandatory}
-        cardUpiDetailsMandatory={!!printConfig?.cardUpiDetailsMandatory}
-        onBillCountChange={handleSplitBillCountChange}
-        onBillCountBlur={handleSplitBillCountBlur}
-        onUpdateSplitBill={(index, patch) => updateSplitBill(index, patch)}
-        onUpdateItemAssignment={(key, billIndex) => updateSplitItemAssignment(key, billIndex)}
-        onPrintAllSplitBills={() => (splitProblem ? showSplitWarning(splitProblem) : openPrintAllConfirm())}
-        onReprintSplitBills={openReprintConfirm}
-        onMarkSplitBillPaid={(index) => (splitProblem ? showSplitWarning(splitProblem) : handleMarkSplitBillPaid(index))}
-        paidBillIndices={splitPaidBills}
-        printedBillIndices={splitPrintedBills}
-        onCompleteOrder={() => {
-          // A bill's amount can change after it was marked paid, so the payment rows are checked again.
-          const totals = splitConfig.mode === 'items' ? activeItemSplitBills : activePeopleSplitBills;
-          const paymentProblem = totals
-            .map((bill, index) => {
-              if (printConfig?.cardUpiDetailsMandatory && bill.paymentMethod === 'card' && !bill.cardNo?.trim()) return `Bill ${index + 1}: Enter the Card No.`;
-              if (printConfig?.cardUpiDetailsMandatory && bill.paymentMethod === 'upi' && !bill.upiTransactionId?.trim()) return `Bill ${index + 1}: Enter the UPI Transaction ID.`;
-              if (bill.paymentMethod !== 'split') return '';
-              const error = splitLegsError(bill.splitPayments, bill.grandTotalRounded, !!printConfig?.cardUpiDetailsMandatory);
-              return error && `Bill ${index + 1}: ${error}`;
-            })
-            .find(Boolean);
-          if (splitProblem || paymentProblem) showSplitWarning(splitProblem || paymentProblem);
-          else handleCompleteSplitOrder();
-        }}
-        getSplitItemKey={getSplitItemKey}
-        formatCurrency={formatCurrency}
-      />
+      <FreezeWhenClosed open={splitConfig.open}>
+        <SplitBillDialog
+          open={splitConfig.open}
+          tableName={activeSelectedTable?.name || activeSelectedTable?.code || ''}
+          mode={splitConfig.mode}
+          billCount={splitConfig.billCount}
+          splitBills={splitConfig.bills}
+          itemAssignments={splitConfig.itemAssignments}
+          normalizedSplitBills={normalizedSplitBills}
+          activePeopleSplitBills={activePeopleSplitBills}
+          activeItemSplitBills={activeItemSplitBills}
+          normalizedItemAssignments={normalizedItemAssignments}
+          peopleSplitRemaining={peopleSplitRemaining}
+          activeOrderTotal={activeSplitTotal}
+          activeBillingItems={activeBillingItems}
+          activeTaxLabel={activeTaxLabel}
+          activeSplitGst={activeSplitGst}
+          hasHotelModule={hasHotelModule}
+          hotelBookings={splitHotelBookings}
+          loadingHotelBookings={loadingSplitHotelBookings}
+          onClose={closeSplitDialog}
+          onModeChange={(mode) => {
+            if (hasFixedSplitBill && mode !== splitConfig.mode) showSplitWarning('The split type cannot change after a bill is printed or paid.');
+            else updateSplitConfigState({ mode });
+          }}
+          discountReasonMandatory={!!printConfig?.discountReasonMandatory}
+          cardUpiDetailsMandatory={!!printConfig?.cardUpiDetailsMandatory}
+          onBillCountChange={handleSplitBillCountChange}
+          onBillCountBlur={handleSplitBillCountBlur}
+          onUpdateSplitBill={(index, patch) => updateSplitBill(index, patch)}
+          onUpdateItemAssignment={(key, billIndex) => updateSplitItemAssignment(key, billIndex)}
+          onPrintAllSplitBills={() => (splitProblem ? showSplitWarning(splitProblem) : openPrintAllConfirm())}
+          onReprintSplitBills={openReprintConfirm}
+          onMarkSplitBillPaid={(index) => (splitProblem ? showSplitWarning(splitProblem) : handleMarkSplitBillPaid(index))}
+          paidBillIndices={splitPaidBills}
+          printedBillIndices={splitPrintedBills}
+          onCompleteOrder={() => {
+            // A bill's amount can change after it was marked paid, so the payment rows are checked again.
+            const totals = splitConfig.mode === 'items' ? activeItemSplitBills : activePeopleSplitBills;
+            const paymentProblem = totals
+              .map((bill, index) => {
+                if (printConfig?.cardUpiDetailsMandatory && bill.paymentMethod === 'card' && !bill.cardNo?.trim()) return `Bill ${index + 1}: Enter the Card No.`;
+                if (printConfig?.cardUpiDetailsMandatory && bill.paymentMethod === 'upi' && !bill.upiTransactionId?.trim()) return `Bill ${index + 1}: Enter the UPI Transaction ID.`;
+                if (bill.paymentMethod !== 'split') return '';
+                const error = splitLegsError(bill.splitPayments, bill.grandTotalRounded, !!printConfig?.cardUpiDetailsMandatory);
+                return error && `Bill ${index + 1}: ${error}`;
+              })
+              .find(Boolean);
+            if (splitProblem || paymentProblem) showSplitWarning(splitProblem || paymentProblem);
+            else handleCompleteSplitOrder();
+          }}
+          getSplitItemKey={getSplitItemKey}
+          formatCurrency={formatCurrency}
+        />
+      </FreezeWhenClosed>
 
-      <PrintAllSplitBillsDialog
-        open={printAllConfirmOpen}
-        onClose={() => setPrintAllConfirmOpen(false)}
-        pendingBills={printAllPendingBills}
-        onConfirm={handleConfirmPrintAll}
-        printing={printAllPrinting}
-      />
+      <FreezeWhenClosed open={printAllConfirmOpen}>
+        <PrintAllSplitBillsDialog
+          open={printAllConfirmOpen}
+          onClose={() => setPrintAllConfirmOpen(false)}
+          pendingBills={printAllPendingBills}
+          onConfirm={handleConfirmPrintAll}
+          printing={printAllPrinting}
+        />
+      </FreezeWhenClosed>
 
-      <PrintAllSplitBillsDialog
-        mode="reprint"
-        open={reprintConfirmOpen}
-        onClose={() => setReprintConfirmOpen(false)}
-        pendingBills={reprintPendingBills}
-        onConfirm={handleConfirmReprint}
-        printing={reprintPrinting}
-      />
+      <FreezeWhenClosed open={reprintConfirmOpen}>
+        <PrintAllSplitBillsDialog
+          mode="reprint"
+          open={reprintConfirmOpen}
+          onClose={() => setReprintConfirmOpen(false)}
+          pendingBills={reprintPendingBills}
+          onConfirm={handleConfirmReprint}
+          printing={reprintPrinting}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Table Operations Menu Dialog ── */}
-      <TableOperationsMenuDialog
-        tableActionMenuTarget={tableActionMenuTarget}
-        tableOrders={tableActionMenuTarget ? (confirmedTableOrders[tableActionMenuTarget.id] || tableOrders[tableActionMenuTarget.id] || []) : []}
-        onClose={handleTableMenuClose}
-        onAction={handleTableMenuAction}
-        canEditKot={canEditKot}
-        canBillSettle={canBillSettle}
-        // Table Operations Lockdown (2026-09-13, agent.md) — once this table's Final Bill has
-        // been printed, only Super Admin keeps the full menu; everyone else sees Make Bill only.
-        isBillLocked={!!tableActionMenuTarget?.billPrinted && !isSuperAdmin}
-      />
+      <FreezeWhenClosed open={Boolean(tableActionMenuTarget)}>
+        <TableOperationsMenuDialog
+          // The table as it is now, so a bill printed on another device shows here at once.
+          tableActionMenuTarget={tableActionMenuTarget ? tables.find((entry) => entry.id === tableActionMenuTarget.id) || tableActionMenuTarget : null}
+          tableOrders={tableActionMenuTarget ? (confirmedTableOrders[tableActionMenuTarget.id] || tableOrders[tableActionMenuTarget.id] || []) : []}
+          onClose={handleTableMenuClose}
+          onAction={handleTableMenuAction}
+          canEditKot={canEditKot}
+          canBillSettle={canBillSettle}
+          // Table Operations Lockdown (2026-09-13, agent.md) — once this table's Final Bill has
+          // been printed, only Super Admin keeps the full menu; everyone else sees Make Bill only.
+          isBillLocked={!!(tables.find((entry) => entry.id === tableActionMenuTarget?.id) || tableActionMenuTarget)?.billPrinted && !isSuperAdmin}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Add KOT Modal Dialog (Matching Screenshot 2) ── */}
-      <Dialog
-        open={addKotModalOpen}
-        onClose={() => leaveWithKotCheck(closeAddKotModal, true)({ isConfirmed: false })}
-        maxWidth="xl"
-        fullWidth
-        fullScreen={isMobile}
-        slotProps={{
-          backdrop: {
-            sx: {
-              backdropFilter: 'blur(8px)',
-              bgcolor: 'rgba(15, 23, 42, 0.45)',
-              transition: 'all 0.3s ease-in-out'
+      <FreezeWhenClosed open={addKotModalOpen}>
+        <Dialog
+          open={addKotModalOpen}
+          onClose={() => leaveWithKotCheck(closeAddKotModal, true)({ isConfirmed: false })}
+          maxWidth="xl"
+          fullWidth
+          fullScreen={isMobile}
+          slotProps={{
+            backdrop: {
+              sx: {
+                backdropFilter: 'blur(8px)',
+                bgcolor: 'rgba(15, 23, 42, 0.45)',
+                transition: 'all 0.3s ease-in-out'
+              }
             }
-          }
-        }}
-        PaperProps={{
-          sx: {
-            borderRadius: isMobile ? 0 : '24px',
-            bgcolor: '#F8FAFC',
-            p: { xs: 1.5, md: 2.5 },
-            height: isMobile ? '100vh' : '90vh',
-            maxHeight: isMobile ? '100vh' : '90vh',
-            minHeight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-            boxShadow: '0 24px 60px rgba(19, 30, 44, 0.18)',
-            border: '1.5px solid #E2E8F0'
-          }
-        }}
-      >
-        {/* Modal Header */}
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: { xs: 'wrap', md: 'nowrap' },
-            gap: 1.5
+          }}
+          PaperProps={{
+            sx: {
+              borderRadius: isMobile ? 0 : '24px',
+              bgcolor: '#F8FAFC',
+              p: { xs: 1.5, md: 2.5 },
+              height: isMobile ? '100vh' : '90vh',
+              maxHeight: isMobile ? '100vh' : '90vh',
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              boxShadow: '0 24px 60px rgba(19, 30, 44, 0.18)',
+              border: '1.5px solid #E2E8F0'
+            }
           }}
         >
-          {/* Left: Back / Table Title / Dine-in badge / Zone / Subtitle */}
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <IconButton
-              onClick={() => leaveWithKotCheck(closeAddKotModal, true)({ isConfirmed: false })}
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                bgcolor: '#F8FAFC',
-                border: '1.2px solid #E2E8F0',
-                color: '#131E2C',
-                '&:hover': { bgcolor: '#F1F5F9' }
-              }}
-            >
-              <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
+          {/* Modal Header */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: { xs: 'wrap', md: 'nowrap' },
+              gap: 1.5
+            }}
+          >
+            {/* Left: Back / Table Title / Dine-in badge / Zone / Subtitle */}
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <IconButton
+                onClick={() => leaveWithKotCheck(closeAddKotModal, true)({ isConfirmed: false })}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '50%',
+                  bgcolor: '#F8FAFC',
+                  border: '1.2px solid #E2E8F0',
+                  color: '#131E2C',
+                  '&:hover': { bgcolor: '#F1F5F9' }
+                }}
+              >
+                <ArrowBackRoundedIcon sx={{ fontSize: 18 }} />
+              </IconButton>
 
-            <Box>
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                <Typography variant="h3" sx={{ fontWeight: 900, color: '#131E2C', fontSize: { xs: '1.1rem', md: '1.3rem' } }}>
-                  {activeSelectedTable?.name || 'Table Order'}
-                </Typography>
+              <Box>
+                <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
+                  <Typography variant="h3" sx={{ fontWeight: 900, color: '#131E2C', fontSize: { xs: '1.1rem', md: '1.3rem' } }}>
+                    {activeSelectedTable?.name || 'Table Order'}
+                  </Typography>
 
-                <Box
-                  sx={{
-                    px: 1.1,
-                    py: 0.2,
-                    borderRadius: '12px',
-                    bgcolor: '#FFF3EE',
-                    border: '1px solid #FFD5C8',
-                    color: '#DE5A3D',
-                    fontSize: '0.7rem',
-                    fontWeight: 800,
-                    textTransform: 'uppercase'
-                  }}
-                >
-                  🍽️ {getOrderTypeLabel(activeOrderType)}
-                </Box>
-
-                {activeSelectedTable?.area && (
                   <Box
                     sx={{
                       px: 1.1,
                       py: 0.2,
                       borderRadius: '12px',
-                      bgcolor: '#E6F4EA',
-                      border: '1px solid #A7F3D0',
-                      color: '#059669',
+                      bgcolor: '#FFF3EE',
+                      border: '1px solid #FFD5C8',
+                      color: '#DE5A3D',
                       fontSize: '0.7rem',
-                      fontWeight: 800
+                      fontWeight: 800,
+                      textTransform: 'uppercase'
                     }}
                   >
-                    {activeSelectedTable.area}
+                    🍽️ {getOrderTypeLabel(activeOrderType)}
                   </Box>
-                )}
 
-                {/* Sale Type inline picker (2026-11-23) — moved up next to the channel badge, out of
-                    OrderPanel's own separate banner row, per user request. Writes currentOrder.
-                    channelType, same field the dashboard's Sales by Channels groups by. */}
-                {saleTypeMasters.length > 0 && (
-                  <FormControl size="small" sx={{ minWidth: 150 }}>
-                    <Select
-                      displayEmpty
-                      value={activeCurrentOrder?.channelType || ''}
-                      onChange={(e) => setOrderEvent(!!activeCurrentOrder?.isEvent, e.target.value)}
+                  {activeSelectedTable?.area && (
+                    <Box
                       sx={{
-                        bgcolor: 'rgba(99,102,241,0.1)',
+                        px: 1.1,
+                        py: 0.2,
                         borderRadius: '12px',
+                        bgcolor: '#E6F4EA',
+                        border: '1px solid #A7F3D0',
+                        color: '#059669',
                         fontSize: '0.7rem',
-                        fontWeight: 800,
-                        color: '#6366F1',
-                        '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(99,102,241,0.3)' },
-                        '& .MuiSelect-select': { py: 0.4 }
+                        fontWeight: 800
                       }}
                     >
-                      <MenuItem value=""><em>Sale Type</em></MenuItem>
-                      {saleTypeMasters.map((t) => (
-                        <MenuItem key={t._id || t.id || t.name} value={t.name}>{t.name}</MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                )}
-              </Stack>
-              <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600, display: 'block', mt: 0.2 }}>
-                {activeOrderType === 'take-away'
-                  ? 'Take Away Order · Quick Counter Billing'
-                  : activeOrderType === 'delivery'
-                  ? 'Home Delivery Order · Doorstep Dispatch'
-                  : 'Live Table Order · Active Waiter Assigned'}
-              </Typography>
-            </Box>
-          </Stack>
+                      {activeSelectedTable.area}
+                    </Box>
+                  )}
 
-          {happyHourBar}
+                  {/* Sale Type inline picker (2026-11-23) — moved up next to the channel badge, out of
+                      OrderPanel's own separate banner row, per user request. Writes currentOrder.
+                      channelType, same field the dashboard's Sales by Channels groups by. */}
+                  {saleTypeMasters.length > 0 && (
+                    <FormControl size="small" sx={{ minWidth: 150 }}>
+                      <Select
+                        displayEmpty
+                        value={activeCurrentOrder?.channelType || ''}
+                        onChange={(e) => setOrderEvent(!!activeCurrentOrder?.isEvent, e.target.value)}
+                        sx={{
+                          bgcolor: 'rgba(99,102,241,0.1)',
+                          borderRadius: '12px',
+                          fontSize: '0.7rem',
+                          fontWeight: 800,
+                          color: '#6366F1',
+                          '& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(99,102,241,0.3)' },
+                          '& .MuiSelect-select': { py: 0.4 }
+                        }}
+                      >
+                        <MenuItem value=""><em>Sale Type</em></MenuItem>
+                        {saleTypeMasters.map((t) => (
+                          <MenuItem key={t._id || t.id || t.name} value={t.name}>{t.name}</MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+                </Stack>
+                <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600, display: 'block', mt: 0.2 }}>
+                  {activeOrderType === 'take-away'
+                    ? 'Take Away Order · Quick Counter Billing'
+                    : activeOrderType === 'delivery'
+                    ? 'Home Delivery Order · Doorstep Dispatch'
+                    : 'Live Table Order · Active Waiter Assigned'}
+                </Typography>
+              </Box>
+            </Stack>
 
-          {/* Right: StatusChip + Action Icons + View Switcher + PAX Stepper + Close Button */}
-          <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-            {/* Quick Action Icons & Status Chip (StatusChip First on Left, then Buttons) */}
-            {activeOrderType === 'dine-in' && (
-              <Stack direction="row" spacing={1} alignItems="center">
-                {/* Status Chip (1st position) */}
-                <StatusChip status={activeSelectedTable?.status || 'Occupied'} billPrinted={activeSelectedTable?.billPrinted} size="small" />
+            {happyHourBar}
 
-                {/* Guest Details Icon */}
-                <Tooltip title={guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? 'Edit Details' : 'Guest Details'} arrow>
-                  <IconButton
-                    onClick={() => {
-                      const currentKey = activeDineInTableId || activeSelectedTable?.id;
-                      if (currentKey) {
-                        const existingPax = activeCurrentOrder?.guests || activeSelectedTable?.guestsCurrent;
-                        setGuestInputValue(existingPax ? String(existingPax) : '2');
-                        setCreateOrderGuests(existingPax || 2);
-                        setCreateOrderTarget(currentKey);
-                      }
-                    }}
-                    size="small"
-                    sx={{
-                      position: 'relative',
-                      width: 36,
-                      height: 36,
-                      borderRadius: 2.5,
-                      border: '1.5px solid',
-                      borderColor: guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? '#6366f1' : 'rgba(148,163,184,0.35)',
-                      color: guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? '#6366f1' : 'text.secondary',
-                      bgcolor: guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? 'rgba(99,102,241,0.06)' : 'transparent',
-                      '&:hover': { borderColor: '#6366f1', bgcolor: 'rgba(99,102,241,0.08)', color: '#6366f1' }
-                    }}
-                  >
-                    <PersonRoundedIcon sx={{ fontSize: 18 }} />
-                    {guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name && (
-                      <Box sx={{ position: 'absolute', top: 5, right: 5, width: 7, height: 7, borderRadius: '50%', bgcolor: '#22c55e' }} />
-                    )}
-                  </IconButton>
-                </Tooltip>
+            {/* Right: StatusChip + Action Icons + View Switcher + PAX Stepper + Close Button */}
+            <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
+              {/* Quick Action Icons & Status Chip (StatusChip First on Left, then Buttons) */}
+              {activeOrderType === 'dine-in' && (
+                <Stack direction="row" spacing={1} alignItems="center">
+                  {/* Status Chip (1st position) */}
+                  <StatusChip status={activeSelectedTable?.status || 'Occupied'} billPrinted={activeSelectedTable?.billPrinted} size="small" />
 
-                {/* NC (Non-Chargeable) */}
-                {!!printConfig?.ncEnabled && !isWaiterRole && (
-                  <Tooltip title={ncTag ? `NC Tagged ✓ — ${ncTag.reason || 'Non-Chargeable'}` : 'NC — Non-Chargeable'} arrow>
+                  {/* Guest Details Icon */}
+                  <Tooltip title={guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? 'Edit Details' : 'Guest Details'} arrow>
                     <IconButton
                       onClick={() => {
-                        if (ncTag) {
-                          handleClearNcTag();
-                          return;
+                        const currentKey = activeDineInTableId || activeSelectedTable?.id;
+                        if (currentKey) {
+                          const existingPax = activeCurrentOrder?.guests || activeSelectedTable?.guestsCurrent;
+                          setGuestInputValue(existingPax ? String(existingPax) : '2');
+                          setCreateOrderGuests(existingPax || 2);
+                          setCreateOrderTarget(currentKey);
                         }
-                        setNcReason('');
-                        setNcDialogOpen(true);
                       }}
                       size="small"
                       sx={{
+                        position: 'relative',
                         width: 36,
                         height: 36,
                         borderRadius: 2.5,
                         border: '1.5px solid',
-                        ...(ncTag
-                          ? { bgcolor: '#f59e0b', color: '#fff', borderColor: '#f59e0b', '&:hover': { bgcolor: '#d97706', borderColor: '#d97706' } }
-                          : { borderColor: '#f59e0b', color: '#d97706', '&:hover': { bgcolor: 'rgba(245,158,11,0.08)', borderColor: '#f59e0b' } }
-                        )
+                        borderColor: guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? '#6366f1' : 'rgba(148,163,184,0.35)',
+                        color: guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? '#6366f1' : 'text.secondary',
+                        bgcolor: guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name ? 'rgba(99,102,241,0.06)' : 'transparent',
+                        '&:hover': { borderColor: '#6366f1', bgcolor: 'rgba(99,102,241,0.08)', color: '#6366f1' }
                       }}
                     >
-                      <Typography sx={{ fontSize: 12, fontWeight: 800, letterSpacing: -0.5 }}>NC</Typography>
+                      <PersonRoundedIcon sx={{ fontSize: 18 }} />
+                      {guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id]?.name && (
+                        <Box sx={{ position: 'absolute', top: 5, right: 5, width: 7, height: 7, borderRadius: '50%', bgcolor: '#22c55e' }} />
+                      )}
                     </IconButton>
                   </Tooltip>
-                )}
 
-                {/* Hotel Post to Room */}
-                {hasHotelModule && (
-                  <Tooltip title={postedRoom && postedRoom.chargeToRoom !== false ? 'Change Room' : 'Post to Room'} arrow>
-                    <IconButton
-                      onClick={() => setRequestedOrderPanelAction('post-to-room')}
-                      size="small"
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 2.5,
-                        border: '1.5px solid',
-                        ...(postedRoom && postedRoom.chargeToRoom !== false
-                          ? { bgcolor: '#1565c0', color: '#fff', borderColor: '#1565c0', '&:hover': { bgcolor: '#0d47a1', borderColor: '#0d47a1' } }
-                          : { borderColor: '#1565c0', color: '#1565c0', '&:hover': { bgcolor: 'rgba(21,101,192,0.06)', borderColor: '#1565c0' } }
-                        )
-                      }}
-                    >
-                      <HotelRoundedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
-                  </Tooltip>
-                )}
+                  {/* NC (Non-Chargeable) */}
+                  {!!printConfig?.ncEnabled && !isWaiterRole && (
+                    <Tooltip title={ncTag ? `NC Tagged ✓ — ${ncTag.reason || 'Non-Chargeable'}` : 'NC — Non-Chargeable'} arrow>
+                      <IconButton
+                        onClick={() => {
+                          if (ncTag) {
+                            handleClearNcTag();
+                            return;
+                          }
+                          setNcReason('');
+                          setNcDialogOpen(true);
+                        }}
+                        size="small"
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 2.5,
+                          border: '1.5px solid',
+                          ...(ncTag
+                            ? { bgcolor: '#f59e0b', color: '#fff', borderColor: '#f59e0b', '&:hover': { bgcolor: '#d97706', borderColor: '#d97706' } }
+                            : { borderColor: '#f59e0b', color: '#d97706', '&:hover': { bgcolor: 'rgba(245,158,11,0.08)', borderColor: '#f59e0b' } }
+                          )
+                        }}
+                      >
+                        <Typography sx={{ fontSize: 12, fontWeight: 800, letterSpacing: -0.5 }}>NC</Typography>
+                      </IconButton>
+                    </Tooltip>
+                  )}
 
-                {/* In-House Guest */}
-                {hasHotelModule && (
-                  <Tooltip title={postedRoom && postedRoom.chargeToRoom === false ? 'In-House Guest ✓' : 'In-House Guest'} arrow>
-                    <IconButton
-                      onClick={() => setRequestedOrderPanelAction('in-house-guest')}
-                      size="small"
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 2.5,
-                        border: '1.5px solid',
-                        ...(postedRoom && postedRoom.chargeToRoom === false
-                          ? { bgcolor: '#0d9488', color: '#fff', borderColor: '#0d9488', '&:hover': { bgcolor: '#0f766e', borderColor: '#0f766e' } }
-                          : { borderColor: '#0d9488', color: '#0d9488', '&:hover': { bgcolor: 'rgba(13,148,136,0.06)', borderColor: '#0d9488' } }
-                        )
-                      }}
-                    >
-                      <BadgeRoundedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
-                  </Tooltip>
-                )}
+                  {/* Hotel Post to Room */}
+                  {hasHotelModule && (
+                    <Tooltip title={postedRoom && postedRoom.chargeToRoom !== false ? 'Change Room' : 'Post to Room'} arrow>
+                      <IconButton
+                        onClick={() => setRequestedOrderPanelAction('post-to-room')}
+                        size="small"
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 2.5,
+                          border: '1.5px solid',
+                          ...(postedRoom && postedRoom.chargeToRoom !== false
+                            ? { bgcolor: '#1565c0', color: '#fff', borderColor: '#1565c0', '&:hover': { bgcolor: '#0d47a1', borderColor: '#0d47a1' } }
+                            : { borderColor: '#1565c0', color: '#1565c0', '&:hover': { bgcolor: 'rgba(21,101,192,0.06)', borderColor: '#1565c0' } }
+                          )
+                        }}
+                      >
+                        <HotelRoundedIcon sx={{ fontSize: 18 }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
 
-                {/* Staff Discount */}
-                {!!printConfig?.staffDiscountEnabled && (
-                  <Tooltip title={staffDiscountApplied ? 'Staff Discount ✓' : 'Staff Discount'} arrow>
-                    <IconButton
-                      onClick={handleToggleStaffDiscount}
-                      size="small"
-                      sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 2.5,
-                        border: '1.5px solid',
-                        ...(staffDiscountApplied
-                          ? { bgcolor: '#6366f1', color: '#fff', borderColor: '#6366f1', '&:hover': { bgcolor: '#4f46e5', borderColor: '#4f46e5' } }
-                          : { borderColor: '#6366f1', color: '#6366f1', '&:hover': { bgcolor: 'rgba(99,102,241,0.06)', borderColor: '#6366f1' } }
-                        )
-                      }}
-                    >
-                      <DiscountRoundedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
-                  </Tooltip>
-                )}
-              </Stack>
-            )}
+                  {/* In-House Guest */}
+                  {hasHotelModule && (
+                    <Tooltip title={postedRoom && postedRoom.chargeToRoom === false ? 'In-House Guest ✓' : 'In-House Guest'} arrow>
+                      <IconButton
+                        onClick={() => setRequestedOrderPanelAction('in-house-guest')}
+                        size="small"
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 2.5,
+                          border: '1.5px solid',
+                          ...(postedRoom && postedRoom.chargeToRoom === false
+                            ? { bgcolor: '#0d9488', color: '#fff', borderColor: '#0d9488', '&:hover': { bgcolor: '#0f766e', borderColor: '#0f766e' } }
+                            : { borderColor: '#0d9488', color: '#0d9488', '&:hover': { bgcolor: 'rgba(13,148,136,0.06)', borderColor: '#0d9488' } }
+                          )
+                        }}
+                      >
+                        <BadgeRoundedIcon sx={{ fontSize: 18 }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
 
-            {/* View Switcher Toggle (Cards vs Visual Photo) */}
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                p: 0.4,
-                borderRadius: '24px',
-                bgcolor: '#F8FAFC',
-                border: '1px solid #E2E8F0'
-              }}
-            >
-              <Button
-                size="small"
-                variant={menuViewMode === 'cards' ? 'contained' : 'text'}
-                onClick={() => setMenuViewMode('cards')}
-                startIcon={<GridViewRoundedIcon sx={{ fontSize: 16 }} />}
-                sx={{
-                  borderRadius: '20px',
-                  px: 1.5,
-                  py: 0.4,
-                  fontSize: '0.75rem',
-                  fontWeight: 800,
-                  textTransform: 'none',
-                  bgcolor: menuViewMode === 'cards' ? '#DE5A3D' : 'transparent',
-                  color: menuViewMode === 'cards' ? '#FFFFFF' : '#64748B',
-                  minWidth: 'auto',
-                  boxShadow: menuViewMode === 'cards' ? '0 2px 8px rgba(222,90,61,0.25)' : 'none',
-                  '&:hover': { bgcolor: menuViewMode === 'cards' ? '#C8482D' : 'rgba(0,0,0,0.04)' }
-                }}
-              >
-                Cards
-              </Button>
-              <Button
-                size="small"
-                variant={menuViewMode === 'visual' ? 'contained' : 'text'}
-                onClick={() => setMenuViewMode('visual')}
-                startIcon={<PhotoSizeSelectActualRoundedIcon sx={{ fontSize: 16 }} />}
-                sx={{
-                  borderRadius: '20px',
-                  px: 1.5,
-                  py: 0.4,
-                  fontSize: '0.75rem',
-                  fontWeight: 800,
-                  textTransform: 'none',
-                  bgcolor: menuViewMode === 'visual' ? '#DE5A3D' : 'transparent',
-                  color: menuViewMode === 'visual' ? '#FFFFFF' : '#64748B',
-                  minWidth: 'auto',
-                  boxShadow: menuViewMode === 'visual' ? '0 2px 8px rgba(222,90,61,0.25)' : 'none',
-                  '&:hover': { bgcolor: menuViewMode === 'visual' ? '#C8482D' : 'rgba(0,0,0,0.04)' }
-                }}
-              >
-                Visual Photo
-              </Button>
-            </Box>
+                  {/* Staff Discount */}
+                  {!!printConfig?.staffDiscountEnabled && (
+                    <Tooltip title={staffDiscountApplied ? 'Staff Discount ✓' : 'Staff Discount'} arrow>
+                      <IconButton
+                        onClick={handleToggleStaffDiscount}
+                        size="small"
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: 2.5,
+                          border: '1.5px solid',
+                          ...(staffDiscountApplied
+                            ? { bgcolor: '#6366f1', color: '#fff', borderColor: '#6366f1', '&:hover': { bgcolor: '#4f46e5', borderColor: '#4f46e5' } }
+                            : { borderColor: '#6366f1', color: '#6366f1', '&:hover': { bgcolor: 'rgba(99,102,241,0.06)', borderColor: '#6366f1' } }
+                          )
+                        }}
+                      >
+                        <DiscountRoundedIcon sx={{ fontSize: 18 }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </Stack>
+              )}
 
-            {/* Circular Close Button */}
-            <IconButton
-              onClick={() => leaveWithKotCheck(closeAddKotModal, true)({ isConfirmed: false })}
-              sx={{
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                bgcolor: '#F8FAFC',
-                border: '1.2px solid #E2E8F0',
-                color: '#64748B',
-                '&:hover': { bgcolor: '#F1F5F9', color: '#131E2C' }
-              }}
-            >
-              <CloseRoundedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Stack>
-        </Box>
-
-        {/* Modal Body: Left Menu List + Right Order Panel */}
-        <Box sx={{ flexGrow: 1, minHeight: 0, height: '100%', overflow: 'hidden' }}>
-          <Grid container spacing={2.5} sx={{ height: '100%' }}>
-            {/* Left Menu Catalog */}
-            <Grid size={{ xs: 12, lg: 8, xl: 8.2 }} sx={{ height: '100%', minHeight: 0 }}>
+              {/* View Switcher Toggle (Cards vs Visual Photo) */}
               <Box
                 sx={{
-                  height: '100%',
-                  bgcolor: '#FFFFFF',
-                  borderRadius: '20px',
-                  border: '1px solid rgba(148,163,184,0.18)',
-                  boxShadow: '0 4px 18px rgba(15,23,42,0.03)',
-                  p: { xs: 2, md: 2.5 },
                   display: 'flex',
-                  flexDirection: 'column',
-                  overflow: 'hidden'
+                  alignItems: 'center',
+                  p: 0.4,
+                  borderRadius: '24px',
+                  bgcolor: '#F8FAFC',
+                  border: '1px solid #E2E8F0'
                 }}
               >
-                <MenuList
-                  barSubCategories={!!printConfig?.barSubCategoryEnabled}
-                  happyHourLabels={happyHourScreen.labels}
-                  categories={displayMenuCategories}
-                  activeCategory={activeCategory}
-                  onCategoryChange={setActiveCategory}
-                  menuSearch={menuSearch}
-                  onSearchChange={setMenuSearch}
-                  categorySearch={categorySearch}
-                  onCategorySearchChange={setCategorySearch}
-                  items={displayMenuItems}
-                  onAddItem={handleActiveAddItem}
-                  onQuantityChange={handleActiveQuantityChange}
-                  orderItems={activeOrderItems}
-                  onOpenItemClick={() => setOpenItemDialogOpen(true)}
-                  disabled={!selectedTable}
-                  viewMode={menuViewMode}
-                />
+                <Button
+                  size="small"
+                  variant={menuViewMode === 'cards' ? 'contained' : 'text'}
+                  onClick={() => setMenuViewMode('cards')}
+                  startIcon={<GridViewRoundedIcon sx={{ fontSize: 16 }} />}
+                  sx={{
+                    borderRadius: '20px',
+                    px: 1.5,
+                    py: 0.4,
+                    fontSize: '0.75rem',
+                    fontWeight: 800,
+                    textTransform: 'none',
+                    bgcolor: menuViewMode === 'cards' ? '#DE5A3D' : 'transparent',
+                    color: menuViewMode === 'cards' ? '#FFFFFF' : '#64748B',
+                    minWidth: 'auto',
+                    boxShadow: menuViewMode === 'cards' ? '0 2px 8px rgba(222,90,61,0.25)' : 'none',
+                    '&:hover': { bgcolor: menuViewMode === 'cards' ? '#C8482D' : 'rgba(0,0,0,0.04)' }
+                  }}
+                >
+                  Cards
+                </Button>
+                <Button
+                  size="small"
+                  variant={menuViewMode === 'visual' ? 'contained' : 'text'}
+                  onClick={() => setMenuViewMode('visual')}
+                  startIcon={<PhotoSizeSelectActualRoundedIcon sx={{ fontSize: 16 }} />}
+                  sx={{
+                    borderRadius: '20px',
+                    px: 1.5,
+                    py: 0.4,
+                    fontSize: '0.75rem',
+                    fontWeight: 800,
+                    textTransform: 'none',
+                    bgcolor: menuViewMode === 'visual' ? '#DE5A3D' : 'transparent',
+                    color: menuViewMode === 'visual' ? '#FFFFFF' : '#64748B',
+                    minWidth: 'auto',
+                    boxShadow: menuViewMode === 'visual' ? '0 2px 8px rgba(222,90,61,0.25)' : 'none',
+                    '&:hover': { bgcolor: menuViewMode === 'visual' ? '#C8482D' : 'rgba(0,0,0,0.04)' }
+                  }}
+                >
+                  Visual Photo
+                </Button>
               </Box>
-            </Grid>
 
-            {/* Right Order Panel */}
-            <Grid size={{ xs: 12, lg: 4, xl: 3.8 }} sx={{ height: '100%', minHeight: 0 }}>
-              <OrderPanel
-                hideTableSection={true}
-                selectedTable={activeSelectedTable}
-                canBillSettle={canBillSettle}
-                currentOrder={activeCurrentOrder}
-                currentTime={currentTime}
-                orderItems={activeOrderItems}
-                freeHints={freeHints}
-                onAddFree={handleActiveAddFree}
-                orderTotal={activeOrderTotal}
-                onQuantityChange={handleActiveQuantityChange}
-                onAddItemToOrder={handleKotOrderAddItem}
-                onQuantityChangeForOrder={handleKotOrderQuantityChange}
-                onTransferSingleItem={handleTransferSingleItemFromOrder}
-                onAssignGuests={assignGuests}
-                onSetEvent={setOrderEvent}
-                paxConfirmed={Boolean(activeSelectedTable?.id && paxConfirmedTableIds[activeSelectedTable.id]) || hasKotSentForActiveTable}
-                onPaxConfirmed={() => {
-                  if (activeSelectedTable?.id) {
-                    setPaxConfirmedTableIds((prev) => ({ ...prev, [activeSelectedTable.id]: true }));
+              {/* Circular Close Button */}
+              <IconButton
+                onClick={() => leaveWithKotCheck(closeAddKotModal, true)({ isConfirmed: false })}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '50%',
+                  bgcolor: '#F8FAFC',
+                  border: '1.2px solid #E2E8F0',
+                  color: '#64748B',
+                  '&:hover': { bgcolor: '#F1F5F9', color: '#131E2C' }
+                }}
+              >
+                <CloseRoundedIcon sx={{ fontSize: 18 }} />
+              </IconButton>
+            </Stack>
+          </Box>
+
+          {/* Modal Body: Left Menu List + Right Order Panel */}
+          {/* Below lg the order panel sits under the menu and the body scrolls to reach it. */}
+          <Box sx={{ flexGrow: 1, minHeight: 0, height: '100%', overflow: { xs: 'auto', lg: 'hidden' } }}>
+            <Grid container spacing={2.5} sx={{ height: { lg: '100%' } }}>
+              {/* Left Menu Catalog */}
+              <Grid size={{ xs: 12, lg: 8, xl: 8.2 }} sx={{ height: { xs: '60vh', lg: '100%' }, minHeight: { xs: 380, lg: 0 } }}>
+                <Box
+                  sx={{
+                    height: '100%',
+                    bgcolor: '#FFFFFF',
+                    borderRadius: '20px',
+                    border: '1px solid rgba(148,163,184,0.18)',
+                    boxShadow: '0 4px 18px rgba(15,23,42,0.03)',
+                    p: { xs: 2, md: 2.5 },
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden'
+                  }}
+                >
+                  <MenuList
+                    barSubCategories={!!printConfig?.barSubCategoryEnabled}
+                    happyHourLabels={happyHourScreen.labels}
+                    categories={displayMenuCategories}
+                    activeCategory={activeCategory}
+                    onCategoryChange={setActiveCategory}
+                    menuSearch={menuSearch}
+                    onSearchChange={setMenuSearch}
+                    categorySearch={categorySearch}
+                    onCategorySearchChange={setCategorySearch}
+                    items={displayMenuItems}
+                    onAddItem={handleActiveAddItem}
+                    onQuantityChange={handleActiveQuantityChange}
+                    orderItems={activeOrderItems}
+                    onOpenItemClick={() => setOpenItemDialogOpen(true)}
+                    disabled={!selectedTable}
+                    viewMode={menuViewMode}
+                  />
+                </Box>
+              </Grid>
+
+              {/* Right Order Panel */}
+              <Grid size={{ xs: 12, lg: 4, xl: 3.8 }} sx={{ height: { xs: '75vh', lg: '100%' }, minHeight: { xs: 480, lg: 0 } }}>
+                <OrderPanel
+                  hideTableSection={true}
+                  selectedTable={activeSelectedTable}
+                  canBillSettle={canBillSettle}
+                  currentOrder={activeCurrentOrder}
+                  currentTime={currentTime}
+                  orderItems={activeOrderItems}
+                  freeHints={freeHints}
+                  onAddFree={handleActiveAddFree}
+                  orderTotal={activeOrderTotal}
+                  onQuantityChange={handleActiveQuantityChange}
+                  onAddItemToOrder={handleKotOrderAddItem}
+                  onQuantityChangeForOrder={handleKotOrderQuantityChange}
+                  onTransferSingleItem={handleTransferSingleItemFromOrder}
+                  onAssignGuests={assignGuests}
+                  onSetEvent={setOrderEvent}
+                  paxConfirmed={Boolean(activeSelectedTable?.id && paxConfirmedTableIds[activeSelectedTable.id]) || hasKotSentForActiveTable}
+                  onPaxConfirmed={() => {
+                    if (activeSelectedTable?.id) {
+                      setPaxConfirmedTableIds((prev) => ({ ...prev, [activeSelectedTable.id]: true }));
+                    }
+                  }}
+                  onClearItems={() => {
+                    setConfirmedOrders((prev) => ({ ...prev, [activeKitchenKey]: false }));
+                    setKotEnabledKeys((prev) => ({ ...prev, [activeKitchenKey]: false }));
+                    setPrintedKotKeys((prev) => ({ ...prev, [activeKitchenKey]: false }));
+                    setPrintedKotSnapshots((prev) => ({ ...prev, [activeKitchenKey]: [] }));
+                    if (activeOrderType === 'dine-in') clearOrderItems();
+                    else {
+                      discardDraftTickets(activeOrderType);
+                      handleStandaloneReset(activeOrderType);
+                    }
+                  }}
+                  onOpenPos={() => navigate('/pos', { state: { selectedTableId: activeDineInTableId } })}
+                  onBack={(opts) => leaveWithKotCheck(closeAddKotModal, true)(opts)}
+                  onCancelItem={handleCancelOrderItem}
+                  onCancelSingleItem={handleCancelSingleItemFromOrder}
+                  onTransferItem={handleTransferOrderItem}
+                  onMergeTable={mergeSelectedTableWith}
+                  onTransferKot={transferSelectedTableTo}
+                  onPrintKot={withKotSaved(handlePrintKot)}
+                    onBeforeSendKot={(proceed) => requestKotSave('send', proceed, () => {})}
+                  onConfirmItems={async (...args) => {
+                    await handleConfirmItems(...args);
+                  }}
+                  isKOTEnabled={activeOrderItems.length > 0 && isCurrentKotConfirmed}
+                  canTransferKot={hasPrintedKotForActiveOrder}
+                  onAddItem={handleActiveAddItem}
+                  onOpenItemClick={() => setOpenItemDialogOpen(true)}
+                  onOpenSplit={() => runAfterBillPricing('open', dineInBillTableId(), withKotSaved(() =>
+                    updateSplitConfigState({
+                      open: true,
+                      mode: 'people',
+                      billCount: 1,
+                      splitBills: [],
+                      itemAssignments: {}
+                    })
+                  ))}
+                  onOpenBill={withKotSaved(handlePrintBill)}
+                  onGenerateBill={withKotSaved(() => {
+                    frozenMergedTableNamesRef.current = activeMergedTableNames;
+                    frozenMergedPaxRef.current = liveMergedPax;
+                    runAfterBillPricing('open', dineInBillTableId(), () => setPaymentOpen(true));
+                  })}
+                  onUpdateNotes={handleActiveNotesUpdate}
+                  initialGuestDetails={guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id] || null}
+                  onGuestDetailsChange={(details) => {
+                    const key = activeDineInTableId || activeSelectedTable?.id;
+                    if (key) setGuestDetailsByTable((prev) => ({ ...prev, [key]: details }));
+                  }}
+                  showOpenPosAction={false}
+                  showTransferAction={activeOrderType === 'dine-in' && !isWaiterRole && Boolean(activeDineInTableId)}
+                  showBackAction={false}
+                  isWaiterRole={isWaiterRole}
+                  splitPreview={activeSplitPreview}
+                  tables={tables}
+                  activeMenuCategory={panelMenuCategory}
+                  kitchenStatus={tableStatuses[activeKitchenKey] || 'pending'}
+                  onUpdateWaiter={handleActiveWaiterUpdate}
+                  showPaymentSection={showPaymentSection && Boolean(confirmedTableOrders[activeDineInTableId]?.length)}
+                  cashierTableView={false}
+                  onStatusChange={(newStatus, orderType) =>
+                    handleTableStatusChange(activeKitchenKey, newStatus, activeOrderItems, orderType, activeCurrentOrder)
                   }
-                }}
-                onClearItems={() => {
-                  setConfirmedOrders((prev) => ({ ...prev, [activeKitchenKey]: false }));
-                  setKotEnabledKeys((prev) => ({ ...prev, [activeKitchenKey]: false }));
-                  setPrintedKotKeys((prev) => ({ ...prev, [activeKitchenKey]: false }));
-                  setPrintedKotSnapshots((prev) => ({ ...prev, [activeKitchenKey]: [] }));
-                  if (activeOrderType === 'dine-in') clearOrderItems();
-                  else handleStandaloneReset(activeOrderType);
-                }}
-                onOpenPos={() => navigate('/pos', { state: { selectedTableId: activeDineInTableId } })}
-                onBack={(opts) => leaveWithKotCheck(closeAddKotModal, true)(opts)}
-                onCancelItem={handleCancelOrderItem}
-                onCancelSingleItem={handleCancelSingleItemFromOrder}
-                onTransferItem={handleTransferOrderItem}
-                onMergeTable={mergeSelectedTableWith}
-                onTransferKot={transferSelectedTableTo}
-                onPrintKot={withKotSaved(handlePrintKot)}
-                  onBeforeSendKot={(proceed) => requestKotSave('send', proceed, () => {})}
-                onConfirmItems={async (...args) => {
-                  await handleConfirmItems(...args);
-                }}
-                isKOTEnabled={activeOrderItems.length > 0 && isCurrentKotConfirmed}
-                canTransferKot={hasPrintedKotForActiveOrder}
-                onAddItem={handleActiveAddItem}
-                onOpenItemClick={() => setOpenItemDialogOpen(true)}
-                onOpenSplit={() => runAfterBillPricing('open', dineInBillTableId(), withKotSaved(() =>
-                  updateSplitConfigState({
-                    open: true,
-                    mode: 'people',
-                    billCount: 1,
-                    splitBills: [],
-                    itemAssignments: {}
-                  })
-                ))}
-                onOpenBill={withKotSaved(handlePrintBill)}
-                onGenerateBill={withKotSaved(() => {
-                  frozenMergedTableNamesRef.current = activeMergedTableNames;
-                  frozenMergedPaxRef.current = liveMergedPax;
-                  runAfterBillPricing('open', dineInBillTableId(), () => setPaymentOpen(true));
-                })}
-                onUpdateNotes={handleActiveNotesUpdate}
-                initialGuestDetails={guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id] || null}
-                onGuestDetailsChange={(details) => {
-                  const key = activeDineInTableId || activeSelectedTable?.id;
-                  if (key) setGuestDetailsByTable((prev) => ({ ...prev, [key]: details }));
-                }}
-                showOpenPosAction={false}
-                showTransferAction={activeOrderType === 'dine-in' && !isWaiterRole && Boolean(activeDineInTableId)}
-                showBackAction={false}
-                isWaiterRole={isWaiterRole}
-                splitPreview={activeSplitPreview}
-                tables={tables}
-                activeMenuCategory={panelMenuCategory}
-                kitchenStatus={tableStatuses[activeKitchenKey] || 'pending'}
-                onUpdateWaiter={handleActiveWaiterUpdate}
-                showPaymentSection={showPaymentSection && Boolean(confirmedTableOrders[activeDineInTableId]?.length)}
-                cashierTableView={false}
-                onStatusChange={(newStatus, orderType) =>
-                  handleTableStatusChange(activeKitchenKey, newStatus, activeOrderItems, orderType, activeCurrentOrder)
-                }
-                orderType={activeOrderType}
-                onOrderTypeChange={handleOrderTypeChange}
-                hideOrderTypeSelector={true}
-                showBillingSummary={showBillingSummary}
-                posDineInTables={posDineInTables}
-                onSelectPosTable={handlePosTableSelect}
-                showWaiterSection={false}
-                waiterView={false}
-                waiters={waiters}
-                waiterDisplayFallback={activeAssignedWaiter}
-                lockWaiterSelection={false}
-                menuItemsCatalog={menuItemsCatalog}
-                quickAddItems={displayMenuItems}
-                mergeableTables={mergeableTables}
-                transferableTables={transferableTables}
-                openedFromTableFlow={true}
-                requestedAction={requestedOrderPanelAction}
-                onRequestedActionHandled={handleOrderPanelActionHandled}
-                existingOrders={activeDineInTableId ? confirmedTableOrders[activeDineInTableId] || [] : []}
-                cancelledOrders={activeDineInTableId ? cancelledKotsHistory[activeDineInTableId] || [] : []}
-                onCopyKot={handleActiveCopyKot}
-                onPostToRoom={Array.isArray(modules) && modules.includes('hotel') ? handleTablePostToRoom : null}
-                postedRoom={postedRoom}
-                onClearRoomTag={() => setPostedRoom(null)}
-                roomServicePax={1}
-                ncTag={ncTag}
-                onTagNc={!isWaiterRole ? handleTagNc : null}
-                onClearNcTag={handleClearNcTag}
-                onToggleStaffDiscount={handleToggleStaffDiscount}
-                staffDiscountApplied={staffDiscountApplied}
-              />
+                  orderType={activeOrderType}
+                  onOrderTypeChange={handleOrderTypeChange}
+                  hideOrderTypeSelector={true}
+                  showBillingSummary={showBillingSummary}
+                  posDineInTables={posDineInTables}
+                  onSelectPosTable={handlePosTableSelect}
+                  showWaiterSection={false}
+                  waiterView={false}
+                  waiters={waiters}
+                  waiterDisplayFallback={activeAssignedWaiter}
+                  lockWaiterSelection={false}
+                  menuItemsCatalog={menuItemsCatalog}
+                  quickAddItems={displayMenuItems}
+                  mergeableTables={mergeableTables}
+                  transferableTables={transferableTables}
+                  openedFromTableFlow={true}
+                  requestedAction={requestedOrderPanelAction}
+                  onRequestedActionHandled={handleOrderPanelActionHandled}
+                  existingOrders={activeDineInTableId ? confirmedTableOrders[activeDineInTableId] || [] : []}
+                  cancelledOrders={activeDineInTableId ? cancelledKotsHistory[activeDineInTableId] || [] : []}
+                  onCopyKot={handleActiveCopyKot}
+                  onPostToRoom={Array.isArray(modules) && modules.includes('hotel') ? handleTablePostToRoom : null}
+                  postedRoom={postedRoom}
+                  onClearRoomTag={() => setPostedRoom(null)}
+                  roomServicePax={1}
+                  ncTag={ncTag}
+                  onTagNc={!isWaiterRole ? handleTagNc : null}
+                  onClearNcTag={handleClearNcTag}
+                  onToggleStaffDiscount={handleToggleStaffDiscount}
+                  staffDiscountApplied={staffDiscountApplied}
+                />
+              </Grid>
             </Grid>
-          </Grid>
-        </Box>
-      </Dialog>
+          </Box>
+        </Dialog>
+      </FreezeWhenClosed>
 
 
 
-      <KotRemarkDialog mode={kotSaveRequest?.mode || null} onSave={confirmKotSave} onDiscard={rejectKotSave} onClose={closeKotSaveRequest} />
+      <FreezeWhenClosed open={Boolean(kotSaveRequest?.mode)}>
+        <KotRemarkDialog mode={kotSaveRequest?.mode || null} onSave={confirmKotSave} onDiscard={rejectKotSave} onClose={closeKotSaveRequest} />
+      </FreezeWhenClosed>
 
-      <EditKotDialog
-        open={editKotDialogOpen}
-        tableId={editKotTableId}
-        tables={tables}
-        tableOrders={confirmedTableOrders}
-        menuItemsCatalog={menuItemsCatalog}
-        onClose={() => {
-          setEditKotDialogOpen(false);
-          setEditKotTableId(null);
-        }}
-        onSelectOrder={(orderId) => {
-          setSelectedOrderId(orderId);
-          setDirectEditOrderId(orderId);
-          setSelectedTableId(editKotTableId);
-          setEditKotDialogOpen(false);
-          setAddKotModalOpen(true);
-        }}
-      />
+      <FreezeWhenClosed open={editKotDialogOpen}>
+        <EditKotDialog
+          open={editKotDialogOpen}
+          tableId={editKotTableId}
+          tables={tables}
+          tableOrders={confirmedTableOrders}
+          menuItemsCatalog={menuItemsCatalog}
+          onClose={() => {
+            setEditKotDialogOpen(false);
+            setEditKotTableId(null);
+          }}
+          onSelectOrder={(orderId) => {
+            setSelectedOrderId(orderId);
+            setDirectEditOrderId(orderId);
+            setSelectedTableId(editKotTableId);
+            setEditKotDialogOpen(false);
+            setAddKotModalOpen(true);
+          }}
+        />
+      </FreezeWhenClosed>
 
-      <TransferKotDialog
-        open={transferKotOpen}
-        onClose={() => {
-          setTransferKotOpen(false);
-          setTransferKotTableId(null);
-        }}
-        selectedTable={tables.find((t) => (t.id || t._id) === transferKotTableId) || null}
-        existingOrders={confirmedTableOrders[transferKotTableId] || []}
-        transferableTables={sameKindTransferTargets(
-          tables.find((t) => (t.id || t._id) === transferKotTableId),
-          tables.filter((t) => (t.id || t._id) !== transferKotTableId)
-        )}
-        menuItemsCatalog={menuItemsCatalog}
-        onAddItemToOrder={handleKotOrderAddItem}
-        onQuantityChangeForOrder={handleKotOrderQuantityChange}
-        // Wiring bug fix (2026-09-23) — this was bound to handleCancelSingleItemFromOrder, whose
-        // real signature is (orderId, itemId, reason, options). TransferKotDialog.jsx calls this
-        // prop as onTransferSingleItem(orderId, itemId, targetTableId) — the target table's raw
-        // ObjectId was silently landing in the `reason` param, so every "transfer" actually
-        // cancelled the item (with the destination table's ID printed as the cancellation
-        // reason) and never created anything on the destination table.
-        onTransferSingleItem={handleTransferSingleItemFromOrder}
-        onTransfer={async (targetId, oid) => {
-          await transferSelectedTableTo(targetId, oid || null, transferKotTableId);
-          setTransferKotOpen(false);
-          setTransferKotTableId(null);
-        }}
-      />
+      <FreezeWhenClosed open={transferKotOpen}>
+        <TransferKotDialog
+          open={transferKotOpen}
+          onClose={() => {
+            setTransferKotOpen(false);
+            setTransferKotTableId(null);
+          }}
+          selectedTable={tables.find((t) => (t.id || t._id) === transferKotTableId) || null}
+          existingOrders={confirmedTableOrders[transferKotTableId] || []}
+          transferableTables={sameKindTransferTargets(
+            tables.find((t) => (t.id || t._id) === transferKotTableId),
+            tables.filter((t) => (t.id || t._id) !== transferKotTableId)
+          )}
+          menuItemsCatalog={menuItemsCatalog}
+          onAddItemToOrder={handleKotOrderAddItem}
+          onQuantityChangeForOrder={handleKotOrderQuantityChange}
+          // Wiring bug fix (2026-09-23) — this was bound to handleCancelSingleItemFromOrder, whose
+          // real signature is (orderId, itemId, reason, options). TransferKotDialog.jsx calls this
+          // prop as onTransferSingleItem(orderId, itemId, targetTableId) — the target table's raw
+          // ObjectId was silently landing in the `reason` param, so every "transfer" actually
+          // cancelled the item (with the destination table's ID printed as the cancellation
+          // reason) and never created anything on the destination table.
+          onTransferSingleItem={handleTransferSingleItemFromOrder}
+          onTransfer={async (targetId, oid) => {
+            await transferSelectedTableTo(targetId, oid || null, transferKotTableId);
+            setTransferKotOpen(false);
+            setTransferKotTableId(null);
+          }}
+        />
+      </FreezeWhenClosed>
 
-      <TransferTableDialog
-        open={transferTableOpen}
-        onClose={() => {
-          setTransferTableOpen(false);
-          setTransferTableId(null);
-        }}
-        selectedTable={tables.find((t) => (t.id || t._id) === transferTableId) || null}
-        transferableTables={sameKindTransferTargets(
-          tables.find((t) => (t.id || t._id) === transferTableId),
-          tables.filter((t) => (t.id || t._id) !== transferTableId)
-        )}
-        onTransfer={async (targetId) => {
-          await transferSelectedTableTo(targetId, null, transferTableId);
-          setTransferTableOpen(false);
-          setTransferTableId(null);
-        }}
-      />
+      <FreezeWhenClosed open={transferTableOpen}>
+        <TransferTableDialog
+          open={transferTableOpen}
+          onClose={() => {
+            setTransferTableOpen(false);
+            setTransferTableId(null);
+          }}
+          selectedTable={tables.find((t) => (t.id || t._id) === transferTableId) || null}
+          transferableTables={sameKindTransferTargets(
+            tables.find((t) => (t.id || t._id) === transferTableId),
+            tables.filter((t) => (t.id || t._id) !== transferTableId)
+          )}
+          onTransfer={async (targetId) => {
+            await transferSelectedTableTo(targetId, null, transferTableId);
+            setTransferTableOpen(false);
+            setTransferTableId(null);
+          }}
+        />
+      </FreezeWhenClosed>
 
-      <MergeTableDialog
-        open={mergeTableOpen}
-        onClose={() => {
-          setMergeTableOpen(false);
-          setMergeTableId(null);
-        }}
-        selectedTable={tables.find((t) => (t.id || t._id) === mergeTableId) || null}
-        mergeableTables={tables.filter(
-          (t) => (t.id || t._id) !== mergeTableId && !t.splitBillSession && !t.billPrinted && (t.status === 'Occupied' || Boolean(tableOrders[t.id || t._id]?.length))
-        )}
-        onMerge={async (targetId) => {
-          await mergeSelectedTableWith(targetId, mergeTableId);
-          setMergeTableOpen(false);
-          setMergeTableId(null);
-        }}
-      />
+      <FreezeWhenClosed open={mergeTableOpen}>
+        <MergeTableDialog
+          open={mergeTableOpen}
+          onClose={() => {
+            setMergeTableOpen(false);
+            setMergeTableId(null);
+          }}
+          selectedTable={tables.find((t) => (t.id || t._id) === mergeTableId) || null}
+          mergeableTables={tables.filter(
+            (t) => (t.id || t._id) !== mergeTableId && !t.splitBillSession && !t.billPrinted && (t.status === 'Occupied' || Boolean(tableOrders[t.id || t._id]?.length))
+          )}
+          onMerge={async (targetId) => {
+            await mergeSelectedTableWith(targetId, mergeTableId);
+            setMergeTableOpen(false);
+            setMergeTableId(null);
+          }}
+        />
+      </FreezeWhenClosed>
 
-      <PrintKotDialog
-        open={printKotOpen}
-        tableId={printKotTableId}
-        tableOrders={confirmedTableOrders}
-        menuItemsCatalog={menuItemsCatalog}
-        printStationsCatalog={printStationsCatalog}
-        tables={tables}
-        onClose={() => { setPrintKotOpen(false); setPrintKotTableId(null); }}
-        onPrintSingle={(order) => {
-          // Same placeholder guard family as handlePrintKot/handlePrintBill (2026-09-16, agent.md)
-          // — PrintKotDialog.jsx's getOrderTable() can legitimately come back without a table
-          // (order-number regex didn't match any known table code/name AND its own currentTable
-          // lookup missed), and without this check the dialog below would silently fall back to
-          // activeSelectedTable (via `table={splitReceiptPayload?.table || activeSelectedTable}`),
-          // which is semantically wrong here — that fallback means "no table chosen in the main
-          // panel," not "this specific reprint's table."
-          if (!order.tableObj?.id) {
-            dispatch(
-              openSnackbar({
-                open: true,
-                message: 'Could not resolve this order\'s table — try again from the floor view.',
-                variant: 'alert',
-                alert: { color: 'warning' },
-                severity: 'warning',
-                close: true
-              })
-            );
-            return;
-          }
-          setSplitReceiptPayload({ orderItems: order.formattedItems, table: order.tableObj, orderNo: order.orderNo });
-          setBillReceiptType('latest-kot');
-          setBillOpen(true);
-        }}
-      />
-
-      <CancelKotDialog
-        open={cancelKotOpen}
-        tableId={cancelKotTableId}
-        tableOrders={confirmedTableOrders}
-        menuItemsCatalog={menuItemsCatalog}
-        tables={tables}
-        onAddItemToOrder={handleKotOrderAddItem}
-        onQuantityChangeForOrder={handleKotOrderQuantityChange}
-        onCancelSingleItem={handleCancelSingleItemFromOrder}
-        onClose={() => { setCancelKotOpen(false); setCancelKotTableId(null); }}
-        onConfirmCancel={async (orderId, tid, remark) => {
-          if (orderId && tid) {
-            const cancelledOrder = (tableOrders[tid] || []).find((o) => (o.id || o._id) === orderId);
-            if (cancelledOrder && (cancelledOrder.items || []).length > 0) {
-              setCancelledKotsHistory((prev) => ({
-                ...prev,
-                [tid]: [...(prev[tid] || []), { ...cancelledOrder, _cancelledAt: Date.now() }]
-              }));
+      <FreezeWhenClosed open={printKotOpen}>
+        <PrintKotDialog
+          open={printKotOpen}
+          tableId={printKotTableId}
+          tableOrders={confirmedTableOrders}
+          menuItemsCatalog={menuItemsCatalog}
+          printStationsCatalog={printStationsCatalog}
+          tables={tables}
+          onClose={() => { setPrintKotOpen(false); setPrintKotTableId(null); }}
+          onPrintSingle={(order) => {
+            // Same placeholder guard family as handlePrintKot/handlePrintBill (2026-09-16, agent.md)
+            // — PrintKotDialog.jsx's getOrderTable() can legitimately come back without a table
+            // (order-number regex didn't match any known table code/name AND its own currentTable
+            // lookup missed), and without this check the dialog below would silently fall back to
+            // activeSelectedTable (via `table={splitReceiptPayload?.table || activeSelectedTable}`),
+            // which is semantically wrong here — that fallback means "no table chosen in the main
+            // panel," not "this specific reprint's table."
+            if (!order.tableObj?.id) {
+              dispatch(
+                openSnackbar({
+                  open: true,
+                  message: 'Could not resolve this order\'s table — try again from the floor view.',
+                  variant: 'alert',
+                  alert: { color: 'warning' },
+                  severity: 'warning',
+                  close: true
+                })
+              );
+              return;
             }
-            await cancelKotWithRemark(orderId, tid, remark);
-            // Whole-KOT cancel notice (agent.md, 2026-10-30) — gated by the same tenant-level
-            // printConfig.cancelKotPrintEnabled master switch as the single-item cancel path
-            // above (handleCancelOrderItem). Previously this never printed anything at all.
-            // One notice per still-active item, reusing the same slip builder as item-level
-            // cancel instead of a new KOT-level template.
-            if ((printConfig?.cancelKotPrintEnabled ?? true) && cancelledOrder) {
-              const cancelledTable = tables.find((t) => String(t.id || t._id) === String(tid));
-              const now = new Date();
-              deriveOrderItemsView(cancelledOrder, menuItemsCatalog, printStationsCatalog)
-                .filter((it) => it.status !== 'cancelled')
-                .forEach((it) => {
-                  printCancelledItemNotice({
-                    kotStation: it.kotStation,
-                    tableName: cancelledTable?.name || '',
-                    orderNoLabel: cancelledOrder?.orderNo || '',
-                    itemName: it?.name || '',
-                    quantity: it?.quantity || 1,
-                    reason: remark,
-                    cancelledBy: user?.name || '',
-                    dateStr: now.toLocaleDateString('en-IN'),
-                    timeStr: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
-                    restaurant: withAbsoluteLogo(printConfig) || undefined,
+            setSplitReceiptPayload({ orderItems: order.formattedItems, table: order.tableObj, orderNo: order.orderNo, orderIds: order.orderIds, ticketIds: order.ticketIds });
+            setBillReceiptType('latest-kot');
+            setBillOpen(true);
+          }}
+        />
+      </FreezeWhenClosed>
+
+      <FreezeWhenClosed open={cancelKotOpen}>
+        <CancelKotDialog
+          open={cancelKotOpen}
+          tableId={cancelKotTableId}
+          tableOrders={confirmedTableOrders}
+          menuItemsCatalog={menuItemsCatalog}
+          tables={tables}
+          onAddItemToOrder={handleKotOrderAddItem}
+          onQuantityChangeForOrder={handleKotOrderQuantityChange}
+          onCancelSingleItem={handleCancelSingleItemFromOrder}
+          onClose={() => { setCancelKotOpen(false); setCancelKotTableId(null); }}
+          onConfirmCancel={async (orderId, tid, remark) => {
+            if (orderId && tid) {
+              const cancelledOrder = (tableOrders[tid] || []).find((o) => (o.id || o._id) === orderId);
+              if (cancelledOrder && (cancelledOrder.items || []).length > 0) {
+                setCancelledKotsHistory((prev) => ({
+                  ...prev,
+                  [tid]: [...(prev[tid] || []), { ...cancelledOrder, _cancelledAt: Date.now() }]
+                }));
+              }
+              await cancelKotWithRemark(orderId, tid, remark);
+              // Whole-KOT cancel notice (agent.md, 2026-10-30) — gated by the same tenant-level
+              // printConfig.cancelKotPrintEnabled master switch as the single-item cancel path
+              // above (handleCancelOrderItem). Previously this never printed anything at all.
+              // One notice per still-active item, reusing the same slip builder as item-level
+              // cancel instead of a new KOT-level template.
+              if ((printConfig?.cancelKotPrintEnabled ?? true) && cancelledOrder) {
+                const cancelledTable = tables.find((t) => String(t.id || t._id) === String(tid));
+                const now = new Date();
+                deriveOrderItemsView(cancelledOrder, menuItemsCatalog, printStationsCatalog)
+                  .filter((it) => it.status !== 'cancelled')
+                  .forEach((it) => {
+                    printCancelledItemNotice({
+                      kotStation: it.kotStation,
+                      tableName: cancelledTable?.name || '',
+                      orderNoLabel: cancelledOrder?.orderNo || '',
+                      itemName: it?.name || '',
+                      quantity: it?.quantity || 1,
+                      reason: remark,
+                      cancelledBy: user?.name || '',
+                      dateStr: now.toLocaleDateString('en-IN'),
+                      timeStr: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+                      restaurant: withAbsoluteLogo(printConfig) || undefined,
+                    });
                   });
-                });
+              }
+            } else {
+              setRequestedOrderPanelAction('');
+              clearOrderItems();
             }
-          } else {
-            setRequestedOrderPanelAction('');
-            clearOrderItems();
-          }
-          setCancelKotTableId(null);
-          setCancelKotOpen(false);
-        }}
-      />
+            setCancelKotTableId(null);
+            setCancelKotOpen(false);
+          }}
+        />
+      </FreezeWhenClosed>
 
-      <BillReceiptDialog
-        open={billOpen}
-        onBillSendPreferenceChange={(pref) => { billSendPrefRef.current = pref; }}
-        onClose={() => {
-          setBillOpen(false);
-          setFrozenKotPrintItems(null);
-          setKotPrintPaxOverride(null);
-          // Do NOT navigate away on Cancel/X — user stays on order panel so they
-          // can still choose to print the KOT or continue with the order.
-          setMakeBillPrintMode(false);
-          setSplitReceiptPayload(null);
-          setPendingKotRedirectTableId(null);
-          setBillReceiptType('kot');
-        }}
-        onAfterPrint={() => {
-          setBillOpen(false);
-          setFrozenKotPrintItems(null);
-          setKotPrintPaxOverride(null);
-          if (makeBillPrintMode) {
+      <FreezeWhenClosed open={billOpen}>
+        <BillReceiptDialog
+          ticketSource={kotTicketSource()}
+          open={billOpen}
+          onBillSendPreferenceChange={(pref) => { billSendPrefRef.current = pref; }}
+          onClose={() => {
+            setBillOpen(false);
+            setFrozenKotPrintItems(null);
+            setKotPrintPaxOverride(null);
+            // Do NOT navigate away on Cancel/X — user stays on order panel so they
+            // can still choose to print the KOT or continue with the order.
+            setMakeBillPrintMode(false);
+            setSplitReceiptPayload(null);
+            setPendingKotRedirectTableId(null);
+            setBillReceiptType('kot');
+          }}
+          onAfterPrint={() => {
+            setBillOpen(false);
+            setFrozenKotPrintItems(null);
+            setKotPrintPaxOverride(null);
+            if (makeBillPrintMode) {
+              setSplitReceiptPayload(null);
+              setBillReceiptType('kot');
+              setMakeBillPrintMode(false);
+              frozenMergedTableNamesRef.current = activeMergedTableNames;
+              frozenMergedPaxRef.current = liveMergedPax;
+              runAfterBillPricing('open', dineInBillTableId(), () => setPaymentOpen(true));
+              return;
+            }
+            if (billReceiptType === 'kot' || billReceiptType === 'latest-kot') {
+              setPrintedKotSnapshots((prev) => ({
+                ...prev,
+                [activeKitchenKey]: activeOrderItems.map((item) => ({
+                  cartKey: item.cartKey,
+                  itemId: item.itemId,
+                  name: item.name,
+                  quantity: Number(item.quantity) || 0,
+                  price: Number(item.price ?? item.unitPrice ?? 0) || 0
+                }))
+              }));
+              setPrintedKotSnapshotOrderIds((prev) => ({
+                ...prev,
+                [activeKitchenKey]: activeCurrentOrder?.id || activeCurrentOrder?._id || null
+              }));
+
+              if (activeOrderType === 'dine-in' || billReceiptType === 'latest-kot') {
+                // Redirect to table view after dine-in KOT print
+                setPendingKotRedirectTableId(null);
+                setSelectedTableId(null);
+                navigate('/table', { replace: true, state: {} });
+              } else if (activeOrderType === 'room-service' && roomServiceOrderId) {
+                // KOT saved to pending panel — reset local RS order and go back. Note: billing
+                // that pending order later happens via RoomServicePendingPanel.jsx, which doesn't
+                // support NC/White Bill — so ncTag/postedRoom are reset here same as White Bill's
+                // identical limitation. Use "Make Bill" instead of plain "Print KOT" to keep NC/
+                // Post to Room in effect within the same session.
+                handleStandaloneReset('room-service');
+                setPostedRoom(null);
+                setStaffDiscountApplied(false);
+                setNcTag(null);
+                setSelectedTableId(null);
+                navigate(backRoute, { replace: true, state: {} });
+              }
+              // For take-away/delivery, stay on order panel so user can process payment
+            }
             setSplitReceiptPayload(null);
             setBillReceiptType('kot');
-            setMakeBillPrintMode(false);
-            frozenMergedTableNamesRef.current = activeMergedTableNames;
-            frozenMergedPaxRef.current = liveMergedPax;
-            runAfterBillPricing('open', dineInBillTableId(), () => setPaymentOpen(true));
-            return;
-          }
-          if (billReceiptType === 'kot' || billReceiptType === 'latest-kot') {
-            setPrintedKotSnapshots((prev) => ({
-              ...prev,
-              [activeKitchenKey]: activeOrderItems.map((item) => ({
-                cartKey: item.cartKey,
-                itemId: item.itemId,
-                name: item.name,
-                quantity: Number(item.quantity) || 0,
-                price: Number(item.price ?? item.unitPrice ?? 0) || 0
+          }}
+          table={splitReceiptPayload?.table || activeSelectedTable}
+          orderItems={
+            billReceiptType === 'bill' || billReceiptType === 'latest-kot'
+              ? splitReceiptPayload?.orderItems || activeBillingItems
+              : (frozenKotPrintItems || activeKotPrintItems).map((item) => ({
+                ...item,
+                note: kotItemNotes[item.itemId] || ''
               }))
-            }));
-            setPrintedKotSnapshotOrderIds((prev) => ({
-              ...prev,
-              [activeKitchenKey]: activeCurrentOrder?.id || activeCurrentOrder?._id || null
-            }));
-
-            if (activeOrderType === 'dine-in' || billReceiptType === 'latest-kot') {
-              // Redirect to table view after dine-in KOT print
-              setPendingKotRedirectTableId(null);
-              setSelectedTableId(null);
-              navigate('/table', { replace: true, state: {} });
-            } else if (activeOrderType === 'room-service' && roomServiceOrderId) {
-              // KOT saved to pending panel — reset local RS order and go back. Note: billing
-              // that pending order later happens via RoomServicePendingPanel.jsx, which doesn't
-              // support NC/White Bill — so ncTag/postedRoom are reset here same as White Bill's
-              // identical limitation. Use "Make Bill" instead of plain "Print KOT" to keep NC/
-              // Post to Room in effect within the same session.
-              handleStandaloneReset('room-service');
-              setPostedRoom(null);
-              setStaffDiscountApplied(false);
-              setNcTag(null);
-              setSelectedTableId(null);
-              navigate(backRoute, { replace: true, state: {} });
-            }
-            // For take-away/delivery, stay on order panel so user can process payment
           }
-          setSplitReceiptPayload(null);
-          setBillReceiptType('kot');
-        }}
-        table={splitReceiptPayload?.table || activeSelectedTable}
-        orderItems={
-          billReceiptType === 'bill' || billReceiptType === 'latest-kot'
-            ? splitReceiptPayload?.orderItems || activeBillingItems
-            : (frozenKotPrintItems || activeKotPrintItems).map((item) => ({
-              ...item,
-              note: kotItemNotes[item.itemId] || ''
-            }))
-        }
-        orderNo={
-          splitReceiptPayload?.orderNo
-          // KOT/reprint (2026-09-22 fix): activeBillingOrderNo joins EVERY confirmed order for
-          // this table's whole dining session (each "Add KOT" round creates its own Order/
-          // orderNo — see addKotForTable in useRestaurantFloor.js), which is correct for the
-          // final BILL (a merged bill genuinely covers every round) but wrong on a KOT ticket —
-          // a fresh KOT print should show only the round it's actually for, not every prior
-          // round's order number stacked onto it.
-          || ((billReceiptType === 'kot' || billReceiptType === 'latest-kot')
-            ? (activeCurrentOrder?.orderNo || activeBillingOrderNo)
-            : activeBillingOrderNo)
-        }
-        orderType={activeOrderType}
-        isPaid={splitReceiptPayload?.isPaid || false}
-        paymentMethod={splitReceiptPayload?.paymentMethod || ''}
-        receiptType={billReceiptType}
-        kotRound={
-          (billReceiptType === 'kot' || billReceiptType === 'latest-kot') && (splitReceiptPayload?.table || activeOrderType === 'dine-in')
-            ? resolveKotRound(
-                (splitReceiptPayload?.table || activeSelectedTable)?.id,
-                splitReceiptPayload?.orderNo || activeCurrentOrder?.orderNo
-              )
-            : null
-        }
-        // Original/Duplicate Bill Watermark (2026-11-29) — only meaningful for the 'bill' case (the
-        // "Print Bill" shortcut button, same table-level flag ProcessPaymentDialog.jsx's own Bill
-        // Preview reads); KOT/latest-kot ignore this prop entirely (BillReceiptDialog's own
-        // showPricing gate), so there's nothing to compute for them.
-        billAlreadyPrinted={billReceiptType === 'bill' && activeBillPrinted}
-        onPrinted={() => { if (billReceiptType === 'bill') markActiveBillPrinted(); }}
-        waiterName={waiters.find((w) => w.id === activeCurrentOrder?.waiter)?.name || ''}
-        pax={kotPrintPaxOverride ?? (billReceiptType === 'bill' ? resolveBillPax(liveMergedPax) : (activeCurrentOrder?.guests || activeSelectedTable?.guestsCurrent || 1))}
-        mergedTableNames={billReceiptType === 'latest-kot' ? [] : activeMergedTableNames}
-        companyBillDetails={splitReceiptPayload?.companyBillDetails || activeCompanyBillDetails}
-        receiptLabel={splitReceiptPayload?.receiptLabel || ''}
-        subtotalOverride={splitReceiptPayload?.subtotal}
-        discountAmount={splitReceiptPayload?.discountAmount || 0}
-        discountLabel={splitReceiptPayload?.discountLabel || 'Discount'}
-        customerName={splitReceiptPayload?.customerName || ''}
-        taxOverride={splitReceiptPayload?.tax}
-        grandTotalOverride={splitReceiptPayload?.grandTotal}
-        roomNumber={activeOrderType === 'room-service' ? postedRoom?.room?.roomNumber || '' : ''}
-        stayDetails={activeOrderType === 'room-service' ? postedRoomStayDetails : null}
-      />
+          orderNo={
+            splitReceiptPayload?.orderNo
+            // KOT/reprint (2026-09-22 fix): activeBillingOrderNo joins EVERY confirmed order for
+            // this table's whole dining session (each "Add KOT" round creates its own Order/
+            // orderNo — see addKotForTable in useRestaurantFloor.js), which is correct for the
+            // final BILL (a merged bill genuinely covers every round) but wrong on a KOT ticket —
+            // a fresh KOT print should show only the round it's actually for, not every prior
+            // round's order number stacked onto it.
+            || ((billReceiptType === 'kot' || billReceiptType === 'latest-kot')
+              ? (activeCurrentOrder?.orderNo || activeBillingOrderNo)
+              : activeBillingOrderNo)
+          }
+          orderType={activeOrderType}
+          isPaid={splitReceiptPayload?.isPaid || false}
+          paymentMethod={splitReceiptPayload?.paymentMethod || ''}
+          receiptType={billReceiptType}
+          kotRound={
+            (billReceiptType === 'kot' || billReceiptType === 'latest-kot') && (splitReceiptPayload?.table || activeOrderType === 'dine-in')
+              ? resolveKotRound(
+                  (splitReceiptPayload?.table || activeSelectedTable)?.id,
+                  splitReceiptPayload?.orderNo || activeCurrentOrder?.orderNo
+                )
+              : null
+          }
+          // Original/Duplicate Bill Watermark (2026-11-29) — only meaningful for the 'bill' case (the
+          // "Print Bill" shortcut button, same table-level flag ProcessPaymentDialog.jsx's own Bill
+          // Preview reads); KOT/latest-kot ignore this prop entirely (BillReceiptDialog's own
+          // showPricing gate), so there's nothing to compute for them.
+          billAlreadyPrinted={billReceiptType === 'bill' && activeBillPrinted}
+          onPrinted={() => { if (billReceiptType === 'bill') markActiveBillPrinted(); }}
+          waiterName={waiters.find((w) => w.id === activeCurrentOrder?.waiter)?.name || ''}
+          pax={kotPrintPaxOverride ?? (billReceiptType === 'bill' ? resolveBillPax(liveMergedPax) : (activeCurrentOrder?.guests || activeSelectedTable?.guestsCurrent || 1))}
+          mergedTableNames={billReceiptType === 'latest-kot' ? [] : activeMergedTableNames}
+          companyBillDetails={splitReceiptPayload?.companyBillDetails || activeCompanyBillDetails}
+          receiptLabel={splitReceiptPayload?.receiptLabel || ''}
+          subtotalOverride={splitReceiptPayload?.subtotal}
+          discountAmount={splitReceiptPayload?.discountAmount || 0}
+          discountLabel={splitReceiptPayload?.discountLabel || 'Discount'}
+          customerName={splitReceiptPayload?.customerName || ''}
+          taxOverride={splitReceiptPayload?.tax}
+          grandTotalOverride={splitReceiptPayload?.grandTotal}
+          roomNumber={activeOrderType === 'room-service' ? postedRoom?.room?.roomNumber || '' : ''}
+          stayDetails={activeOrderType === 'room-service' ? postedRoomStayDetails : null}
+        />
+      </FreezeWhenClosed>
+
+      <FreezeWhenClosed open={paymentOpen && Boolean(billGate?.choosing)}>
+        <BillPartDialog
+          parts={paymentOpen && billGate?.choosing ? billGate.parts : null}
+          printed={Object.fromEntries(Object.entries(partDrafts).filter(([, draft]) => draft?.billNo).map(([key, draft]) => [key, draft.billNo]))}
+          tableName={activeSelectedTable?.name}
+          onPick={(part) => setBillGate((gate) => ({ ...gate, part, choosing: false, ready: true }))}
+          onClose={() => setPaymentOpen(false)}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Process Payment Dialog ── */}
-      <ProcessPaymentDialog
-        open={paymentOpen}
-        onClose={() => {
-          setPaymentOpen(false);
-          // Only reset table and redirect if we ARE NOT showing a payment receipt
-          // If paymentResult is truthy, it means we're about to show the receipt dialog,
-          // so we should keep the table selected so items don't disappear.
-          // For take-away/delivery, never navigate away on cancel — the standalone order
-          // lives in local state and would be lost if the component unmounts.
-          if (!paymentResult && activeOrderType === 'dine-in') {
-            setSelectedTableId(null);
-            navigate('/table', { replace: true, state: {} });
-          }
-        }}
-        table={activeSelectedTable}
-        mergedTableNames={frozenMergedTableNamesRef.current}
-        orderItems={activeBillingItems}
-        orderType={activeOrderType}
-        // Waiter/Pax on the Print Bill preview (2026-09-23 fix) — this dialog's own BillReceiptDialog
-        // instance never received these at all (a third, separate call site from the two already
-        // fixed), so "Print Bill" always showed neither regardless of what was actually set.
-        waiterName={waiters.find((w) => w.id === activeCurrentOrder?.waiter)?.name || ''}
-        pax={resolveBillPax(liveMergedPax)}
-        companyBillDetails={activeCompanyBillDetails}
-        // Event switch (2026-11-19) — reflects whatever was set in the Pax dialog (OrderPanel) so
-        // reopening Payment for the same order shows it already ON; staff can still toggle it here
-        // if it was never set at Pax time.
-        initialIsEvent={!!activeCurrentOrder?.isEvent}
-        initialChannelType={activeCurrentOrder?.channelType || ''}
-        tableOrders={activeDineInTableId ? confirmedTableOrders[activeDineInTableId] || [] : []}
-        // If this table's Final Bill was already printed (billPrinted, see brain.md §26), resume
-        // straight at the Payment step with the Customer Details snapshot taken at print time —
-        // otherwise fall back to the existing in-session draft cache, same as before.
-        initialStep={activeOrderType === 'dine-in' && activeSelectedTable?.billPrinted ? 2 : 0}
-        // Table Operations Lockdown (2026-09-13, agent.md) — same isBillLocked condition passed
-        // to TableOperationsMenuDialog: once printed, non-Super-Admin staff resuming this dialog
-        // can't go Back into Bill Review/Customer Details (would defeat the lock) — they get a
-        // Reprint Final Bill action on the Payment step instead.
-        billLocked={activeOrderType === 'dine-in' && !!activeSelectedTable?.billPrinted && !isSuperAdmin}
-        // Manager exception (2026-09-21, agent.md, client request): the Manager role alone still
-        // gets Back into Customer Details (guest details + discount reason only, never Bill
-        // Review/items) once billLocked, since staff sometimes hit Print Final Bill by mistake
-        // before filling those in and had no way back once the lock hid Back entirely.
-        canEditLockedGuestDiscount={normalizedRole.includes('manager') && !isSuperAdmin}
-        initialCustomerDetails={
-          activeOrderType === 'dine-in' && activeSelectedTable?.billPrinted && activeSelectedTable?.billDraft
-            ? {
-                name: activeSelectedTable.billDraft.customerName || '',
-                phone: activeSelectedTable.billDraft.customerPhone || '',
-                address: activeSelectedTable.billDraft.customerAddress || '',
-                isCompany: activeSelectedTable.billDraft.isCompany || false,
-                companyName: activeSelectedTable.billDraft.companyName || '',
-                gstin: activeSelectedTable.billDraft.gstin || '',
-                // State / State Code / Pincode (2026-10-02) — now saved with the resume snapshot.
-                state: activeSelectedTable.billDraft.billingState || '',
-                stateCode: activeSelectedTable.billDraft.billingStateCode || '',
-                pincode: activeSelectedTable.billDraft.billingPincode || '',
-                discountReason: activeSelectedTable.billDraft.discountReason || ''
-              }
-            : guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id] || null
-        }
-        // Discount resume (2026-08-10) — same billPrinted/billDraft resume snapshot as
-        // initialCustomerDetails above. Without this, reopening a printed bill after navigating
-        // away silently dropped the discount from the checkout total even though the guest's
-        // printed bill already showed it applied (agent.md session note).
-        onDiscountChange={saveDiscountDraft}
-        initialDiscount={
-          savedDiscountDraft
-            ? savedDiscountDraft
-            : activeOrderType === 'dine-in' && activeSelectedTable?.billPrinted && activeSelectedTable?.billDraft?.discountValue > 0
-            ? {
-                type: activeSelectedTable.billDraft.discountType || 'flat',
-                value: activeSelectedTable.billDraft.discountValue,
-                specialOffer: activeSelectedTable.billDraft.specialOffer
-              }
-            : null
-        }
-        // reservedBillNo (brain.md §26.7) is set the moment the dialog first draws a number —
-        // well before Print Final Bill / billPrinted exist — so this reuses it on ANY reopen of
-        // an occupied table, not just a resume after printing. billDraft.billNo is kept as a
-        // fallback for a table already mid-flow at deploy time (bill printed under the old code
-        // before reservedBillNo existed to capture it).
-        initialBillNo={
-          activeOrderType === 'dine-in'
-            ? activeSelectedTable?.reservedBillNo || activeSelectedTable?.billDraft?.billNo || ''
-            : ''
-        }
-        initialRoomServiceBillMode={activeOrderType === 'room-service' ? (activeStandaloneOrder?.roomServiceBillMode || 'dine') : 'dine'}
-        initialPostToRoom={postedRoom}
-        onWhiteBillComplete={handleWhiteBillComplete}
-        initialNc={ncTag}
-        onNcComplete={handleNcBillComplete}
-        staffDiscountApplied={staffDiscountApplied}
-        onBillNoReserved={(billNo) => {
-          const billTableId = activeDineInTableId || activeSelectedTable?.id;
-          if (activeOrderType === 'dine-in' && billTableId) {
-            dispatch(reserveTableBillNo({ tableId: billTableId, billNo }));
-          }
-        }}
-        billPrintedBefore={activeBillPrinted}
-        onBillCopyPrinted={markActiveBillPrinted}
-        onFinalBillPrinted={(snapshot) => {
-          const billTableId = activeDineInTableId || activeSelectedTable?.id;
-          if (activeOrderType === 'dine-in' && billTableId) {
-            dispatch(markTableBillPrinted({ tableId: billTableId, payload: snapshot }));
-            // Provisional bill (2026-09-13, agent.md) — Print Final Bill should show up in the
-            // Billing Register immediately, same "finalize now, collect later" pattern Banquet/
-            // Hotel already use for BTC bills, instead of waiting for the later Payment step to
-            // actually create the PosTransaction. paymentMethod "btc"/provisional:true tells
-            // checkoutOrder to only create/update the transaction — it deliberately does NOT close
-            // the order or reset the table (payment hasn't happened yet). Best-effort: if this
-            // fails (e.g. discount-reason validation edge case), the real Confirm call later is
-            // still the backstop that actually commits the bill.
-            if (snapshot?.billNo) {
-              dispatch(checkoutRestaurantOrder({
-                payload: {
-                  tableId: billTableId,
-                  provisional: true,
-                  billNo: snapshot.billNo,
-                  paymentMethod: 'btc',
-                  subtotal: snapshot.subtotal || 0,
-                  taxAmount: snapshot.taxAmount || 0,
-                  discountAmount: snapshot.discountAmount || 0,
-                  discountType: snapshot.discountCategory || 'general',
-                  specialOffer: snapshot.specialOffer,
-                  serviceCharge: snapshot.serviceCharge || 0,
-                  roundOff: snapshot.roundOff || 0,
-                  sectionRoundOff: snapshot.sectionRoundOff === true,
-                  custName: snapshot.customerName || '',
-                  customerPhone: snapshot.customerPhone || '',
-                  companyName: snapshot.companyName || '',
-                  gstin: snapshot.gstin || '',
-                  // Manual send-on-print (2026-11-16) — the Final Bill preview's own WhatsApp
-                  // checkbox; this provisional call is the ONLY point WhatsApp can actually send at
-                  // print time (see posController.checkoutOrder's provisional-stage send block).
-                  sendWhatsapp: snapshot.sendWhatsapp === true,
-                },
-              })).unwrap().then((tx) => {
-                if (snapshot.sendEmail && snapshot.email && tx?._id) {
-                  sendBillEmailById(tx._id, snapshot.email).catch(() => {
-                    dispatch(openSnackbar({
-                      open: true,
-                      message: 'Bill saved, but sending it via Email failed.',
-                      variant: 'alert',
-                      alert: { color: 'warning' },
-                    }));
-                  });
-                }
-              }).catch((err) => {
-                console.error('Provisional bill (Print Final Bill) failed to save:', err);
-              });
+      <FreezeWhenClosed open={paymentOpen && (!gateNeeded || Boolean(billGate?.ready && billGate.tableId === activeDineInTableId))}>
+        <ProcessPaymentDialog
+          key={billGate?.part || 'whole'}
+          billPart={billGate?.part || ''}
+          open={paymentOpen && (!gateNeeded || Boolean(billGate?.ready && billGate.tableId === activeDineInTableId))}
+          onClose={() => {
+            setPaymentOpen(false);
+            // Only reset table and redirect if we ARE NOT showing a payment receipt
+            // If paymentResult is truthy, it means we're about to show the receipt dialog,
+            // so we should keep the table selected so items don't disappear.
+            // For take-away/delivery, never navigate away on cancel — the standalone order
+            // lives in local state and would be lost if the component unmounts.
+            if (!paymentResult && activeOrderType === 'dine-in') {
+              setSelectedTableId(null);
+              navigate('/table', { replace: true, state: {} });
             }
+          }}
+          table={activeSelectedTable}
+          mergedTableNames={frozenMergedTableNamesRef.current}
+          orderItems={activeBillingItems}
+          orderType={activeOrderType}
+          // Waiter/Pax on the Print Bill preview (2026-09-23 fix) — this dialog's own BillReceiptDialog
+          // instance never received these at all (a third, separate call site from the two already
+          // fixed), so "Print Bill" always showed neither regardless of what was actually set.
+          waiterName={waiters.find((w) => w.id === activeCurrentOrder?.waiter)?.name || ''}
+          pax={resolveBillPax(liveMergedPax)}
+          companyBillDetails={activeCompanyBillDetails}
+          // Event switch (2026-11-19) — reflects whatever was set in the Pax dialog (OrderPanel) so
+          // reopening Payment for the same order shows it already ON; staff can still toggle it here
+          // if it was never set at Pax time.
+          initialIsEvent={!!activeCurrentOrder?.isEvent}
+          initialChannelType={activeCurrentOrder?.channelType || ''}
+          tableOrders={ordersOnBill(activeDineInTableId)}
+          // If this table's Final Bill was already printed (billPrinted, see brain.md §26), resume
+          // straight at the Payment step with the Customer Details snapshot taken at print time —
+          // otherwise fall back to the existing in-session draft cache, same as before.
+          initialStep={activeOrderType === 'dine-in' && activeSelectedTable?.billPrinted ? 2 : 0}
+          // Table Operations Lockdown (2026-09-13, agent.md) — same isBillLocked condition passed
+          // to TableOperationsMenuDialog: once printed, non-Super-Admin staff resuming this dialog
+          // can't go Back into Bill Review/Customer Details (would defeat the lock) — they get a
+          // Reprint Final Bill action on the Payment step instead.
+          billLocked={activeOrderType === 'dine-in' && !!activeSelectedTable?.billPrinted && !isSuperAdmin}
+          // Manager exception (2026-09-21, agent.md, client request): the Manager role alone still
+          // gets Back into Customer Details (guest details + discount reason only, never Bill
+          // Review/items) once billLocked, since staff sometimes hit Print Final Bill by mistake
+          // before filling those in and had no way back once the lock hid Back entirely.
+          canEditLockedGuestDiscount={normalizedRole.includes('manager') && !isSuperAdmin}
+          initialCustomerDetails={
+            activeOrderType === 'dine-in' && activeSelectedTable?.billPrinted && activeSelectedTable?.billDraft
+              ? {
+                  name: activeSelectedTable.billDraft.customerName || '',
+                  phone: activeSelectedTable.billDraft.customerPhone || '',
+                  address: activeSelectedTable.billDraft.customerAddress || '',
+                  isCompany: activeSelectedTable.billDraft.isCompany || false,
+                  companyName: activeSelectedTable.billDraft.companyName || '',
+                  gstin: activeSelectedTable.billDraft.gstin || '',
+                  // State / State Code / Pincode (2026-10-02) — now saved with the resume snapshot.
+                  state: activeSelectedTable.billDraft.billingState || '',
+                  stateCode: activeSelectedTable.billDraft.billingStateCode || '',
+                  pincode: activeSelectedTable.billDraft.billingPincode || '',
+                  discountReason: activeSelectedTable.billDraft.discountReason || ''
+                }
+              : billGuest(
+                  guestDetailsByTable[activeDineInTableId || activeSelectedTable?.id],
+                  activeOrderType === 'dine-in' ? ordersOnBill(activeDineInTableId) : []
+                )
           }
-        }}
-        onConfirm={async (result) => {
-          // Use the ref frozen at dialog-open time — by here, fetchRestaurantData has
-          // already re-run (inside checkoutRestaurantOrder) and cleared mergedWith.
-          const resultWithMerged = { ...result, mergedTableNames: frozenMergedTableNamesRef.current, mergedPax: frozenMergedPaxRef.current };
-          // Set only for the order types that save the bill before the receipt prints.
-          let savedTx = null;
-
-          if (activeOrderType !== 'dine-in') {
-            // .unwrap() + try/catch (fix, 2026-08-06): these dispatches used to fire without being
-            // awaited or checked, so a rejected checkout (validation error, duplicate bill number,
-            // network failure) was silently ignored — the code fell through to setPaymentResult
-            // below regardless, printing a receipt for a bill that was never saved as a
-            // PosTransaction (never shows in Billing Register). Now a failure shows an error and
-            // keeps this dialog open (no print, no navigation) so staff can retry.
-            try {
-              if (activeOrderType === 'room-service' && roomServiceOrderId) {
-                // KOT was already persisted — settle via normal checkout with the existing orderId
-                savedTx = await dispatch(checkoutRestaurantOrder({
-                  orderId: roomServiceOrderId,
+          // Discount resume (2026-08-10) — same billPrinted/billDraft resume snapshot as
+          // initialCustomerDetails above. Without this, reopening a printed bill after navigating
+          // away silently dropped the discount from the checkout total even though the guest's
+          // printed bill already showed it applied (agent.md session note).
+          onDiscountChange={saveDiscountDraft}
+          initialDiscount={
+            savedDiscountDraft
+              ? savedDiscountDraft
+              : activeOrderType === 'dine-in' && activeSelectedTable?.billPrinted && (partDraft || !billGate?.part) && (partDraft || activeSelectedTable?.billDraft)?.discountValue > 0
+              ? {
+                  type: (partDraft || activeSelectedTable.billDraft).discountType || 'flat',
+                  value: (partDraft || activeSelectedTable.billDraft).discountValue,
+                  specialOffer: (partDraft || activeSelectedTable.billDraft).specialOffer
+                }
+              : null
+          }
+          // reservedBillNo (brain.md §26.7) is set the moment the dialog first draws a number —
+          // well before Print Final Bill / billPrinted exist — so this reuses it on ANY reopen of
+          // an occupied table, not just a resume after printing. billDraft.billNo is kept as a
+          // fallback for a table already mid-flow at deploy time (bill printed under the old code
+          // before reservedBillNo existed to capture it).
+          initialBillNo={
+            activeOrderType === 'dine-in'
+              // A number drawn for the food bill is never reused on the bar bill, or the reverse.
+              ? (partDraft && (partDraft.billNo || partDraft.reservedNo)) ||
+                ((activeSelectedTable?.reservedBillPart || '') === (billGate?.part || '') && activeSelectedTable?.reservedBillNo) ||
+                ((activeSelectedTable?.billDraft?.billPart || '') === (billGate?.part || '') && activeSelectedTable?.billDraft?.billNo) ||
+                ''
+              : ''
+          }
+          initialRoomServiceBillMode={activeOrderType === 'room-service' ? (activeStandaloneOrder?.roomServiceBillMode || 'dine') : 'dine'}
+          initialPostToRoom={postedRoom}
+          onWhiteBillComplete={handleWhiteBillComplete}
+          initialNc={ncTag}
+          onNcComplete={handleNcBillComplete}
+          staffDiscountApplied={staffDiscountApplied}
+          onBillNoReserved={(billNo) => {
+            const billTableId = activeDineInTableId || activeSelectedTable?.id;
+            if (activeOrderType === 'dine-in' && billTableId) {
+              dispatch(reserveTableBillNo({ tableId: billTableId, billNo, billPart: billGate?.part || '' }));
+            }
+          }}
+          billPrintedBefore={billGate?.part ? Boolean(partDraft?.billNo) : activeBillPrinted}
+          onBillCopyPrinted={markActiveBillPrinted}
+          onFinalBillPrinted={(snapshot) => {
+            const billTableId = activeDineInTableId || activeSelectedTable?.id;
+            if (activeOrderType === 'dine-in' && billTableId) {
+              dispatch(markTableBillPrinted({ tableId: billTableId, payload: { ...snapshot, billPart: billGate?.part || '' } }));
+              // Provisional bill (2026-09-13, agent.md) — Print Final Bill should show up in the
+              // Billing Register immediately, same "finalize now, collect later" pattern Banquet/
+              // Hotel already use for BTC bills, instead of waiting for the later Payment step to
+              // actually create the PosTransaction. paymentMethod "btc"/provisional:true tells
+              // checkoutOrder to only create/update the transaction — it deliberately does NOT close
+              // the order or reset the table (payment hasn't happened yet). Best-effort: if this
+              // fails (e.g. discount-reason validation edge case), the real Confirm call later is
+              // still the backstop that actually commits the bill.
+              if (snapshot?.billNo) {
+                dispatch(checkoutRestaurantOrder({
                   payload: {
-                    subtotal:       result.subtotal        || 0,
-                    taxAmount:      result.tax              || 0,
-                    discountAmount: result.discountAmount   || 0,
-                    discountType:   result.discountType     || 'general',
-                    discountReason: result.discountReason   || '',
-                    specialOffer:   result.specialOffer,
-                    serviceCharge:  result.serviceCharge    || 0,
-                    roundOff:       result.roundOff         || 0,
+                    tableId: billTableId,
+                    provisional: true,
+                    ...(billGate?.part ? { billPart: billGate.part } : {}),
+                    billNo: snapshot.billNo,
+                    paymentMethod: 'btc',
+                    subtotal: snapshot.subtotal || 0,
+                    taxAmount: snapshot.taxAmount || 0,
+                    discountAmount: snapshot.discountAmount || 0,
+                    discountType: snapshot.discountCategory || 'general',
+                    specialOffer: snapshot.specialOffer,
+                    serviceCharge: snapshot.serviceCharge || 0,
+                    roundOff: snapshot.roundOff || 0,
+                    sectionRoundOff: snapshot.sectionRoundOff === true,
+                    custName: snapshot.customerName || '',
+                    customerPhone: snapshot.customerPhone || '',
+                    companyName: snapshot.companyName || '',
+                    gstin: snapshot.gstin || '',
+                    // Manual send-on-print (2026-11-16) — the Final Bill preview's own WhatsApp
+                    // checkbox; this provisional call is the ONLY point WhatsApp can actually send at
+                    // print time (see posController.checkoutOrder's provisional-stage send block).
+                    sendWhatsapp: snapshot.sendWhatsapp === true,
+                  },
+                })).unwrap().then((tx) => {
+                  if (snapshot.sendEmail && snapshot.email && tx?._id) {
+                    sendBillEmailById(tx._id, snapshot.email).catch(() => {
+                      dispatch(openSnackbar({
+                        open: true,
+                        message: 'Bill saved, but sending it via Email failed.',
+                        variant: 'alert',
+                        alert: { color: 'warning' },
+                      }));
+                    });
+                  }
+                }).catch((err) => {
+                  console.error('Provisional bill (Print Final Bill) failed to save:', err);
+                });
+              }
+            }
+          }}
+          onConfirm={async (result) => {
+            // Use the ref frozen at dialog-open time — by here, fetchRestaurantData has
+            // already re-run (inside checkoutRestaurantOrder) and cleared mergedWith.
+            const resultWithMerged = { ...result, mergedTableNames: frozenMergedTableNamesRef.current, mergedPax: frozenMergedPaxRef.current, ...(billGate?.part ? { billPart: billGate.part } : {}) };
+            // Set only for the order types that save the bill before the receipt prints.
+            let savedTx = null;
+
+            if (activeOrderType !== 'dine-in') {
+              // .unwrap() + try/catch (fix, 2026-08-06): these dispatches used to fire without being
+              // awaited or checked, so a rejected checkout (validation error, duplicate bill number,
+              // network failure) was silently ignored — the code fell through to setPaymentResult
+              // below regardless, printing a receipt for a bill that was never saved as a
+              // PosTransaction (never shows in Billing Register). Now a failure shows an error and
+              // keeps this dialog open (no print, no navigation) so staff can retry.
+              try {
+                if (activeOrderType === 'room-service' && roomServiceOrderId) {
+                  // KOT was already persisted — settle via normal checkout with the existing orderId
+                  savedTx = await dispatch(checkoutRestaurantOrder({
+                    orderId: roomServiceOrderId,
+                    payload: {
+                      subtotal:       result.subtotal        || 0,
+                      taxAmount:      result.tax              || 0,
+                      discountAmount: result.discountAmount   || 0,
+                      discountType:   result.discountType     || 'general',
+                      discountReason: result.discountReason   || '',
+                      specialOffer:   result.specialOffer,
+                      serviceCharge:  result.serviceCharge    || 0,
+                      roundOff:       result.roundOff         || 0,
+                      sectionRoundOff: result.sectionRoundOff === true,
+                      billNo:         result.billNo           || '',
+                      paymentMethod:  result.paymentMethod    || 'cash',
+                      splitPayments:  result.splitPayments    || [],
+                      custName:       result.custName         || '',
+                      customerPhone:  result.customerPhone    || '',
+                      companyName:    result.companyBillDetails?.companyName || '',
+                      gstin:          result.companyBillDetails?.gstin       || '',
+                      isEvent:        !!result.isEvent,
+                      channelType:    result.channelType     || '',
+                      // 2026-07-10: prefer the room the payment dialog itself resolved (result.*) —
+                      // covers a split leg posted to a room chosen inside that dialog, not just a
+                      // table pre-tagged to a room beforehand (postedRoom, kept as a fallback).
+                      postToRoom:     result.paymentMethod === 'room' || !!result.postToRoom,
+                      hotelBookingId:  result.hotelBookingId  || postedRoom?.bookingId || postedRoom?._id || null,
+                      hotelRoomNumber: result.hotelRoomNumber || postedRoom?.room?.roomNumber || '',
+                      hotelGuestName:  result.hotelGuestName  || postedRoom?.guestName || '',
+                      roomPostAmount:  result.roomPostAmount  || 0,
+                      bankTransferDetails: result.bankTransferDetails || {},
+                      upiDetails:  result.upiDetails  || {},
+                      cardDetails: result.cardDetails || {},
+                      // On Account (2026-11-20, bar-shop) — undefined for every other payment method.
+                      onAccountTendered: result.onAccountTendered,
+                      // Payment Date (agent.md, 2026-10-22) — undefined when ProcessPaymentDialog
+                      // didn't send one (whole-bill Post to Room/BTC/HO Advance).
+                      paymentDate: result.paymentDate || undefined,
+                    },
+                  })).unwrap();
+                } else {
+                  // Save Take Away / Delivery (or room-service without a KOT DB record) → standalone
+                  savedTx = await dispatch(standaloneCheckoutRestaurantOrder({
+                    orderType: activeOrderType,
+                    ...(activeStandaloneOrder?.ticketDraftKey ? { ticketDraftKey: activeStandaloneOrder.ticketDraftKey } : {}),
+                    items: activeOrderItems.map((item) => ({
+                      itemId:    item.itemId,
+                      name:      item.name,
+                      shortName: item.shortName || '',
+                      quantity:  item.quantity,
+                      price:     item.price,
+                      unitPrice: item.price,
+                      ...(item.selectedUom ? { selectedUom: item.selectedUom, uomFactor: item.uomFactor || 1 } : {}),
+                      ...(item.rateLabel ? { rateLabel: item.rateLabel } : {}),
+                      ...happyHourFields(item)
+                    })),
+                    subtotal:      result.subtotal       || 0,
+                    taxAmount:     result.tax             || 0,
+                    discountAmount: result.discountAmount || 0,
+                    discountType:  result.discountType    || 'general',
+                    discountReason: result.discountReason || '',
+                    specialOffer:  result.specialOffer,
+                    serviceCharge: result.serviceCharge   || 0,
+                    roundOff:      result.roundOff        || 0,
                     sectionRoundOff: result.sectionRoundOff === true,
-                    billNo:         result.billNo           || '',
-                    paymentMethod:  result.paymentMethod    || 'cash',
-                    splitPayments:  result.splitPayments    || [],
-                    custName:       result.custName         || '',
-                    customerPhone:  result.customerPhone    || '',
-                    companyName:    result.companyBillDetails?.companyName || '',
-                    gstin:          result.companyBillDetails?.gstin       || '',
-                    isEvent:        !!result.isEvent,
-                    channelType:    result.channelType     || '',
-                    // 2026-07-10: prefer the room the payment dialog itself resolved (result.*) —
-                    // covers a split leg posted to a room chosen inside that dialog, not just a
-                    // table pre-tagged to a room beforehand (postedRoom, kept as a fallback).
-                    postToRoom:     result.paymentMethod === 'room' || !!result.postToRoom,
-                    hotelBookingId:  result.hotelBookingId  || postedRoom?.bookingId || postedRoom?._id || null,
+                    billNo:        result.billNo          || '',
+                    paymentMethod: result.paymentMethod   || 'cash',
+                    splitPayments: result.splitPayments   || [],
+                    custName:      result.custName        || '',
+                    customerPhone: result.customerPhone   || '',
+                    companyName:   result.companyBillDetails?.companyName || '',
+                    gstin:         result.companyBillDetails?.gstin       || '',
+                    isEvent:       !!result.isEvent,
+                    channelType:   result.channelType     || '',
+                    billCopyPrinted: activeBillPrinted,
+                    // 2026-07-10: postToRoom was missing here entirely — a standalone (Take Away/
+                    // Delivery/room-service-without-KOT) order paid via Post to Room, or a split leg
+                    // posted to a room, would never actually get flagged postToRoom:true, so it would
+                    // never show as collectable at hotel checkout or in the Billing Register. Also
+                    // prefer the room the payment dialog itself resolved (result.*) over postedRoom
+                    // (a pre-tag from before the dialog opened), same reasoning as the room-service
+                    // branch above.
+                    postToRoom:      result.paymentMethod === 'room' || !!result.postToRoom,
                     hotelRoomNumber: result.hotelRoomNumber || postedRoom?.room?.roomNumber || '',
-                    hotelGuestName:  result.hotelGuestName  || postedRoom?.guestName || '',
+                    hotelGuestName:  result.hotelGuestName  || postedRoom?.guestName        || '',
+                    hotelBookingId:  result.hotelBookingId  || postedRoom?.bookingId || postedRoom?._id || null,
                     roomPostAmount:  result.roomPostAmount  || 0,
                     bankTransferDetails: result.bankTransferDetails || {},
                     upiDetails:  result.upiDetails  || {},
@@ -5955,83 +6266,28 @@ export default function RestaurantTablesPOSModule({
                     // Payment Date (agent.md, 2026-10-22) — undefined when ProcessPaymentDialog
                     // didn't send one (whole-bill Post to Room/BTC/HO Advance).
                     paymentDate: result.paymentDate || undefined,
-                  },
-                })).unwrap();
-              } else {
-                // Save Take Away / Delivery (or room-service without a KOT DB record) → standalone
-                savedTx = await dispatch(standaloneCheckoutRestaurantOrder({
-                  orderType: activeOrderType,
-                  items: activeOrderItems.map((item) => ({
-                    itemId:    item.itemId,
-                    name:      item.name,
-                    shortName: item.shortName || '',
-                    quantity:  item.quantity,
-                    price:     item.price,
-                    unitPrice: item.price,
-                    ...(item.selectedUom ? { selectedUom: item.selectedUom, uomFactor: item.uomFactor || 1 } : {}),
-                    ...(item.rateLabel ? { rateLabel: item.rateLabel } : {}),
-                    ...happyHourFields(item)
-                  })),
-                  subtotal:      result.subtotal       || 0,
-                  taxAmount:     result.tax             || 0,
-                  discountAmount: result.discountAmount || 0,
-                  discountType:  result.discountType    || 'general',
-                  discountReason: result.discountReason || '',
-                  specialOffer:  result.specialOffer,
-                  serviceCharge: result.serviceCharge   || 0,
-                  roundOff:      result.roundOff        || 0,
-                  sectionRoundOff: result.sectionRoundOff === true,
-                  billNo:        result.billNo          || '',
-                  paymentMethod: result.paymentMethod   || 'cash',
-                  splitPayments: result.splitPayments   || [],
-                  custName:      result.custName        || '',
-                  customerPhone: result.customerPhone   || '',
-                  companyName:   result.companyBillDetails?.companyName || '',
-                  gstin:         result.companyBillDetails?.gstin       || '',
-                  isEvent:       !!result.isEvent,
-                  channelType:   result.channelType     || '',
-                  billCopyPrinted: activeBillPrinted,
-                  // 2026-07-10: postToRoom was missing here entirely — a standalone (Take Away/
-                  // Delivery/room-service-without-KOT) order paid via Post to Room, or a split leg
-                  // posted to a room, would never actually get flagged postToRoom:true, so it would
-                  // never show as collectable at hotel checkout or in the Billing Register. Also
-                  // prefer the room the payment dialog itself resolved (result.*) over postedRoom
-                  // (a pre-tag from before the dialog opened), same reasoning as the room-service
-                  // branch above.
-                  postToRoom:      result.paymentMethod === 'room' || !!result.postToRoom,
-                  hotelRoomNumber: result.hotelRoomNumber || postedRoom?.room?.roomNumber || '',
-                  hotelGuestName:  result.hotelGuestName  || postedRoom?.guestName        || '',
-                  hotelBookingId:  result.hotelBookingId  || postedRoom?.bookingId || postedRoom?._id || null,
-                  roomPostAmount:  result.roomPostAmount  || 0,
-                  bankTransferDetails: result.bankTransferDetails || {},
-                  upiDetails:  result.upiDetails  || {},
-                  cardDetails: result.cardDetails || {},
-                  // On Account (2026-11-20, bar-shop) — undefined for every other payment method.
-                  onAccountTendered: result.onAccountTendered,
-                  // Payment Date (agent.md, 2026-10-22) — undefined when ProcessPaymentDialog
-                  // didn't send one (whole-bill Post to Room/BTC/HO Advance).
-                  paymentDate: result.paymentDate || undefined,
-                })).unwrap();
+                  })).unwrap();
+                }
+              } catch (error) {
+                dispatch(openSnackbar({
+                  open: true,
+                  message: `Checkout failed — bill was NOT saved (${error?.message || 'unknown error'}). Please try again.`,
+                  variant: 'alert',
+                  alert: { color: 'error' },
+                  close: false
+                }));
+                return; // keep the payment dialog open, unchanged, so staff can retry
               }
-            } catch (error) {
-              dispatch(openSnackbar({
-                open: true,
-                message: `Checkout failed — bill was NOT saved (${error?.message || 'unknown error'}). Please try again.`,
-                variant: 'alert',
-                alert: { color: 'error' },
-                close: false
-              }));
-              return; // keep the payment dialog open, unchanged, so staff can retry
             }
-          }
 
-          paidReceiptHandledRef.current = false; // new bill about to be shown — arm the guard again
-          paidReceiptPrintedRef.current = false;
-          setPaymentResult({ ...resultWithMerged, savedTxId: savedTx?._id || null });
-          setPaymentOpen(false);
-          setBillOpen(false);
-        }}
-      />
+            paidReceiptHandledRef.current = false; // new bill about to be shown — arm the guard again
+            paidReceiptPrintedRef.current = false;
+            setPaymentResult({ ...resultWithMerged, savedTxId: savedTx?._id || null });
+            setPaymentOpen(false);
+            setBillOpen(false);
+          }}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Paid Receipt Dialog (after payment confirmed) ──
           roomNumber below is shown whenever this bill was actually posted to a room — not just
@@ -6087,222 +6343,230 @@ export default function RestaurantTablesPOSModule({
       )}
 
       {/* UOM Selection Dialog — sweet-shop only */}
-      <Dialog
-        open={uomDialog.open}
-        onClose={() => setUomDialog({ open: false, item: null, selectedUom: '', qty: '1' })}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: 3.5, overflow: 'visible' } }}
-      >
-        <DialogTitle component="div" sx={{ pb: 0.5 }}>
-          <Typography variant="h5" component="div" fontWeight={800}>{uomDialog.item?.name}</Typography>
-        </DialogTitle>
-        <DialogContent sx={{ pt: 2, overflow: 'visible' }}>
-          {uomDialog.item && (() => {
-            const uomOptions = [{ label: uomDialog.item.uom, factor: 1 }, ...(uomDialog.item.uomConversions || [])].filter((u) => u.label);
-            const selectedOpt = uomOptions.find((u) => u.label === uomDialog.selectedUom);
-            const factor = selectedOpt ? selectedOpt.factor : 1;
-            const amount = Number(uomDialog.item.price) * factor * (Number(uomDialog.qty) || 0);
-            return (
-              <Stack spacing={2}>
-                <TextField
-                  autoFocus
-                  fullWidth
-                  type="number"
-                  label="Quantity"
-                  value={uomDialog.qty}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    const numVal = parseFloat(val);
-                    // Real-time auto-switch: if base UOM selected and decimal typed → switch to first alternate + convert qty
-                    if (numVal > 0 && numVal < 1 && uomDialog.selectedUom === uomDialog.item?.uom) {
-                      const firstAlt = (uomDialog.item?.uomConversions || []).find((c) => c.label && c.factor > 0);
-                      if (firstAlt) {
-                        const convertedQty = parseFloat((numVal / firstAlt.factor).toFixed(3));
-                        setUomDialog((prev) => ({ ...prev, qty: String(convertedQty), selectedUom: firstAlt.label }));
-                        return;
+      <FreezeWhenClosed open={uomDialog.open}>
+        <Dialog
+          open={uomDialog.open}
+          onClose={() => setUomDialog({ open: false, item: null, selectedUom: '', qty: '1' })}
+          maxWidth="xs"
+          fullWidth
+          PaperProps={{ sx: { borderRadius: 3.5, overflow: 'visible' } }}
+        >
+          <DialogTitle component="div" sx={{ pb: 0.5 }}>
+            <Typography variant="h5" component="div" fontWeight={800}>{uomDialog.item?.name}</Typography>
+          </DialogTitle>
+          <DialogContent sx={{ pt: 2, overflow: 'visible' }}>
+            {uomDialog.item && (() => {
+              const uomOptions = [{ label: uomDialog.item.uom, factor: 1 }, ...(uomDialog.item.uomConversions || [])].filter((u) => u.label);
+              const selectedOpt = uomOptions.find((u) => u.label === uomDialog.selectedUom);
+              const factor = selectedOpt ? selectedOpt.factor : 1;
+              const amount = Number(uomDialog.item.price) * factor * (Number(uomDialog.qty) || 0);
+              return (
+                <Stack spacing={2}>
+                  <TextField
+                    autoFocus
+                    fullWidth
+                    type="number"
+                    label="Quantity"
+                    value={uomDialog.qty}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      const numVal = parseFloat(val);
+                      // Real-time auto-switch: if base UOM selected and decimal typed → switch to first alternate + convert qty
+                      if (numVal > 0 && numVal < 1 && uomDialog.selectedUom === uomDialog.item?.uom) {
+                        const firstAlt = (uomDialog.item?.uomConversions || []).find((c) => c.label && c.factor > 0);
+                        if (firstAlt) {
+                          const convertedQty = parseFloat((numVal / firstAlt.factor).toFixed(3));
+                          setUomDialog((prev) => ({ ...prev, qty: String(convertedQty), selectedUom: firstAlt.label }));
+                          return;
+                        }
                       }
-                    }
-                    setUomDialog((prev) => ({ ...prev, qty: val }));
-                  }}
-                  onKeyDown={(e) => { if (e.key === 'Enter' && uomDialog.selectedUom && Number(uomDialog.qty) > 0) handleUomConfirm(); }}
-                  inputProps={{ min: 0.001, step: uomDialog.item.allowDecimalQty ? 0.001 : 1 }}
-                  InputLabelProps={{ shrink: true }}
-                  InputProps={{
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <Select
-                          value={uomDialog.selectedUom}
-                          onChange={(e) => setUomDialog((prev) => ({ ...prev, selectedUom: e.target.value }))}
-                          variant="standard"
-                          disableUnderline
-                          sx={{
-                            fontSize: '0.9rem',
-                            fontWeight: 700,
-                            color: '#6366f1',
-                            minWidth: 64,
-                            '& .MuiSelect-select': { pr: '24px !important', pl: 0.5 },
-                            '& .MuiSelect-icon': { color: '#6366f1' }
-                          }}
-                        >
-                          {uomOptions.map((opt) => (
-                            <MenuItem key={opt.label} value={opt.label}>{opt.label}</MenuItem>
-                          ))}
-                        </Select>
-                      </InputAdornment>
-                    )
-                  }}
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
-                />
-                <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.2)' }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
-                    <Typography variant="body2" sx={{ color: '#64748b' }}>Amount</Typography>
-                    <Typography variant="h5" fontWeight={800} sx={{ color: '#6366f1' }}>
-                      ₹{amount.toFixed(2)}
-                    </Typography>
-                  </Stack>
-                </Box>
-              </Stack>
-            );
-          })()}
-        </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 2 }}>
-          <Button
-            color="secondary"
-            onClick={() => setUomDialog({ open: false, item: null, selectedUom: '', qty: '1' })}
-            sx={{ borderRadius: 2.5, textTransform: 'none' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleUomConfirm}
-            disabled={!uomDialog.selectedUom || !(Number(uomDialog.qty) > 0)}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700 }}
-          >
-            Add to Order
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <OpenItemDialog
-        open={openItemDialogOpen}
-        isBar={activeOrderType === 'room-service' ? activeStandaloneOrder?.roomServiceBillMode === 'bar' : isActiveBarContext}
-        onClose={() => setOpenItemDialogOpen(false)}
-        onAdd={handleAddOpenItem}
-        printStations={printStationsCatalog}
-      />
-
-      {/* Rate Options picker — any item with named pricing tiers (e.g. "Student") */}
-      <Dialog
-        open={rateDialog.open}
-        onClose={() => setRateDialog({ open: false, item: null, categoryId: '' })}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: 3.5 } }}
-      >
-        <DialogTitle component="div" sx={{ pb: 0.5 }}>
-          <Typography variant="h5" component="div" fontWeight={800}>{rateDialog.item?.name}</Typography>
-          <Typography variant="caption" color="text.secondary">Choose the rate for this order</Typography>
-        </DialogTitle>
-        <DialogContent sx={{ pt: 2 }}>
-          {rateDialog.item && (
-            <Stack spacing={1}>
-              {!hideNormalPriceWithRateOptions && (
-              <Box
-                onClick={() => setRateDialog((prev) => ({ ...prev, categoryId: '' }))}
-                sx={{
-                  p: 1.5, borderRadius: 2, cursor: 'pointer',
-                  border: '1px solid', borderColor: rateDialog.categoryId === '' ? '#6366f1' : 'rgba(148,163,184,0.3)',
-                  bgcolor: rateDialog.categoryId === '' ? 'rgba(99,102,241,0.08)' : 'transparent'
-                }}
-              >
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography fontWeight={700}>Normal</Typography>
-                  <RatePrice
-                    price={rateDialog.item.price}
-                    offer={happyHourPreview(happyHourScreen.offers, { item: rateDialog.item, price: rateDialog.item.price })}
-                  />
-                </Stack>
-              </Box>
-              )}
-              {(rateDialog.item.rateOptions || []).map((opt) => {
-                const catId = String(opt.category?._id || opt.category);
-                const catName = opt.category?.name || (rateCategories || []).find((c) => String(c.id || c._id) === catId)?.name || 'Rate';
-                return (
-                  <Box
-                    key={catId}
-                    onClick={() => setRateDialog((prev) => ({ ...prev, categoryId: catId }))}
-                    sx={{
-                      p: 1.5, borderRadius: 2, cursor: 'pointer',
-                      border: '1px solid', borderColor: rateDialog.categoryId === catId ? '#6366f1' : 'rgba(148,163,184,0.3)',
-                      bgcolor: rateDialog.categoryId === catId ? 'rgba(99,102,241,0.08)' : 'transparent'
+                      setUomDialog((prev) => ({ ...prev, qty: val }));
                     }}
-                  >
+                    onKeyDown={(e) => { if (e.key === 'Enter' && uomDialog.selectedUom && Number(uomDialog.qty) > 0) handleUomConfirm(); }}
+                    inputProps={{ min: 0.001, step: uomDialog.item.allowDecimalQty ? 0.001 : 1 }}
+                    InputLabelProps={{ shrink: true }}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <Select
+                            value={uomDialog.selectedUom}
+                            onChange={(e) => setUomDialog((prev) => ({ ...prev, selectedUom: e.target.value }))}
+                            variant="standard"
+                            disableUnderline
+                            sx={{
+                              fontSize: '0.9rem',
+                              fontWeight: 700,
+                              color: '#6366f1',
+                              minWidth: 64,
+                              '& .MuiSelect-select': { pr: '24px !important', pl: 0.5 },
+                              '& .MuiSelect-icon': { color: '#6366f1' }
+                            }}
+                          >
+                            {uomOptions.map((opt) => (
+                              <MenuItem key={opt.label} value={opt.label}>{opt.label}</MenuItem>
+                            ))}
+                          </Select>
+                        </InputAdornment>
+                      )
+                    }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+                  />
+                  <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(99,102,241,0.06)', border: '1px solid rgba(99,102,241,0.2)' }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center">
-                      <Typography fontWeight={700}>{catName}</Typography>
-                      <RatePrice
-                        price={opt.price}
-                        offer={happyHourPreview(happyHourScreen.offers, { item: rateDialog.item, rateLabel: catName, price: opt.price })}
-                      />
+                      <Typography variant="body2" sx={{ color: '#64748b' }}>Amount</Typography>
+                      <Typography variant="h5" fontWeight={800} sx={{ color: '#6366f1' }}>
+                        ₹{amount.toFixed(2)}
+                      </Typography>
                     </Stack>
                   </Box>
-                );
-              })}
-            </Stack>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 2 }}>
-          <Button
-            color="secondary"
-            onClick={() => setRateDialog({ open: false, item: null, categoryId: '' })}
-            sx={{ borderRadius: 2.5, textTransform: 'none' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleRateConfirm}
-            disabled={hideNormalPriceWithRateOptions && !rateDialog.categoryId}
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700 }}
-          >
-            Add to Order
-          </Button>
-        </DialogActions>
-      </Dialog>
+                </Stack>
+              );
+            })()}
+          </DialogContent>
+          <DialogActions sx={{ px: 2.5, pb: 2 }}>
+            <Button
+              color="secondary"
+              onClick={() => setUomDialog({ open: false, item: null, selectedUom: '', qty: '1' })}
+              sx={{ borderRadius: 2.5, textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleUomConfirm}
+              disabled={!uomDialog.selectedUom || !(Number(uomDialog.qty) > 0)}
+              sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700 }}
+            >
+              Add to Order
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
+
+      <FreezeWhenClosed open={openItemDialogOpen}>
+        <OpenItemDialog
+          open={openItemDialogOpen}
+          isBar={activeOrderType === 'room-service' ? activeStandaloneOrder?.roomServiceBillMode === 'bar' : isActiveBarContext}
+          onClose={() => setOpenItemDialogOpen(false)}
+          onAdd={handleAddOpenItem}
+          printStations={printStationsCatalog}
+        />
+      </FreezeWhenClosed>
+
+      {/* Rate Options picker — any item with named pricing tiers (e.g. "Student") */}
+      <FreezeWhenClosed open={rateDialog.open}>
+        <Dialog
+          open={rateDialog.open}
+          onClose={() => setRateDialog({ open: false, item: null, categoryId: '' })}
+          maxWidth="xs"
+          fullWidth
+          PaperProps={{ sx: { borderRadius: 3.5 } }}
+        >
+          <DialogTitle component="div" sx={{ pb: 0.5 }}>
+            <Typography variant="h5" component="div" fontWeight={800}>{rateDialog.item?.name}</Typography>
+            <Typography variant="caption" color="text.secondary">Choose the rate for this order</Typography>
+          </DialogTitle>
+          <DialogContent sx={{ pt: 2 }}>
+            {rateDialog.item && (
+              <Stack spacing={1}>
+                {!hideNormalPriceWithRateOptions && (
+                <Box
+                  onClick={() => setRateDialog((prev) => ({ ...prev, categoryId: '' }))}
+                  sx={{
+                    p: 1.5, borderRadius: 2, cursor: 'pointer',
+                    border: '1px solid', borderColor: rateDialog.categoryId === '' ? '#6366f1' : 'rgba(148,163,184,0.3)',
+                    bgcolor: rateDialog.categoryId === '' ? 'rgba(99,102,241,0.08)' : 'transparent'
+                  }}
+                >
+                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                    <Typography fontWeight={700}>Normal</Typography>
+                    <RatePrice
+                      price={rateDialog.item.price}
+                      offer={happyHourPreview(happyHourScreen.offers, { item: rateDialog.item, price: rateDialog.item.price })}
+                    />
+                  </Stack>
+                </Box>
+                )}
+                {(rateDialog.item.rateOptions || []).map((opt) => {
+                  const catId = String(opt.category?._id || opt.category);
+                  const catName = opt.category?.name || (rateCategories || []).find((c) => String(c.id || c._id) === catId)?.name || 'Rate';
+                  return (
+                    <Box
+                      key={catId}
+                      onClick={() => setRateDialog((prev) => ({ ...prev, categoryId: catId }))}
+                      sx={{
+                        p: 1.5, borderRadius: 2, cursor: 'pointer',
+                        border: '1px solid', borderColor: rateDialog.categoryId === catId ? '#6366f1' : 'rgba(148,163,184,0.3)',
+                        bgcolor: rateDialog.categoryId === catId ? 'rgba(99,102,241,0.08)' : 'transparent'
+                      }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Typography fontWeight={700}>{catName}</Typography>
+                        <RatePrice
+                          price={opt.price}
+                          offer={happyHourPreview(happyHourScreen.offers, { item: rateDialog.item, rateLabel: catName, price: opt.price })}
+                        />
+                      </Stack>
+                    </Box>
+                  );
+                })}
+              </Stack>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: 2.5, pb: 2 }}>
+            <Button
+              color="secondary"
+              onClick={() => setRateDialog({ open: false, item: null, categoryId: '' })}
+              sx={{ borderRadius: 2.5, textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleRateConfirm}
+              disabled={hideNormalPriceWithRateOptions && !rateDialog.categoryId}
+              sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 700 }}
+            >
+              Add to Order
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
 
       {/* ── NC Reason Dialog ── */}
-      <Dialog open={ncDialogOpen} onClose={() => setNcDialogOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogTitle component="div" sx={{ pb: 1 }}>
-          <Typography variant="h4" component="div">Mark as Non-Chargeable</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Continue the order as normal — print KOT, then complete billing. A price-less bill
-            (no amount shown) will be generated and recorded in the NC Report.
-          </Typography>
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, textTransform: 'uppercase', fontSize: 10, display: 'block', mb: 0.75 }}>
-            Reason <Typography component="span" variant="caption" sx={{ color: '#94a3b8', textTransform: 'none', fontWeight: 500 }}>(optional)</Typography>
-          </Typography>
-          <TextField
-            fullWidth multiline minRows={2} autoFocus
-            placeholder="e.g. Staff meal, Complimentary, Spoilage…"
-            value={ncReason} onChange={(e) => setNcReason(e.target.value)}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
-          />
-        </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 2.5 }}>
-          <Button color="secondary" onClick={() => setNcDialogOpen(false)} sx={{ borderRadius: 2 }}>Cancel</Button>
-          <Button
-            variant="contained"
-            color="warning"
-            onClick={() => { handleTagNc(ncReason); setNcDialogOpen(false); }}
-            sx={{ borderRadius: 2, px: 3 }}
-          >
-            Confirm NC
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <FreezeWhenClosed open={ncDialogOpen}>
+        <Dialog open={ncDialogOpen} onClose={() => setNcDialogOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+          <DialogTitle component="div" sx={{ pb: 1 }}>
+            <Typography variant="h4" component="div">Mark as Non-Chargeable</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Continue the order as normal — print KOT, then complete billing. A price-less bill
+              (no amount shown) will be generated and recorded in the NC Report.
+            </Typography>
+          </DialogTitle>
+          <DialogContent>
+            <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, textTransform: 'uppercase', fontSize: 10, display: 'block', mb: 0.75 }}>
+              Reason <Typography component="span" variant="caption" sx={{ color: '#94a3b8', textTransform: 'none', fontWeight: 500 }}>(optional)</Typography>
+            </Typography>
+            <TextField
+              fullWidth multiline minRows={2} autoFocus
+              placeholder="e.g. Staff meal, Complimentary, Spoilage…"
+              value={ncReason} onChange={(e) => setNcReason(e.target.value)}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 2.5, pb: 2.5 }}>
+            <Button color="secondary" onClick={() => setNcDialogOpen(false)} sx={{ borderRadius: 2 }}>Cancel</Button>
+            <Button
+              variant="contained"
+              color="warning"
+              onClick={() => { handleTagNc(ncReason); setNcDialogOpen(false); }}
+              sx={{ borderRadius: 2, px: 3 }}
+            >
+              Confirm NC
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
     </>
   );
 }

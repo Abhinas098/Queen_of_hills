@@ -5,6 +5,7 @@ const {
   getTransactions,
   getTransactionById,
   checkoutOrder,
+  separateTableBills,
   splitCheckout,
   standaloneCheckout,
   getNextBillNo,
@@ -29,6 +30,8 @@ const { isAuth } = require("../middlewares/auth");
 const { checkAccess } = require("../middlewares/rbac");
 const { ROLES } = require("../utils/roles");
 const uploadCheque = require("../middlewares/uploadCheque");
+const requireTenantFlag = require("../middlewares/requireTenantFlag");
+const { verifyPreview, verifyBill } = require("../controller/billVerifyController");
 
 router.get("/summary", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKeys: ["pos", "table"] }), getPosSummary);
 router.get("/transactions", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKeys: ["pos", "table"] }), getTransactions);
@@ -37,6 +40,7 @@ router.get("/transactions/:id", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MA
 // the dedicated "restaurant-billing-settlement" key below; see that key's comment in
 // accessControlCatalog.js for why "table" (which defaults WAITER in) was a real gap here.
 router.post("/checkout", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKey: "restaurant-billing-settlement" }), checkoutOrder);
+router.post("/tables/:tableId/separate-bills", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKey: "restaurant-billing-settlement" }), separateTableBills);
 router.get("/split-tax-rate", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKeys: ["pos", "table"] }), getSplitTaxRate);
 router.post("/split-checkout", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKey: "restaurant-billing-settlement" }), splitCheckout);
 router.post("/standalone-checkout", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER], { permissionKey: "restaurant-billing-settlement" }), standaloneCheckout);
@@ -63,6 +67,10 @@ router.patch("/transactions/:id/retag-room", isAuth, checkAccess([ROLES.SUPER_AD
 // §RBAC-gotcha) — that older no-permissionKey form is still the right pattern whenever an action
 // must be truly fixed to an exact roles list with no configurability at all.
 router.patch("/transactions/:id/void", isAuth, checkAccess([ROLES.SUPER_ADMIN], { permissionKey: "bill-cancel-access" }), voidTransaction);
+// "Verify" (Tenant.billVerifyEnabled) permanently deletes a bill and its order / KOT / BOT records.
+// No permission key, so it is fixed to the company admin and can never be granted to another role.
+router.get("/transactions/:id/verify-preview", requireTenantFlag("billVerifyEnabled"), isAuth, checkAccess([ROLES.SUPER_ADMIN]), verifyPreview);
+router.post("/transactions/:id/verify", requireTenantFlag("billVerifyEnabled"), isAuth, checkAccess([ROLES.SUPER_ADMIN]), verifyBill);
 // GST E-Invoice (2026-08-23, agent.md) — Generate is SUPER_ADMIN+MANAGER (creating a compliance
 // record, same tier as Edit Bill Details above); Cancel is SUPER_ADMIN only, matching the
 // tightened Void Bill convention above since it reverses a filed government record.

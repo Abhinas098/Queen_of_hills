@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import useLiveRefresh from '../../hooks/useLiveRefresh';
 
 // material-ui
 import { useTheme } from '@mui/material/styles';
@@ -608,16 +609,15 @@ export default function OnlineOrders() {
     }
   }, [tab, filters]);
 
-  // Reload when a filter changes; keep the page fresh every few seconds.
+  // Reload when a filter changes, and whenever orders change on any device.
   useEffect(() => {
     setLoading(true);
-    load();
-    const timer = window.setInterval(() => {
-      setNow(Date.now());
-      load();
-    }, REFRESH_MS);
-    return () => window.clearInterval(timer);
   }, [load]);
+  useLiveRefresh(load, REFRESH_MS);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), REFRESH_MS);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const resetFilters = () => {
     setSearchInput('');

@@ -147,7 +147,7 @@ function mapHotel(tx) {
 // Service order billed in "bar" mode), plus the table's own isBar flag.
 function isBarBill(tx) {
   const o = tx.order || {};
-  return o.orderType === "bar" || (o.orderType === "room-service" && o.roomServiceBillMode === "bar") || !!tx.table?.isBar;
+  return tx.billPart === "bar" || o.orderType === "bar" || (o.orderType === "room-service" && o.roomServiceBillMode === "bar") || !!tx.table?.isBar;
 }
 
 function mapRestaurant(tx, menuDataById, tenantFlags) {
@@ -160,13 +160,45 @@ function mapRestaurant(tx, menuDataById, tenantFlags) {
   };
   if (tx.status === "void") return { ...base, cancelled: true, lines: [], invoiceAmount: 0 };
 
-  const lines = buildTaxedItems(tx, menuDataById, tenantFlags).map((it) => (
-    it.taxType === "GST"
-      ? taxableLine({ hsn: it.hsn, uqc: toUqc(it.unit), qty: it.quantity, taxable: it.taxableValue, rate: it.gstRate, cgst: it.cgstAmount, sgst: it.sgstAmount })
-      // Bar item (VAT/state-excise) — outside GST scope (CGST Act §9(1)), reported as Non-GST.
-      : nonGstLine({ hsn: it.hsn, uqc: toUqc(it.unit), qty: it.quantity, value: Number(it.taxableValue) + Number(it.vatAmount || 0) })
-  ));
-  return { ...base, cancelled: false, lines, invoiceAmount: r2(tx.totalPaid) };
+  const invoice = { ...base, cancelled: false, invoiceAmount: r2(tx.totalPaid) };
+  // Zomato / Swiggy pays the GST on these (section 9(5) CGST), so they are not this restaurant's
+  // taxable supply. The bill still counts in the Document Summary.
+  if (tx.taxPaidByPlatform) return { ...invoice, platform: true, lines: [] };
+  // Discounted to nothing: there is no value of supply (buildTaxedItems would read subtotal 0 as unknown).
+  if (!(Number(tx.subtotal) > 0) && Number(tx.discountAmount) > 0) return { ...invoice, lines: [] };
+
+  const items = buildTaxedItems(tx, menuDataById, tenantFlags);
+  const adjusted = matchBilledTax(items, tx.taxAmount);
+  const lines = items.map((it) => {
+    const where = { hsn: it.hsn, uqc: toUqc(it.unit), qty: it.quantity };
+    if (it.taxType === "GST" && it.gstRate > 0) {
+      return taxableLine({ ...where, taxable: it.taxableValue, rate: it.gstRate, cgst: it.cgstAmount, sgst: it.sgstAmount });
+    }
+    if (it.taxType === "GST") return exemptLine({ ...where, value: it.taxableValue });
+    // Bar item (VAT/state-excise) — outside GST scope (CGST Act §9(1)), reported as Non-GST.
+    return nonGstLine({ ...where, value: Number(it.taxableValue) + Number(it.vatAmount || 0) });
+  });
+  return { ...invoice, adjusted, lines };
+}
+
+// The tax charged on the bill is what is filed. Item tax is worked out again from today's Stock
+// Groups, so for a bill charged under an earlier rule the GST lines are brought back to the amount
+// on the bill. Returns true when that was needed.
+function matchBilledTax(items, billedTax) {
+  if (!Number.isFinite(Number(billedTax))) return false;
+  const food = items.filter((it) => it.taxType === "GST");
+  const foodTaxable = food.reduce((sum, it) => sum + it.taxableValue, 0);
+  if (!(foodTaxable > 0)) return false;
+  const vat = items.reduce((sum, it) => sum + (Number(it.vatAmount) || 0), 0);
+  const billedGst = Math.max(0, Number(billedTax) - vat);
+  const workedOut = food.reduce((sum, it) => sum + it.cgstAmount + it.sgstAmount, 0);
+  if (Math.abs(billedGst - workedOut) <= 1) return false;
+  const rate = billedGst > 0 ? snapRate(billedGst, foodTaxable) : 0;
+  food.forEach((it) => {
+    const half = r2((billedGst * it.taxableValue) / foodTaxable / 2);
+    Object.assign(it, { gstRate: rate, cgstAmount: half, sgstAmount: half });
+  });
+  return true;
 }
 
 // ── Other Services (walk-in / room-tied, own bill number) ────────────────────
@@ -228,7 +260,7 @@ const POS_POPULATE = [
 // Only the fields the mappers above read — a full-year range can be tens of thousands of bills.
 const HOTEL_FIELDS   = "billNo invoiceNumber businessDate paidAt guestName companyName gstin billingStateCode status active accom5Total accom18Total accomCgst5 accomCgst18 svc5Total svc18Total svcCgst5 svcCgst18 taxableValue taxAmount cgstAmount sgstAmount roundOff";
 const WALKIN_FIELDS  = "billNo invoiceNumber businessDate paidAt guestName companyName gstin billingStateCode status active subtotal discountAmount totalAmount services";
-const POS_FIELDS     = "billNo invoiceNumber businessDate paidAt custName companyName gstin billingStateCode status subtotal totalPaid order orders table";
+const POS_FIELDS     = "billNo invoiceNumber businessDate createdAt paidAt custName companyName gstin billingStateCode status subtotal taxAmount discountAmount taxPaidByPlatform billPart totalPaid items order orders table";
 const BANQUET_FIELDS = "billNumber reservationId billBusinessDate updatedAt guestName companyName gstinUin stateCode isActive billStatus billTaxableValue billCgstAmount billSgstAmount billFinalAmount advanceAmount";
 
 // ── Per-company short-lived cache ────────────────────────────────────────────
@@ -240,7 +272,9 @@ const CACHE_TTL_MS = 2 * 60 * 1000;
 const CACHE_MAX = 8;
 const cache = new Map();
 
-async function buildVoucherSet(tenant, dateFrom, dateTo) {
+// scope "restaurant" = the restaurant's own bills only (food and bar); otherwise the whole company.
+async function buildVoucherSet(tenant, dateFrom, dateTo, scope) {
+  const restaurantOnly = scope === "restaurant";
   const print = tenant?.printConfig || {};
   const company = {
     name:      print.legalName || print.name || tenant?.name || "",
@@ -255,16 +289,17 @@ async function buildVoucherSet(tenant, dateFrom, dateTo) {
   // Each module only when the tenant actually has it (no tenant = single-tenant mode, all modules).
   const modules = Array.isArray(tenant?.modules) ? tenant.modules : null;
   const has = (m) => !modules || modules.includes(m);
+  const others = (query) => (restaurantOnly ? [] : query());
 
   const [hotelTx, walkInTx, posTx, banquets] = await Promise.all([
-    HotelTransaction.find(dateRangeFilter("businessDate", "paidAt", dateFrom, dateTo)).select(HOTEL_FIELDS).lean(),
-    HotelWalkInTransaction.find(dateRangeFilter("businessDate", "paidAt", dateFrom, dateTo)).select(WALKIN_FIELDS).lean(),
-    has("pos")
+    others(() => HotelTransaction.find(dateRangeFilter("businessDate", "paidAt", dateFrom, dateTo)).select(HOTEL_FIELDS).lean()),
+    others(() => HotelWalkInTransaction.find(dateRangeFilter("businessDate", "paidAt", dateFrom, dateTo)).select(WALKIN_FIELDS).lean()),
+    restaurantOnly || has("pos")
       // Provisional rows (Print Final Bill / Split "Print All" placeholders) aren't final invoices yet.
       ? PosTransaction.find({ ...dateRangeFilter("businessDate", "paidAt", dateFrom, dateTo), isProvisional: { $ne: true }, provisionalSplit: { $ne: true } })
           .select(POS_FIELDS).populate(POS_POPULATE).lean()
       : [],
-    has("banquet")
+    !restaurantOnly && has("banquet")
       ? BanquetReservation.find({
           ...dateRangeFilter("billBusinessDate", "updatedAt", dateFrom, dateTo),
           billStatus: { $ne: "unbilled" },
@@ -291,12 +326,13 @@ async function buildVoucherSet(tenant, dateFrom, dateTo) {
 }
 
 function loadVoucherSet(req, dateFrom, dateTo) {
-  const key = `${req.tenant?.tenantId || "default"}|${dateFrom}|${dateTo}`;
+  const scope = req.gstScope || "company";
+  const key = `${req.tenant?.tenantId || "default"}|${scope}|${dateFrom}|${dateTo}`;
   const now = Date.now();
   const hit = cache.get(key);
   if (hit && req.query.fresh !== "1" && now - hit.at < CACHE_TTL_MS) return hit.promise;
 
-  const promise = buildVoucherSet(req.tenant || null, dateFrom, dateTo);
+  const promise = buildVoucherSet(req.tenant || null, dateFrom, dateTo, scope);
   cache.delete(key);
   cache.set(key, { at: now, promise });
   promise.catch(() => cache.delete(key));
@@ -344,8 +380,11 @@ const getGstReportSummary = catchAsync(async (req, res) => {
 
   const filtered = filterVouchers(vouchers, req.query);
   const live = filtered.filter((v) => !v.cancelled);
+  const platform = live.filter((v) => v.platform);
   res.status(200).json({
     success: true, status: 200, gstRegistered: true, company,
+    platformSales: { count: platform.length, value: r2(platform.reduce((sum, v) => sum + v.invoiceAmount, 0)) },
+    adjustedBills: live.filter((v) => v.adjusted).length,
     vchTypes: [...new Set(vouchers.map((v) => v.vchType))].sort(),
     b2b: buildB2B(live),
     b2cSummary: buildB2CSummary(buildB2CDetails(live)),
@@ -399,10 +438,13 @@ const getGstReportExport = catchAsync(async (req, res) => {
 
 // GET /api/v1/hotel/gst-reports/missing-hsn-csv — CSV download of all menu items with no HSN code.
 const getMissingHsnCsv = catchAsync(async (req, res) => {
-  const items = await MenuItem.find({ $or: [{ hsn: { $exists: false } }, { hsn: "" }, { hsn: null }] })
-    .select("name category")
+  const withoutOwnHsn = await MenuItem.find({ $or: [{ hsn: { $exists: false } }, { hsn: "" }, { hsn: null }] })
+    .select("name category stockGroup")
+    .populate({ path: "stockGroup", select: "hsn active" })
     .sort({ category: 1, name: 1 })
     .lean();
+  // An item whose Stock Group carries the HSN is not missing one: the reports take it from there.
+  const items = withoutOwnHsn.filter((i) => !(i.stockGroup?.active !== false && i.stockGroup?.hsn));
 
   const esc = (s) => `"${String(s || "").replace(/"/g, '""')}"`;
   const lines = ["Stock Item Name,HSN/SAC Code,Category"];
@@ -413,4 +455,10 @@ const getMissingHsnCsv = catchAsync(async (req, res) => {
   res.send(lines.join("\r\n"));
 });
 
-module.exports = { getGstReportSummary, getGstReportDetails, getGstReportExport, getMissingHsnCsv };
+// Route middleware: the reports that follow cover the restaurant's own bills only.
+const restaurantScope = (req, res, next) => {
+  req.gstScope = "restaurant";
+  next();
+};
+
+module.exports = { restaurantScope, getGstReportSummary, getGstReportDetails, getGstReportExport, getMissingHsnCsv };

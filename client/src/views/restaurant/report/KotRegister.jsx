@@ -109,7 +109,8 @@ export default function KotRegister() {
 
   const totals = useMemo(() => ({
     count:  rows.length,
-    pax:    rows.reduce((s, r) => s + (Number(r.pax) || 0), 0),
+    // One order can have several KOTs: its guests are counted once.
+    pax:    [...new Map(rows.map((r) => [r.orderId || r.kotNo, Number(r.pax) || 0])).values()].reduce((s, n) => s + n, 0),
     amount: rows.reduce((s, r) => s + (Number(r.amount) || 0), 0),
     avg:    rows.length > 0 ? (rows.reduce((s, r) => s + (Number(r.amount) || 0), 0) / rows.length) : 0,
   }), [rows]);
@@ -527,6 +528,13 @@ export default function KotRegister() {
                     </TableCell>
                     <TableCell sx={{ color: BRAND, fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem' }}>
                       {row.kotNo}
+                      {/* Order number under the KOT number commented out (2026-12-08, client
+                          requirement): the register shows the KOT/BOT number only.
+                      {row.orderNo && row.orderNo !== row.kotNo && (
+                        <Typography variant="caption" sx={{ display: 'block', color: '#94A3B8', fontSize: '0.7rem' }}>
+                          {row.orderNo}
+                        </Typography>
+                      )} */}
                     </TableCell>
                     <TableCell sx={{ fontWeight: 600, color: '#1E293B' }}>
                       <Stack direction="row" alignItems="center" spacing={0.8}>

@@ -8,6 +8,8 @@ const kitchenTicketItemSchema = new mongoose.Schema(
     prepTimeLabel: { type: String, trim: true, default: "" },
     quantity: { type: Number, required: true, min: 1 },
     done: { type: Boolean, default: false },
+    // A drink, prepared against a BOT (Tenant.botEnabled): the kitchen screen leaves it out.
+    bot: { type: Boolean, default: undefined },
     price: { type: Number, default: 0, min: 0 },
     // Single Item Cancel (2026-08-10) — set alongside Order.items[].status='cancelled' when a
     // still-cooking item is cancelled, so the Kitchen Display (Kitchen.jsx) can show kitchen

@@ -52,6 +52,7 @@
 // getBillingRegister today, so none is added here either.
 
 const ExcelJS                = require('exceljs');
+const { runHeavy }           = require('../utils/heavyJobs');
 const PosTransaction         = require('../models/PosTransaction');
 const HotelTransaction       = require('../models/hotel/HotelTransaction');
 const HotelWalkInTransaction = require('../models/hotel/HotelWalkInTransaction');
@@ -536,11 +537,13 @@ async function sendAsXlsx(res, data) {
 
 const getAllBillingRegisterReceipts = catchAsync(async (req, res) => {
   const { dateFrom, dateTo, dateMode, format } = req.query;
-  const data = await fetchAllBillingRegisterReceipts(dateFrom, dateTo, dateMode === 'settlement' ? 'settlement' : 'business');
+  const load = () => fetchAllBillingRegisterReceipts(dateFrom, dateTo, dateMode === 'settlement' ? 'settlement' : 'business');
 
+  // An Excel download is the heavy case: it waits its turn so a few of them cannot slow the whole server.
   if (format === 'xlsx') {
-    return sendAsXlsx(res, data);
+    return runHeavy(async () => sendAsXlsx(res, await load()));
   }
+  const data = await load();
 
   res.status(200).json({
     success: true,

@@ -31,6 +31,7 @@ import useAuth from '../../../../hooks/useAuth';
 import User1 from 'assets/images/users/user-round.svg';
 import { IconLogout, IconSettings } from '@tabler/icons-react';
 import useConfig from '../../../../hooks/useConfig';
+import MyRestaurants from './MyRestaurants';
 
 // ==============================|| PROFILE MENU ||============================== //
 
@@ -166,6 +167,7 @@ export default function ProfileSection() {
                         '&::-webkit-scrollbar': { width: 5 }
                       }}
                     >
+                      <MyRestaurants />
                       <List
                         component="nav"
                         sx={{

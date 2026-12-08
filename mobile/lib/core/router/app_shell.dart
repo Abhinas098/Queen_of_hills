@@ -29,7 +29,9 @@ class AppShell extends ConsumerWidget {
     final tabs = <_Tab>[
       _Tab('/dashboard', Icons.home_rounded, 'Home', open('/dashboard')),
       _Tab('/floor', Icons.table_restaurant_rounded, 'Tables', open('/floor')),
-      _Tab('/orders', Icons.receipt_long_rounded, 'Orders', open('/orders')),
+      // Orders tab hidden for now (2026-12-08): Kitchen is enough. It stays in the list because a tab
+      // is opened by its position here. To bring it back, replace `false` with `open('/orders')`.
+      _Tab('/orders', Icons.receipt_long_rounded, 'Orders', false),
       _Tab('/kitchen', Icons.soup_kitchen_rounded, 'Kitchen', open('/kitchen')),
       _Tab('/more', Icons.grid_view_rounded, 'More', true),
     ];

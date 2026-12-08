@@ -1,0 +1,13 @@
+{
+  "name": "ServeOps",
+  "short_name": "ServeOps",
+  "description": "Restaurant and hotel management: POS, KOT, billing, inventory and reports.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ff6b35",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

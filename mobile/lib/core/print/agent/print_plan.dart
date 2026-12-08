@@ -23,6 +23,8 @@ class PrintCounter {
   final List<AgentPrinter> printers;
   final String receipt;
   final String kot;
+  /// The bar's printer for a BOT (Tenant.botEnabled); empty follows [kot].
+  final String bot;
   final Map<String, String> stations;
   const PrintCounter({
     required this.id,
@@ -32,6 +34,7 @@ class PrintCounter {
     this.printers = const [],
     this.receipt = '',
     this.kot = '',
+    this.bot = '',
     this.stations = const {},
   });
 
@@ -61,6 +64,7 @@ class PrintCounter {
       ],
       receipt: '${a['receipt'] ?? ''}',
       kot: '${a['kot'] ?? ''}',
+      bot: '${a['bot'] ?? ''}',
       stations: {
         if (a['stations'] is Map)
           for (final e in (a['stations'] as Map).entries) '${e.key}': '${e.value ?? ''}',
@@ -145,14 +149,16 @@ class PrintOverview {
 /// phone's print screen.
 typedef KitchenTarget = ({AgentPrinter? printer, bool off});
 
-/// The station's own printer, else the one for other items.
-KitchenTarget kitchenTarget(PrintCounter counter, String stationId) {
+/// The station's own printer, else the one for other items. A BOT (drinks) with no station of its own
+/// goes to the bar printer, then to the KOT one.
+KitchenTarget kitchenTarget(PrintCounter counter, String stationId, [String kind = '']) {
   final own = stationId.isEmpty ? '' : counter.stations[stationId] ?? '';
   if (own == 'off') return (printer: null, off: true);
   final mine = own.isEmpty ? null : counter.printer(own);
   if (mine != null) return (printer: mine, off: false);
-  if (counter.kot == 'off') return (printer: null, off: true);
-  return (printer: counter.kot.isEmpty ? null : counter.printer(counter.kot), off: false);
+  final fallback = kind == 'BOT' && counter.bot.isNotEmpty ? counter.bot : counter.kot;
+  if (fallback == 'off') return (printer: null, off: true);
+  return (printer: fallback.isEmpty ? null : counter.printer(fallback), off: false);
 }
 
 class PlannedJob {
@@ -169,6 +175,8 @@ class PrintPlan {
   final leftover = <Map<String, dynamic>>[];
   /// Station names set to "Do not print".
   final skipped = <String>[];
+  /// What went to [leftover] because the counter has no printer for it ("bills", "KOT (Bar)").
+  final unrouted = <String>[];
 }
 
 bool isKotConfig(Map<String, dynamic> c) => c['receiptType'] == 'kot' || c['receiptType'] == 'latest-kot';
@@ -199,19 +207,20 @@ void _planKot(Map<String, dynamic> config, PrintCounter counter, Map<String, Str
   final toPhone = <String>{};
   var jobs = 0, skipped = 0;
   for (final e in groups.entries) {
-    final target = kitchenTarget(counter, e.key);
+    final target = kitchenTarget(counter, e.key, '${config['ticketKind'] ?? ''}');
     final name = nameOf(e.key);
     if (target.off) {
       plan.skipped.add(name.isEmpty ? 'Other items' : name);
       skipped++;
     } else if (target.printer == null) {
       toPhone.add(e.key);
+      plan.unrouted.add(name.isNotEmpty ? 'KOT ($name)' : (groups.length > 1 ? 'KOT (other items)' : 'KOT'));
     } else {
       final label = name.isNotEmpty ? name : (groups.length > 1 ? 'Other items' : '');
       plan.jobs.add(PlannedJob(
         use: 'kot',
         printerId: target.printer!.id,
-        title: _title(['KOT', label, config['tableName']]),
+        title: _title(['${config['ticketKind'] ?? 'KOT'}', label, config['tableName']]),
         config: {...whole, 'items': e.value, 'stationName': label},
       ));
       jobs++;
@@ -235,6 +244,7 @@ PrintPlan planReceipt(Map<String, dynamic> config, PrintCounter counter, [Map<St
   final printer = counter.receipt.isEmpty ? null : counter.printer(counter.receipt);
   if (printer == null) {
     plan.leftover.add(config);
+    plan.unrouted.add('bills');
   } else {
     plan.jobs.add(PlannedJob(
       use: 'receipt',

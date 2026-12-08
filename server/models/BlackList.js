@@ -11,5 +11,8 @@ const BlacklistSchema = new mongoose.Schema({
   },
 });
 
+// Looked up by token on every signed-in request.
+BlacklistSchema.index({ token: 1 });
+
 const _Blacklist = mongoose.model("Blacklists", BlacklistSchema);
 module.exports = require("../utils/autoModel")("Blacklists", _Blacklist);

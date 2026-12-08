@@ -48,6 +48,16 @@ bool itemPrepared(KitchenTicket t, KotItem i, DateTime now, Set<String> manualDo
 /// reaches the kitchen ("bar", "bar-beer" are bar).
 bool isBarWordCategory(String category) => RegExp(r'(^|[^a-z])bar([^a-z]|$)', caseSensitive: false).hasMatch(category);
 
+/// Web Kitchen.jsx with separate BOT on (Tenant.botEnabled): drinks are the bar's work, so their lines
+/// are left out, and a ticket with only drinks is not shown.
+List<KitchenTicket> withoutBotItems(List<KitchenTicket> tickets) => [
+      for (final t in tickets)
+        if (t.items.every((i) => !i.bot))
+          t
+        else if (t.items.any((i) => !i.bot))
+          t.withItems([for (final i in t.items) if (!i.bot) i])
+    ];
+
 /// Web `withoutBarItems` (Tenant.barItemsHiddenFromKdsEnabled): tickets without their bar items; a
 /// ticket with only bar items is left out. Only the screen changes — the saved ticket stays whole.
 /// [categoryOf] maps a ticket line's item id to its category (menu, else the Open Item's own line).

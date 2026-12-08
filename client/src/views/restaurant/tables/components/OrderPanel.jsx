@@ -1,9 +1,10 @@
 import PropTypes from 'prop-types';
-import { useEffect, useState, useRef } from 'react';
+import { Fragment, useEffect, useState, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import GstinField from '../../../../ui-component/GstinField';
 import { useLocation } from 'react-router-dom';
 import useAuth from '../../../../hooks/useAuth';
+import { useTicketSplit } from '../useTicketSplit';
 
 import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
@@ -82,6 +83,7 @@ import TransferTableDialog from '../tablesoperation/TransferTableDialog';
 import TransferKotDialog from '../tablesoperation/TransferKotDialog';
 import TransferItemDialog from '../tablesoperation/TransferItemDialog';
 import CancelItemDialog from '../tablesoperation/CancelItemDialog';
+import FreezeWhenClosed from '../../../../ui-component/FreezeWhenClosed';
 import { formatCurrency, formatElapsed, resolveItemUnitPrice, happyHourNote, isHappyHourLine } from '../utils';
 import { computeRestaurantTax } from '../restaurantTax';
 
@@ -205,6 +207,10 @@ export default function OrderPanel({
   const gstRegistered = !!(printConfig?.gstRegistered);
   const vatRegistered = !!(printConfig?.vatRegistered);
   const staffDiscountEnabled = !!(printConfig?.staffDiscountEnabled);
+  // With separate KOT / BOT one order can make both, so the screen speaks of the order, not the KOT.
+  const botEnabled = !!printConfig?.botEnabled;
+  const ticketWord = botEnabled ? 'Order' : 'KOT';
+  const ticketPrintLabel = botEnabled ? 'Print Order' : 'KOT Print';
   const paxMandatoryOnKotEnabled = !!(printConfig?.paxMandatoryOnKotEnabled);
   const copyKotEnabled = !!(printConfig?.copyKotEnabled);
   const ncEnabled = !!(printConfig?.ncEnabled);
@@ -311,6 +317,16 @@ export default function OrderPanel({
   const [appliedDiscount, setAppliedDiscount] = useState(null); // { type, value, amount }
   const [isHeld, setIsHeld] = useState(false);
   const [kotConfirmOpen, setKotConfirmOpen] = useState(false);
+  // Separate KOT / BOT: the confirmation lists the kitchen's lines and the bar's lines apart.
+  const confirmSplit = useTicketSplit(kotConfirmOpen && botEnabled, orderItems);
+  const barOnly = new Set((confirmSplit?.BOT || []).map((line) => line.itemId));
+  (confirmSplit?.KOT || []).forEach((line) => barOnly.delete(line.itemId));
+  const goesToBar = (item) => barOnly.has(String(item.itemId || ''));
+  const confirmItems = confirmSplit ? [...orderItems].sort((a, b) => goesToBar(a) - goesToBar(b)) : orderItems;
+  const sectionTitle = (item, index) => {
+    if (!confirmSplit || (index > 0 && goesToBar(confirmItems[index - 1]) === goesToBar(item))) return '';
+    return goesToBar(item) ? 'BOT · Bar' : 'KOT · Kitchen';
+  };
   // Clear a stale Pax-mandatory block banner every time this dialog opens/closes so it never
   // lingers into a later, unrelated attempt (placed after kotConfirmOpen's own declaration above
   // — agent.md rule 11, a useEffect can't reference a const/state declared further down the file).
@@ -444,7 +460,7 @@ export default function OrderPanel({
       // confirmed/recorded, just not auto-dropped into payment.
       if (canBillSettle) onGenerateBill();
     } else {
-      showSnack('KOT sent to kitchen', 'success');
+      showSnack(botEnabled ? 'Order sent' : 'KOT sent to kitchen', 'success');
       if (typeof onBack === 'function') {
         onBack({ isConfirmed: true });
       }
@@ -918,8 +934,8 @@ export default function OrderPanel({
                 if (!isNaN(parsed) && parsed >= 1) onAssignGuests(parsed);
               }}
               error={paxMandatoryError || (paxMandatoryOnKotEnabled && guestStr === null && !paxConfirmed)}
-              helperText={paxMandatoryError ? 'Pax is required before sending KOT' : (() => {
-                if (paxMandatoryOnKotEnabled && guestStr === null && !paxConfirmed) return 'Required before Send KOT';
+              helperText={paxMandatoryError ? `Pax is required before sending ${ticketWord}` : (() => {
+                if (paxMandatoryOnKotEnabled && guestStr === null && !paxConfirmed) return `Required before Send ${ticketWord}`;
                 return '';
               })()}
               size="small"
@@ -1337,8 +1353,9 @@ export default function OrderPanel({
                   }}
                 >
                   {/* Main item row */}
-                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center', p: 1.25 }}>
-                    <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+                  <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} sx={{ alignItems: 'center', p: 1.25 }}>
+                    {/* In a narrow panel the controls drop below the name rather than breaking words apart. */}
+                    <Box sx={{ flex: '1 1 130px', minWidth: 0 }}>
                       <Stack direction="row" alignItems="center" spacing={0.75}>
                         {/* Veg / Non-Veg badge indicator */}
                         {(() => {
@@ -1440,6 +1457,7 @@ export default function OrderPanel({
                         </Typography>
                       )}
                     </Box>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', ml: 'auto' }}>
                     {!isCancelled && (
                       <Tooltip title={openNoteId === item.itemId ? 'Close note' : 'Add note for kitchen'}>
                         <IconButton
@@ -1525,6 +1543,7 @@ export default function OrderPanel({
                       textDecoration: isCancelled ? 'line-through' : 'none', color: isCancelled ? 'text.disabled' : undefined }}>
                       {formatCurrency(isCancelled ? item.price * item.quantity : item.lineTotal)}
                     </Typography>
+                    </Stack>
                   </Stack>
                   {freeHints[cartKey] && (
                     <FreeUnitHint {...freeHints[cartKey]} name={item.name} onAdd={() => onAddFree(cartKey)} />
@@ -1691,7 +1710,7 @@ export default function OrderPanel({
               '&:hover': { borderColor: '#0d9488', bgcolor: 'rgba(13,148,136,0.06)', color: '#0d9488', borderStyle: 'dashed' }
             }}
           >
-            Copy KOT
+            Copy {ticketWord}
           </Button>
         )}
 
@@ -1850,7 +1869,7 @@ export default function OrderPanel({
                         '&:hover': { background: 'linear-gradient(135deg, #e85c28 0%, #e8820f 100%)' }
                       }}
                     >
-                      Process Payment
+                      {isDineInOrder && selectedTable?.billPrinted ? 'Settle Bill' : 'Process Payment'}
                     </Button>
                   </span>
                 </Tooltip>
@@ -1888,7 +1907,7 @@ export default function OrderPanel({
                       onClick={() => onPrintKot(itemNotes)}
                       sx={{ borderRadius: 2.5, fontWeight: 600 }}
                     >
-                      KOT Print
+                      {ticketPrintLabel}
                     </Button>
                   </span>
                 </Tooltip>
@@ -1923,7 +1942,7 @@ export default function OrderPanel({
                       onClick={() => onPrintKot(itemNotes)}
                       sx={{ borderRadius: 2.5, fontWeight: 600 }}
                     >
-                      KOT Print
+                      {ticketPrintLabel}
                     </Button>
                   </span>
                 </Tooltip>
@@ -1983,7 +2002,7 @@ export default function OrderPanel({
                       onClick={() => onPrintKot(itemNotes)}
                       sx={{ borderRadius: 2.5, fontWeight: 600 }}
                     >
-                      KOT Print
+                      {ticketPrintLabel}
                     </Button>
                   </span>
                 </Tooltip>
@@ -2026,7 +2045,7 @@ export default function OrderPanel({
                         onClick={() => onPrintKot(itemNotes)}
                         sx={{ borderRadius: 2.5, fontWeight: 600 }}
                       >
-                        KOT Print
+                        {ticketPrintLabel}
                       </Button>
                     </span>
                   </Tooltip>
@@ -2048,7 +2067,7 @@ export default function OrderPanel({
                           onClick={() => onPrintKot(itemNotes)}
                           sx={{ borderRadius: 2.5, fontWeight: 600 }}
                         >
-                          KOT Print
+                          {ticketPrintLabel}
                         </Button>
                       </span>
                     </Tooltip>
@@ -2112,7 +2131,7 @@ export default function OrderPanel({
                           onClick={() => onPrintKot(itemNotes)}
                           sx={{ borderRadius: 2.5, fontWeight: 600 }}
                         >
-                          KOT Print
+                          {ticketPrintLabel}
                         </Button>
                       </span>
                     </Tooltip>
@@ -2157,7 +2176,7 @@ export default function OrderPanel({
                       onClick={() => onPrintKot(itemNotes)}
                       sx={{ borderRadius: 2.5, fontWeight: 600 }}
                     >
-                      KOT Print
+                      {ticketPrintLabel}
                     </Button>
                   </span>
                 </Tooltip>
@@ -2169,648 +2188,675 @@ export default function OrderPanel({
 
 
       {/* ── NC Reason Dialog ── */}
-      <Dialog open={ncDialogOpen} onClose={() => setNcDialogOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
-        <DialogTitle component="div" sx={{ pb: 1 }}>
-          <Typography variant="h4" component="div">Mark as Non-Chargeable</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Continue the order as normal — print KOT, then complete billing. A price-less bill
-            (no amount shown) will be generated and recorded in the NC Report.
-          </Typography>
-        </DialogTitle>
-        <DialogContent>
-          <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, textTransform: 'uppercase', fontSize: 10, display: 'block', mb: 0.75 }}>
-            Reason <Typography component="span" variant="caption" sx={{ color: '#94a3b8', textTransform: 'none', fontWeight: 500 }}>(optional)</Typography>
-          </Typography>
-          <TextField
-            fullWidth multiline minRows={2} autoFocus
-            placeholder="e.g. Staff meal, Complimentary, Spoilage…"
-            value={ncReason} onChange={(e) => setNcReason(e.target.value)}
-            sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
-          />
-        </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 2.5 }}>
-          <Button color="secondary" onClick={() => setNcDialogOpen(false)} sx={{ borderRadius: 2 }}>Cancel</Button>
-          <Button
-            variant="contained"
-            color="warning"
-            onClick={() => { onTagNc(ncReason); setNcDialogOpen(false); }}
-            sx={{ borderRadius: 2, px: 3 }}
-          >
-            Confirm NC
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <FreezeWhenClosed open={ncDialogOpen}>
+        <Dialog open={ncDialogOpen} onClose={() => setNcDialogOpen(false)} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 3 } }}>
+          <DialogTitle component="div" sx={{ pb: 1 }}>
+            <Typography variant="h4" component="div">Mark as Non-Chargeable</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              Continue the order as normal — print KOT, then complete billing. A price-less bill
+              (no amount shown) will be generated and recorded in the NC Report.
+            </Typography>
+          </DialogTitle>
+          <DialogContent>
+            <Typography variant="caption" sx={{ color: '#64748b', fontWeight: 700, textTransform: 'uppercase', fontSize: 10, display: 'block', mb: 0.75 }}>
+              Reason <Typography component="span" variant="caption" sx={{ color: '#94a3b8', textTransform: 'none', fontWeight: 500 }}>(optional)</Typography>
+            </Typography>
+            <TextField
+              fullWidth multiline minRows={2} autoFocus
+              placeholder="e.g. Staff meal, Complimentary, Spoilage…"
+              value={ncReason} onChange={(e) => setNcReason(e.target.value)}
+              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2 } }}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 2.5, pb: 2.5 }}>
+            <Button color="secondary" onClick={() => setNcDialogOpen(false)} sx={{ borderRadius: 2 }}>Cancel</Button>
+            <Button
+              variant="contained"
+              color="warning"
+              onClick={() => { onTagNc(ncReason); setNcDialogOpen(false); }}
+              sx={{ borderRadius: 2, px: 3 }}
+            >
+              Confirm NC
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
 
       {/* ── Copy KOT Dialog ── */}
-      <Dialog
-        open={copyKotOpen}
-        onClose={() => setCopyKotOpen(false)}
-        fullWidth
-        maxWidth="sm"
-        scroll="paper"
-        PaperProps={{ sx: { borderRadius: 3 } }}
-      >
-        <Box
-          sx={{
-            px: 3, py: 2.5,
-            background: 'linear-gradient(135deg, #0f766e 0%, #0d9488 100%)',
-            position: 'relative',
-            borderRadius: '12px 12px 0 0'
-          }}
+      <FreezeWhenClosed open={copyKotOpen}>
+        <Dialog
+          open={copyKotOpen}
+          onClose={() => setCopyKotOpen(false)}
+          fullWidth
+          maxWidth="sm"
+          scroll="paper"
+          PaperProps={{ sx: { borderRadius: 3 } }}
         >
-          <IconButton
-            onClick={() => setCopyKotOpen(false)}
-            size="small"
-            sx={{ position: 'absolute', top: 10, right: 10, color: 'rgba(255,255,255,0.6)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.12)' } }}
-          >
-            <CloseRoundedIcon fontSize="small" />
-          </IconButton>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box sx={{ width: 40, height: 40, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <ContentCopyRoundedIcon sx={{ color: '#fff', fontSize: 20 }} />
-            </Box>
-            <Box>
-              <Typography variant="overline" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: 10, letterSpacing: 1.5, lineHeight: 1.2 }}>
-                SELECT TO COPY
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: '#fff' }}>Copy KOT</Typography>
-            </Box>
-          </Stack>
-        </Box>
-
-        <Box sx={{ px: 3, py: 1.25, bgcolor: '#f0fdfa', borderBottom: '1px solid rgba(13,148,136,0.15)' }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, color: '#0f766e', letterSpacing: 0.3 }}>
-            Select a KOT to copy its items into the new order
-          </Typography>
-        </Box>
-
-        <DialogContent sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 1.25, '& > *': { flexShrink: 0 } }}>
-
-          {/* ── Active KOTs ── */}
-          {existingOrders.filter((o) => (o.items || []).length > 0).length > 0 && (
-            <>
-              <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f766e', letterSpacing: 0.8, px: 0.5 }}>
-                ACTIVE KOTs
-              </Typography>
-              {existingOrders.filter((o) => (o.items || []).length > 0).map((order) => {
-                const orderId = order.id || order._id;
-                const isSelected = (copyKotSelected?.id || copyKotSelected?._id) === orderId;
-                const orderDate = new Date(order.startedAt || order.createdAt || Date.now());
-                const total = (order.items || []).reduce((s, item) => {
-                  const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
-                  return s + (resolveItemUnitPrice(item, cat)) * (item.quantity || 1);
-                }, 0);
-                return (
-                  <Box
-                    key={orderId}
-                    onClick={() => setCopyKotSelected(isSelected ? null : order)}
-                    sx={{
-                      borderRadius: 2.5, border: '2px solid',
-                      borderColor: isSelected ? '#0d9488' : 'rgba(148,163,184,0.2)',
-                      bgcolor: isSelected ? 'rgba(13,148,136,0.05)' : '#fafafa',
-                      cursor: 'pointer', overflow: 'hidden', transition: 'all 0.15s ease',
-                      '&:hover': { borderColor: '#0d9488', bgcolor: 'rgba(13,148,136,0.04)' }
-                    }}
-                  >
-                    <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.75, py: 1, bgcolor: isSelected ? 'rgba(13,148,136,0.1)' : 'rgba(148,163,184,0.07)', borderBottom: '1px solid', borderBottomColor: isSelected ? 'rgba(13,148,136,0.2)' : 'rgba(148,163,184,0.15)' }}>
-                      <Typography variant="body2" fontWeight={800} sx={{ flex: 1, color: isSelected ? '#0f766e' : '#1e293b' }}>
-                        {order.orderNo || `KOT/${String(orderId).slice(-4).toUpperCase()}`}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {orderDate.toLocaleDateString('en-GB').replace(/\//g, '-')}
-                      </Typography>
-                      <Typography variant="body2" fontWeight={700} sx={{ color: '#0d9488', ml: 0.5 }}>
-                        {formatCurrency(total)}
-                      </Typography>
-                      {isSelected ? <CheckRoundedIcon sx={{ color: '#0d9488', fontSize: 17, flexShrink: 0 }} /> : <Box sx={{ width: 17, flexShrink: 0 }} />}
-                    </Stack>
-                    <Stack spacing={0} sx={{ px: 1.75, py: 1 }}>
-                      {(order.items || []).map((item, i) => {
-                        const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
-                        const price = resolveItemUnitPrice(item, cat);
-                        return (
-                          <Stack key={i} direction="row" alignItems="center" spacing={1} sx={{ py: 0.5, borderBottom: i < (order.items || []).length - 1 ? '1px dashed rgba(148,163,184,0.18)' : 'none' }}>
-                            <Box sx={{ minWidth: 26, height: 26, borderRadius: 1.5, bgcolor: isSelected ? 'rgba(13,148,136,0.14)' : 'rgba(148,163,184,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                              <Typography variant="caption" sx={{ fontWeight: 900, fontSize: 11, color: isSelected ? '#0f766e' : '#64748b' }}>{item.quantity || 1}</Typography>
-                            </Box>
-                            <Typography variant="body2" fontWeight={600} sx={{ flex: 1, color: '#1e293b' }} noWrap>
-                              {cat?.name || item.name || 'Item'}
-                            </Typography>
-                            <Typography variant="caption" sx={{ color: '#64748b', flexShrink: 0 }}>
-                              {formatCurrency(price * (item.quantity || 1))}
-                            </Typography>
-                          </Stack>
-                        );
-                      })}
-                    </Stack>
-                  </Box>
-                );
-              })}
-            </>
-          )}
-
-          {/* ── Cancelled KOTs ── */}
-          {cancelledOrders.length > 0 && (
-            <>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 0.5, mt: existingOrders.length > 0 ? 0.5 : 0 }}>
-                <Typography variant="caption" sx={{ fontWeight: 800, color: '#b91c1c', letterSpacing: 0.8 }}>
-                  CANCELLED KOTs
-                </Typography>
-                <Box sx={{ flex: 1, height: '1px', bgcolor: 'rgba(185,28,28,0.18)' }} />
-              </Box>
-              {cancelledOrders.map((order) => {
-                const orderId = order.id || order._id;
-                const isSelected = (copyKotSelected?.id || copyKotSelected?._id) === orderId;
-                const orderDate = new Date(order.startedAt || order.createdAt || Date.now());
-                const total = (order.items || []).reduce((s, item) => {
-                  const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
-                  return s + (resolveItemUnitPrice(item, cat)) * (item.quantity || 1);
-                }, 0);
-                return (
-                  <Box
-                    key={orderId}
-                    onClick={() => setCopyKotSelected(isSelected ? null : order)}
-                    sx={{
-                      borderRadius: 2.5, border: '2px solid',
-                      borderColor: isSelected ? '#0d9488' : 'rgba(185,28,28,0.2)',
-                      bgcolor: isSelected ? 'rgba(13,148,136,0.05)' : 'rgba(254,242,242,0.7)',
-                      cursor: 'pointer', overflow: 'hidden', transition: 'all 0.15s ease',
-                      '&:hover': { borderColor: isSelected ? '#0d9488' : 'rgba(185,28,28,0.4)', bgcolor: isSelected ? 'rgba(13,148,136,0.04)' : 'rgba(254,226,226,0.6)' }
-                    }}
-                  >
-                    {/* Cancelled KOT header — compact */}
-                    <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.5, py: 0.75, bgcolor: isSelected ? 'rgba(13,148,136,0.1)' : 'rgba(185,28,28,0.06)', borderBottom: '1px solid', borderBottomColor: isSelected ? 'rgba(13,148,136,0.2)' : 'rgba(185,28,28,0.12)' }}>
-                      <Typography variant="caption" fontWeight={800} sx={{ flex: 1, color: isSelected ? '#0f766e' : '#7f1d1d' }}>
-                        {order.orderNo || `KOT/${String(orderId).slice(-4).toUpperCase()}`}
-                      </Typography>
-                      <Chip size="small" label="Cancelled" sx={{ height: 16, fontSize: 9, fontWeight: 800, bgcolor: 'rgba(185,28,28,0.1)', color: '#b91c1c', px: 0.25 }} />
-                      <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10 }}>
-                        {orderDate.toLocaleDateString('en-GB').replace(/\//g, '-')}
-                      </Typography>
-                      <Typography variant="caption" fontWeight={700} sx={{ color: isSelected ? '#0d9488' : '#9f1239' }}>
-                        {formatCurrency(total)}
-                      </Typography>
-                      {isSelected ? <CheckRoundedIcon sx={{ color: '#0d9488', fontSize: 15, flexShrink: 0 }} /> : <Box sx={{ width: 15, flexShrink: 0 }} />}
-                    </Stack>
-
-                    {/* Cancelled item list — compact height */}
-                    <Stack spacing={0} sx={{ px: 1.5, py: 0.75 }}>
-                      {(order.items || []).map((item, i) => {
-                        const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
-                        return (
-                          <Stack key={i} direction="row" alignItems="center" spacing={0.75} sx={{ py: 0.35, borderBottom: i < (order.items || []).length - 1 ? '1px dashed rgba(185,28,28,0.1)' : 'none' }}>
-                            <Box sx={{ minWidth: 22, height: 22, borderRadius: 1.25, bgcolor: isSelected ? 'rgba(13,148,136,0.14)' : 'rgba(185,28,28,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                              <Typography variant="caption" sx={{ fontWeight: 900, fontSize: 10, color: isSelected ? '#0f766e' : '#b91c1c' }}>{item.quantity || 1}</Typography>
-                            </Box>
-                            <Typography variant="caption" fontWeight={600} sx={{ flex: 1, color: '#374151', textDecoration: 'line-through', textDecorationColor: 'rgba(185,28,28,0.35)' }} noWrap>
-                              {cat?.name || item.name || 'Item'}
-                            </Typography>
-                          </Stack>
-                        );
-                      })}
-                    </Stack>
-                  </Box>
-                );
-              })}
-            </>
-          )}
-
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 2.5, pt: 1.5, gap: 1 }}>
-          <Button onClick={() => setCopyKotOpen(false)} color="secondary" sx={{ borderRadius: 2.5, fontWeight: 600 }}>
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            disabled={!copyKotSelected}
-            startIcon={<ContentCopyRoundedIcon />}
-            onClick={() => {
-              if (copyKotSelected) {
-                onCopyKot(copyKotSelected.items || []);
-                setCopyKotOpen(false);
-                const label = copyKotSelected.orderNo || `KOT/${String(copyKotSelected.id || copyKotSelected._id).slice(-4).toUpperCase()}`;
-                showSnack(`Items copied from ${label}`, 'success');
-                setCopyKotSelected(null);
-              }
-            }}
-            sx={{ borderRadius: 2.5, fontWeight: 700, px: 2.5, bgcolor: '#0d9488', '&:hover': { bgcolor: '#0f766e' } }}
-          >
-            Copy Items to New KOT
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* ── Pax entry (first KOT, Pax Mandatory on KOT) — Sinclairs point 56 ── */}
-      <Dialog
-        open={paxEntryOpen}
-        onClose={() => setPaxEntryOpen(false)}
-        fullWidth
-        maxWidth="xs"
-        fullScreen={downSM}
-        PaperProps={{ sx: { borderRadius: downSM ? 0 : 4, overflow: 'hidden' } }}
-      >
-        <DialogTitle sx={{ p: 0 }}>
-          <Box sx={{ background: 'linear-gradient(135deg, #DE5A3D 0%, #C8482D 100%)', px: 3, py: 2.5 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Stack direction="row" spacing={2} alignItems="center">
-                <Box sx={{ width: 48, height: 48, borderRadius: 2.5, bgcolor: 'rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center' }}>
-                  <GroupsRoundedIcon sx={{ fontSize: 26, color: '#fff' }} />
-                </Box>
-                <Box>
-                  <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>Enter Pax</Typography>
-                  <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', mt: 0.3 }}>
-                    {selectedTable?.name ? `${selectedTable.name} — ` : ''}number of guests before the first KOT
-                  </Typography>
-                </Box>
-              </Stack>
-              <IconButton size="small" onClick={() => setPaxEntryOpen(false)}
-                sx={{ color: '#fff', bgcolor: 'rgba(255,255,255,0.12)', borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' } }}>
-                <CloseRoundedIcon fontSize="small" />
-              </IconButton>
-            </Stack>
-          </Box>
-        </DialogTitle>
-        <DialogContent sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'grey.50' }}>
-          <Stack spacing={0.75} sx={{ mt: 1 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>Pax *</Typography>
-            <TextField
-              fullWidth
-              autoFocus
-              type="number"
-              value={paxEntryValue}
-              onChange={(e) => setPaxEntryValue(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmPaxEntry(); } }}
-              inputProps={{ min: 1 }}
-              sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: 2 } }}
-            />
-          </Stack>
-
-          {/* Sale Type (2026-11-23, unified) — the old separate "Event" on/off switch is gone;
-              isEvent is only ever set automatically via the Event floor pill, never toggled here.
-              Sourced from the standalone Sale Type Master (/master/sale-type), same list the
-              top-of-screen banner uses — shown here too since the Pax dialog can appear first. */}
-          {saleTypeMasters.length > 0 && (
-          <Stack spacing={0.75} sx={{ mt: 2 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>Sale Type</Typography>
-            <FormControl fullWidth size="small">
-              <Select
-                displayEmpty
-                value={paxEntryEventType}
-                onChange={(e) => setPaxEntryEventType(e.target.value)}
-                sx={{ bgcolor: '#fff', borderRadius: 2 }}
-              >
-                <MenuItem value=""><em>Select sale type</em></MenuItem>
-                {saleTypeMasters.map((t) => (
-                  <MenuItem key={t._id || t.id || t.name} value={t.name}>{t.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Stack>
-          )}
-        </DialogContent>
-        <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, bgcolor: '#fff', borderTop: '1px solid', borderColor: 'divider' }}>
-          <Button color="secondary" onClick={() => setPaxEntryOpen(false)} sx={{ borderRadius: 2 }}>Cancel</Button>
-          <Button variant="contained" disabled={!paxEntryValid} onClick={confirmPaxEntry}
-            sx={{ borderRadius: 2, px: 3, background: 'linear-gradient(135deg, #DE5A3D 0%, #C8482D 100%)', '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' } }}>
-            Continue to KOT
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* ── KOT Confirmation Preview Dialog ── */}
-      <Dialog
-        open={kotConfirmOpen}
-        onClose={() => setKotConfirmOpen(false)}
-        fullWidth
-        maxWidth="xs"
-        PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
-      >
-        {/* Header */}
-        <Box
-          sx={{
-            px: 3,
-            py: 2.5,
-            background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
-            position: 'relative'
-          }}
-        >
-          <IconButton
-            onClick={() => setKotConfirmOpen(false)}
-            size="small"
-            sx={{ position: 'absolute', top: 10, right: 10, color: 'rgba(255,255,255,0.5)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)' } }}
-          >
-            <CloseRoundedIcon fontSize="small" />
-          </IconButton>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box
-              sx={{
-                width: 42, height: 42, borderRadius: 3,
-                background: 'linear-gradient(135deg, #FF6B35, #f7931e)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 8px 20px rgba(255,107,53,0.35)'
-              }}
-            >
-              <StickyNote2RoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
-            </Box>
-            <Box>
-              <Typography variant="overline" sx={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: 10, letterSpacing: 1.5, lineHeight: 1.2 }}>
-                {isBarShop ? 'REVIEW BEFORE CONFIRMING' : 'REVIEW BEFORE SENDING'}
-              </Typography>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: '#fff', letterSpacing: -0.3 }}>
-                {isBarShop ? 'Order Confirmation' : 'KOT Confirmation'}
-              </Typography>
-            </Box>
-          </Stack>
-        </Box>
-
-        {/* Sub-header */}
-        <Box sx={{ px: 3, py: 1.25, bgcolor: '#fff7ed', borderBottom: '1px solid rgba(255,107,53,0.12)' }}>
-          <Typography variant="caption" sx={{ fontWeight: 700, color: '#c2410c', letterSpacing: 0.3 }}>
-            {isBarShop ? 'The following order will be confirmed' : 'The following KOT will be saved'}
-          </Typography>
-        </Box>
-
-        {/* Pax Mandatory block banner (2026-09-22 fix) — rendered INSIDE this Dialog's own
-            content instead of a page-level Snackbar. The Snackbar sat in the same visual layer as
-            the Dialog's globally-themed blurred backdrop (compStyleOverride.jsx's MuiBackdrop
-            backdrop-filter) and read as illegible no matter how high its z-index was pushed —
-            anything inside the Dialog's own Paper is guaranteed sharp since it's never behind
-            that backdrop. */}
-        {paxMandatoryError && (
-          <Box sx={{ px: 3, py: 1.25, bgcolor: '#fef2f2', borderBottom: '1px solid rgba(220,38,38,0.25)' }}>
-            <Typography variant="body2" sx={{ fontWeight: 800, color: '#b91c1c' }}>
-              Pax is required before sending KOT — enter it above and try again.
-            </Typography>
-          </Box>
-        )}
-
-        <DialogContent sx={{ px: 2, py: 1.5 }}>
-          <Stack spacing={0.75}>
-            {orderItems.map((item, idx) => {
-              const note = itemNotes[item.itemId] || '';
-              return (
-                <Box
-                  key={item.itemId || idx}
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.5,
-                    px: 1.5,
-                    py: 1,
-                    borderRadius: 2.5,
-                    bgcolor: idx % 2 === 0 ? '#f8fafc' : '#fff',
-                    border: '1px solid rgba(148,163,184,0.1)'
-                  }}
-                >
-                  {/* Qty badge */}
-                  <Box
-                    sx={{
-                      minWidth: 32, height: 32, borderRadius: 2,
-                      bgcolor: 'rgba(255,107,53,0.1)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      flexShrink: 0
-                    }}
-                  >
-                    <Typography variant="caption" sx={{ fontWeight: 900, color: '#FF6B35', fontSize: 13 }}>
-                      {item.quantity}
-                    </Typography>
-                  </Box>
-
-                  {/* Name + note */}
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: '#0f172a', lineHeight: 1.3 }} noWrap>
-                      {item.name}
-                    </Typography>
-                    {note && (
-                      <Typography variant="caption" sx={{ color: '#64748b', fontStyle: 'italic' }} noWrap>
-                        {note}
-                      </Typography>
-                    )}
-                  </Box>
-
-                  {/* Price */}
-                  <Typography variant="body2" sx={{ fontWeight: 700, color: '#334155', flexShrink: 0 }}>
-                    {formatCurrency(item.lineTotal ?? (item.price * item.quantity))}
-                  </Typography>
-                </Box>
-              );
-            })}
-          </Stack>
-
-          {/* Total row */}
           <Box
             sx={{
-              mt: 1.5,
-              px: 1.5, py: 1,
-              borderRadius: 2.5,
-              bgcolor: 'rgba(255,107,53,0.06)',
-              border: '1px solid rgba(255,107,53,0.18)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center'
+              px: 3, py: 2.5,
+              background: 'linear-gradient(135deg, #0f766e 0%, #0d9488 100%)',
+              position: 'relative',
+              borderRadius: '12px 12px 0 0'
             }}
           >
-            <Typography variant="body2" sx={{ fontWeight: 700, color: '#7c2d12' }}>
-              {orderItems.length} item{orderItems.length !== 1 ? 's' : ''}
-            </Typography>
-            <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#FF6B35' }}>
-              {formatCurrency(orderItems.reduce((s, i) => s + (i.lineTotal ?? i.price * i.quantity), 0))}
+            <IconButton
+              onClick={() => setCopyKotOpen(false)}
+              size="small"
+              sx={{ position: 'absolute', top: 10, right: 10, color: 'rgba(255,255,255,0.6)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.12)' } }}
+            >
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Box sx={{ width: 40, height: 40, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <ContentCopyRoundedIcon sx={{ color: '#fff', fontSize: 20 }} />
+              </Box>
+              <Box>
+                <Typography variant="overline" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', fontSize: 10, letterSpacing: 1.5, lineHeight: 1.2 }}>
+                  SELECT TO COPY
+                </Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#fff' }}>Copy {ticketWord}</Typography>
+              </Box>
+            </Stack>
+          </Box>
+
+          <Box sx={{ px: 3, py: 1.25, bgcolor: '#f0fdfa', borderBottom: '1px solid rgba(13,148,136,0.15)' }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: '#0f766e', letterSpacing: 0.3 }}>
+              Select {botEnabled ? 'an order' : 'a KOT'} to copy its items into the new order
             </Typography>
           </Box>
-        </DialogContent>
 
-        <DialogActions sx={{ px: 3, pb: 2.5, pt: 1, gap: 1 }}>
-          <Button
-            onClick={() => setKotConfirmOpen(false)}
-            color="secondary"
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={<CheckCircleOutlineRoundedIcon />}
-            onClick={confirmOrderAndSend}
+          <DialogContent sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 1.25, '& > *': { flexShrink: 0 } }}>
+
+            {/* ── Active KOTs ── */}
+            {existingOrders.filter((o) => (o.items || []).length > 0).length > 0 && (
+              <>
+                <Typography variant="caption" sx={{ fontWeight: 800, color: '#0f766e', letterSpacing: 0.8, px: 0.5 }}>
+                  ACTIVE KOTs
+                </Typography>
+                {existingOrders.filter((o) => (o.items || []).length > 0).map((order) => {
+                  const orderId = order.id || order._id;
+                  const isSelected = (copyKotSelected?.id || copyKotSelected?._id) === orderId;
+                  const orderDate = new Date(order.startedAt || order.createdAt || Date.now());
+                  const total = (order.items || []).reduce((s, item) => {
+                    const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
+                    return s + (resolveItemUnitPrice(item, cat)) * (item.quantity || 1);
+                  }, 0);
+                  return (
+                    <Box
+                      key={orderId}
+                      onClick={() => setCopyKotSelected(isSelected ? null : order)}
+                      sx={{
+                        borderRadius: 2.5, border: '2px solid',
+                        borderColor: isSelected ? '#0d9488' : 'rgba(148,163,184,0.2)',
+                        bgcolor: isSelected ? 'rgba(13,148,136,0.05)' : '#fafafa',
+                        cursor: 'pointer', overflow: 'hidden', transition: 'all 0.15s ease',
+                        '&:hover': { borderColor: '#0d9488', bgcolor: 'rgba(13,148,136,0.04)' }
+                      }}
+                    >
+                      <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.75, py: 1, bgcolor: isSelected ? 'rgba(13,148,136,0.1)' : 'rgba(148,163,184,0.07)', borderBottom: '1px solid', borderBottomColor: isSelected ? 'rgba(13,148,136,0.2)' : 'rgba(148,163,184,0.15)' }}>
+                        <Typography variant="body2" fontWeight={800} sx={{ flex: 1, color: isSelected ? '#0f766e' : '#1e293b' }}>
+                          {order.orderNo || `KOT/${String(orderId).slice(-4).toUpperCase()}`}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {orderDate.toLocaleDateString('en-GB').replace(/\//g, '-')}
+                        </Typography>
+                        <Typography variant="body2" fontWeight={700} sx={{ color: '#0d9488', ml: 0.5 }}>
+                          {formatCurrency(total)}
+                        </Typography>
+                        {isSelected ? <CheckRoundedIcon sx={{ color: '#0d9488', fontSize: 17, flexShrink: 0 }} /> : <Box sx={{ width: 17, flexShrink: 0 }} />}
+                      </Stack>
+                      <Stack spacing={0} sx={{ px: 1.75, py: 1 }}>
+                        {(order.items || []).map((item, i) => {
+                          const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
+                          const price = resolveItemUnitPrice(item, cat);
+                          return (
+                            <Stack key={i} direction="row" alignItems="center" spacing={1} sx={{ py: 0.5, borderBottom: i < (order.items || []).length - 1 ? '1px dashed rgba(148,163,184,0.18)' : 'none' }}>
+                              <Box sx={{ minWidth: 26, height: 26, borderRadius: 1.5, bgcolor: isSelected ? 'rgba(13,148,136,0.14)' : 'rgba(148,163,184,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                <Typography variant="caption" sx={{ fontWeight: 900, fontSize: 11, color: isSelected ? '#0f766e' : '#64748b' }}>{item.quantity || 1}</Typography>
+                              </Box>
+                              <Typography variant="body2" fontWeight={600} sx={{ flex: 1, color: '#1e293b' }} noWrap>
+                                {cat?.name || item.name || 'Item'}
+                              </Typography>
+                              <Typography variant="caption" sx={{ color: '#64748b', flexShrink: 0 }}>
+                                {formatCurrency(price * (item.quantity || 1))}
+                              </Typography>
+                            </Stack>
+                          );
+                        })}
+                      </Stack>
+                    </Box>
+                  );
+                })}
+              </>
+            )}
+
+            {/* ── Cancelled KOTs ── */}
+            {cancelledOrders.length > 0 && (
+              <>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 0.5, mt: existingOrders.length > 0 ? 0.5 : 0 }}>
+                  <Typography variant="caption" sx={{ fontWeight: 800, color: '#b91c1c', letterSpacing: 0.8 }}>
+                    CANCELLED KOTs
+                  </Typography>
+                  <Box sx={{ flex: 1, height: '1px', bgcolor: 'rgba(185,28,28,0.18)' }} />
+                </Box>
+                {cancelledOrders.map((order) => {
+                  const orderId = order.id || order._id;
+                  const isSelected = (copyKotSelected?.id || copyKotSelected?._id) === orderId;
+                  const orderDate = new Date(order.startedAt || order.createdAt || Date.now());
+                  const total = (order.items || []).reduce((s, item) => {
+                    const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
+                    return s + (resolveItemUnitPrice(item, cat)) * (item.quantity || 1);
+                  }, 0);
+                  return (
+                    <Box
+                      key={orderId}
+                      onClick={() => setCopyKotSelected(isSelected ? null : order)}
+                      sx={{
+                        borderRadius: 2.5, border: '2px solid',
+                        borderColor: isSelected ? '#0d9488' : 'rgba(185,28,28,0.2)',
+                        bgcolor: isSelected ? 'rgba(13,148,136,0.05)' : 'rgba(254,242,242,0.7)',
+                        cursor: 'pointer', overflow: 'hidden', transition: 'all 0.15s ease',
+                        '&:hover': { borderColor: isSelected ? '#0d9488' : 'rgba(185,28,28,0.4)', bgcolor: isSelected ? 'rgba(13,148,136,0.04)' : 'rgba(254,226,226,0.6)' }
+                      }}
+                    >
+                      {/* Cancelled KOT header — compact */}
+                      <Stack direction="row" alignItems="center" spacing={1} sx={{ px: 1.5, py: 0.75, bgcolor: isSelected ? 'rgba(13,148,136,0.1)' : 'rgba(185,28,28,0.06)', borderBottom: '1px solid', borderBottomColor: isSelected ? 'rgba(13,148,136,0.2)' : 'rgba(185,28,28,0.12)' }}>
+                        <Typography variant="caption" fontWeight={800} sx={{ flex: 1, color: isSelected ? '#0f766e' : '#7f1d1d' }}>
+                          {order.orderNo || `KOT/${String(orderId).slice(-4).toUpperCase()}`}
+                        </Typography>
+                        <Chip size="small" label="Cancelled" sx={{ height: 16, fontSize: 9, fontWeight: 800, bgcolor: 'rgba(185,28,28,0.1)', color: '#b91c1c', px: 0.25 }} />
+                        <Typography variant="caption" color="text.secondary" sx={{ fontSize: 10 }}>
+                          {orderDate.toLocaleDateString('en-GB').replace(/\//g, '-')}
+                        </Typography>
+                        <Typography variant="caption" fontWeight={700} sx={{ color: isSelected ? '#0d9488' : '#9f1239' }}>
+                          {formatCurrency(total)}
+                        </Typography>
+                        {isSelected ? <CheckRoundedIcon sx={{ color: '#0d9488', fontSize: 15, flexShrink: 0 }} /> : <Box sx={{ width: 15, flexShrink: 0 }} />}
+                      </Stack>
+
+                      {/* Cancelled item list — compact height */}
+                      <Stack spacing={0} sx={{ px: 1.5, py: 0.75 }}>
+                        {(order.items || []).map((item, i) => {
+                          const cat = menuItemsCatalog.find((c) => c.id === item.itemId);
+                          return (
+                            <Stack key={i} direction="row" alignItems="center" spacing={0.75} sx={{ py: 0.35, borderBottom: i < (order.items || []).length - 1 ? '1px dashed rgba(185,28,28,0.1)' : 'none' }}>
+                              <Box sx={{ minWidth: 22, height: 22, borderRadius: 1.25, bgcolor: isSelected ? 'rgba(13,148,136,0.14)' : 'rgba(185,28,28,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                                <Typography variant="caption" sx={{ fontWeight: 900, fontSize: 10, color: isSelected ? '#0f766e' : '#b91c1c' }}>{item.quantity || 1}</Typography>
+                              </Box>
+                              <Typography variant="caption" fontWeight={600} sx={{ flex: 1, color: '#374151', textDecoration: 'line-through', textDecorationColor: 'rgba(185,28,28,0.35)' }} noWrap>
+                                {cat?.name || item.name || 'Item'}
+                              </Typography>
+                            </Stack>
+                          );
+                        })}
+                      </Stack>
+                    </Box>
+                  );
+                })}
+              </>
+            )}
+
+          </DialogContent>
+
+          <DialogActions sx={{ px: 3, pb: 2.5, pt: 1.5, gap: 1 }}>
+            <Button onClick={() => setCopyKotOpen(false)} color="secondary" sx={{ borderRadius: 2.5, fontWeight: 600 }}>
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              disabled={!copyKotSelected}
+              startIcon={<ContentCopyRoundedIcon />}
+              onClick={() => {
+                if (copyKotSelected) {
+                  onCopyKot(copyKotSelected.items || []);
+                  setCopyKotOpen(false);
+                  const label = copyKotSelected.orderNo || `KOT/${String(copyKotSelected.id || copyKotSelected._id).slice(-4).toUpperCase()}`;
+                  showSnack(`Items copied from ${label}`, 'success');
+                  setCopyKotSelected(null);
+                }
+              }}
+              sx={{ borderRadius: 2.5, fontWeight: 700, px: 2.5, bgcolor: '#0d9488', '&:hover': { bgcolor: '#0f766e' } }}
+            >
+              Copy Items to New Order
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
+
+      {/* ── Pax entry (first KOT, Pax Mandatory on KOT) — Sinclairs point 56 ── */}
+      <FreezeWhenClosed open={paxEntryOpen}>
+        <Dialog
+          open={paxEntryOpen}
+          onClose={() => setPaxEntryOpen(false)}
+          fullWidth
+          maxWidth="xs"
+          fullScreen={downSM}
+          PaperProps={{ sx: { borderRadius: downSM ? 0 : 4, overflow: 'hidden' } }}
+        >
+          <DialogTitle sx={{ p: 0 }}>
+            <Box sx={{ background: 'linear-gradient(135deg, #DE5A3D 0%, #C8482D 100%)', px: 3, py: 2.5 }}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Stack direction="row" spacing={2} alignItems="center">
+                  <Box sx={{ width: 48, height: 48, borderRadius: 2.5, bgcolor: 'rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center' }}>
+                    <GroupsRoundedIcon sx={{ fontSize: 26, color: '#fff' }} />
+                  </Box>
+                  <Box>
+                    <Typography sx={{ fontSize: 18, fontWeight: 700, color: '#fff' }}>Enter Pax</Typography>
+                    <Typography sx={{ fontSize: 12, color: 'rgba(255,255,255,0.72)', mt: 0.3 }}>
+                      {selectedTable?.name ? `${selectedTable.name} — ` : ''}number of guests before the first KOT
+                    </Typography>
+                  </Box>
+                </Stack>
+                <IconButton size="small" onClick={() => setPaxEntryOpen(false)}
+                  sx={{ color: '#fff', bgcolor: 'rgba(255,255,255,0.12)', borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' } }}>
+                  <CloseRoundedIcon fontSize="small" />
+                </IconButton>
+              </Stack>
+            </Box>
+          </DialogTitle>
+          <DialogContent sx={{ p: { xs: 2, sm: 3 }, bgcolor: 'grey.50' }}>
+            <Stack spacing={0.75} sx={{ mt: 1 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>Pax *</Typography>
+              <TextField
+                fullWidth
+                autoFocus
+                type="number"
+                value={paxEntryValue}
+                onChange={(e) => setPaxEntryValue(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); confirmPaxEntry(); } }}
+                inputProps={{ min: 1 }}
+                sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: 2 } }}
+              />
+            </Stack>
+
+            {/* Sale Type (2026-11-23, unified) — the old separate "Event" on/off switch is gone;
+                isEvent is only ever set automatically via the Event floor pill, never toggled here.
+                Sourced from the standalone Sale Type Master (/master/sale-type), same list the
+                top-of-screen banner uses — shown here too since the Pax dialog can appear first. */}
+            {saleTypeMasters.length > 0 && (
+            <Stack spacing={0.75} sx={{ mt: 2 }}>
+              <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary' }}>Sale Type</Typography>
+              <FormControl fullWidth size="small">
+                <Select
+                  displayEmpty
+                  value={paxEntryEventType}
+                  onChange={(e) => setPaxEntryEventType(e.target.value)}
+                  sx={{ bgcolor: '#fff', borderRadius: 2 }}
+                >
+                  <MenuItem value=""><em>Select sale type</em></MenuItem>
+                  {saleTypeMasters.map((t) => (
+                    <MenuItem key={t._id || t.id || t.name} value={t.name}>{t.name}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Stack>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, bgcolor: '#fff', borderTop: '1px solid', borderColor: 'divider' }}>
+            <Button color="secondary" onClick={() => setPaxEntryOpen(false)} sx={{ borderRadius: 2 }}>Cancel</Button>
+            <Button variant="contained" disabled={!paxEntryValid} onClick={confirmPaxEntry}
+              sx={{ borderRadius: 2, px: 3, background: 'linear-gradient(135deg, #DE5A3D 0%, #C8482D 100%)', '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' } }}>
+              Continue to {ticketWord}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
+
+      {/* ── KOT Confirmation Preview Dialog ── */}
+      <FreezeWhenClosed open={kotConfirmOpen}>
+        <Dialog
+          open={kotConfirmOpen}
+          onClose={() => setKotConfirmOpen(false)}
+          fullWidth
+          maxWidth="xs"
+          PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
+        >
+          {/* Header */}
+          <Box
             sx={{
-              borderRadius: 2.5,
-              textTransform: 'none',
-              fontWeight: 800,
               px: 3,
-              background: 'linear-gradient(135deg, #FF6B35, #f7931e)',
-              boxShadow: '0 6px 18px rgba(255,107,53,0.35)',
-              '&:hover': { background: 'linear-gradient(135deg, #e85c28, #e8820f)', boxShadow: '0 8px 22px rgba(255,107,53,0.4)' }
+              py: 2.5,
+              background: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
+              position: 'relative'
             }}
           >
-            {isBarShop ? 'Okay, Confirm Order' : 'Okay, Send KOT'}
-          </Button>
-        </DialogActions>
-      </Dialog>
+            <IconButton
+              onClick={() => setKotConfirmOpen(false)}
+              size="small"
+              sx={{ position: 'absolute', top: 10, right: 10, color: 'rgba(255,255,255,0.5)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.1)' } }}
+            >
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Box
+                sx={{
+                  width: 42, height: 42, borderRadius: 3,
+                  background: 'linear-gradient(135deg, #FF6B35, #f7931e)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  boxShadow: '0 8px 20px rgba(255,107,53,0.35)'
+                }}
+              >
+                <StickyNote2RoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
+              </Box>
+              <Box>
+                <Typography variant="overline" sx={{ display: 'block', color: 'rgba(255,255,255,0.5)', fontSize: 10, letterSpacing: 1.5, lineHeight: 1.2 }}>
+                  {isBarShop ? 'REVIEW BEFORE CONFIRMING' : 'REVIEW BEFORE SENDING'}
+                </Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#fff', letterSpacing: -0.3 }}>
+                  {isBarShop || botEnabled ? 'Order Confirmation' : 'KOT Confirmation'}
+                </Typography>
+              </Box>
+            </Stack>
+          </Box>
 
-      {/* -- Discount Dialog -- */}
-      <Dialog open={discountOpen} onClose={() => setDiscountOpen(false)} fullWidth maxWidth="xs" fullScreen={downSM}>
-        <DialogTitle>
-          <Stack direction="row" spacing={1} alignItems="center">
-            <DiscountRoundedIcon sx={{ color: '#16A34A' }} />
-            <span>Apply Discount</span>
-          </Stack>
-        </DialogTitle>
-        <DialogContent>
-          <Stack spacing={2.5} sx={{ pt: 1 }}>
-            {appliedDiscount && (
-              <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.2)' }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center">
-                  <Typography variant="body2" sx={{ color: '#16A34A', fontWeight: 600 }}>
-                    Active: {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% off` : `?${appliedDiscount.value} flat off`}
-                  </Typography>
-                  <Button
-                    size="small"
-                    color="error"
-                    onClick={() => {
-                      handleRemoveDiscount();
-                      setDiscountOpen(false);
+          {/* Sub-header */}
+          <Box sx={{ px: 3, py: 1.25, bgcolor: '#fff7ed', borderBottom: '1px solid rgba(255,107,53,0.12)' }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: '#c2410c', letterSpacing: 0.3 }}>
+              {isBarShop ? 'The following order will be confirmed' : `The following ${botEnabled ? 'order' : 'KOT'} will be saved`}
+            </Typography>
+          </Box>
+
+          {/* Pax Mandatory block banner (2026-09-22 fix) — rendered INSIDE this Dialog's own
+              content instead of a page-level Snackbar. The Snackbar sat in the same visual layer as
+              the Dialog's globally-themed blurred backdrop (compStyleOverride.jsx's MuiBackdrop
+              backdrop-filter) and read as illegible no matter how high its z-index was pushed —
+              anything inside the Dialog's own Paper is guaranteed sharp since it's never behind
+              that backdrop. */}
+          {paxMandatoryError && (
+            <Box sx={{ px: 3, py: 1.25, bgcolor: '#fef2f2', borderBottom: '1px solid rgba(220,38,38,0.25)' }}>
+              <Typography variant="body2" sx={{ fontWeight: 800, color: '#b91c1c' }}>
+                Pax is required before sending {ticketWord} — enter it above and try again.
+              </Typography>
+            </Box>
+          )}
+
+          <DialogContent sx={{ px: 2, py: 1.5 }}>
+            <Stack spacing={0.75}>
+              {confirmItems.map((item, idx) => {
+                const note = itemNotes[item.itemId] || '';
+                const title = sectionTitle(item, idx);
+                return (
+                  <Fragment key={item.cartKey || `${item.itemId}-${idx}`}>
+                  {title && (
+                    <Typography variant="caption" sx={{ fontWeight: 800, letterSpacing: 0.6, pt: idx ? 1 : 0, color: goesToBar(item) ? '#7c3aed' : '#c2410c' }}>
+                      {title}
+                    </Typography>
+                  )}
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1.5,
+                      px: 1.5,
+                      py: 1,
+                      borderRadius: 2.5,
+                      bgcolor: idx % 2 === 0 ? '#f8fafc' : '#fff',
+                      border: '1px solid rgba(148,163,184,0.1)'
                     }}
                   >
-                    Remove
-                  </Button>
-                </Stack>
-              </Box>
-            )}
-            <Stack direction="row" spacing={1}>
-              <Button
-                fullWidth
-                variant={discountType === 'percent' ? 'contained' : 'outlined'}
-                onClick={() => setDiscountType('percent')}
-                sx={{ borderRadius: 2, fontWeight: 600 }}
-              >
-                % Percent
-              </Button>
-              <Button
-                fullWidth
-                variant={discountType === 'flat' ? 'contained' : 'outlined'}
-                onClick={() => setDiscountType('flat')}
-                sx={{ borderRadius: 2, fontWeight: 600 }}
-              >
-                ? Flat
-              </Button>
+                    {/* Qty badge */}
+                    <Box
+                      sx={{
+                        minWidth: 32, height: 32, borderRadius: 2,
+                        bgcolor: 'rgba(255,107,53,0.1)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                    >
+                      <Typography variant="caption" sx={{ fontWeight: 900, color: '#FF6B35', fontSize: 13 }}>
+                        {item.quantity}
+                      </Typography>
+                    </Box>
+
+                    {/* Name + note */}
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 700, color: '#0f172a', lineHeight: 1.3 }} noWrap>
+                        {item.name}
+                      </Typography>
+                      {note && (
+                        <Typography variant="caption" sx={{ color: '#64748b', fontStyle: 'italic' }} noWrap>
+                          {note}
+                        </Typography>
+                      )}
+                    </Box>
+
+                    {/* Price */}
+                    <Typography variant="body2" sx={{ fontWeight: 700, color: '#334155', flexShrink: 0 }}>
+                      {formatCurrency(item.lineTotal ?? (item.price * item.quantity))}
+                    </Typography>
+                  </Box>
+                  </Fragment>
+                );
+              })}
             </Stack>
-            <TextField
-              autoFocus
-              fullWidth
-              size="small"
-              type="number"
-              label={discountType === 'percent' ? 'Discount %' : 'Discount Amount (?)'}
-              placeholder={discountType === 'percent' ? 'e.g. 10' : 'e.g. 50'}
-              value={discountValue}
-              onChange={(e) => setDiscountValue(e.target.value)}
-              inputProps={{ min: 0, max: discountType === 'percent' ? 100 : undefined }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleApplyDiscount();
+
+            {/* Total row */}
+            <Box
+              sx={{
+                mt: 1.5,
+                px: 1.5, py: 1,
+                borderRadius: 2.5,
+                bgcolor: 'rgba(255,107,53,0.06)',
+                border: '1px solid rgba(255,107,53,0.18)',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
               }}
-              helperText={
-                discountValue && discountType === 'percent'
-                  ? `Saves ?${Math.round((subtotal + gstAmount) * (parseFloat(discountValue) / 100))} on this order`
-                  : discountValue && discountType === 'flat'
-                    ? `New total: ${formatCurrency(Math.max(0, baseTotal - parseFloat(discountValue)))}`
-                    : ''
-              }
-            />
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setDiscountOpen(false)} color="secondary">
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleApplyDiscount}
-            disabled={!discountValue || parseFloat(discountValue) <= 0}
-            sx={{ bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' } }}
-          >
-            Apply Discount
-          </Button>
-        </DialogActions>
-      </Dialog>
+            >
+              <Typography variant="body2" sx={{ fontWeight: 700, color: '#7c2d12' }}>
+                {orderItems.length} item{orderItems.length !== 1 ? 's' : ''}
+              </Typography>
+              <Typography variant="subtitle1" sx={{ fontWeight: 900, color: '#FF6B35' }}>
+                {formatCurrency(orderItems.reduce((s, i) => s + (i.lineTotal ?? i.price * i.quantity), 0))}
+              </Typography>
+            </Box>
+          </DialogContent>
+
+          <DialogActions sx={{ px: 3, pb: 2.5, pt: 1, gap: 1 }}>
+            <Button
+              onClick={() => setKotConfirmOpen(false)}
+              color="secondary"
+              sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<CheckCircleOutlineRoundedIcon />}
+              onClick={confirmOrderAndSend}
+              sx={{
+                borderRadius: 2.5,
+                textTransform: 'none',
+                fontWeight: 800,
+                px: 3,
+                background: 'linear-gradient(135deg, #FF6B35, #f7931e)',
+                boxShadow: '0 6px 18px rgba(255,107,53,0.35)',
+                '&:hover': { background: 'linear-gradient(135deg, #e85c28, #e8820f)', boxShadow: '0 8px 22px rgba(255,107,53,0.4)' }
+              }}
+            >
+              {isBarShop ? 'Okay, Confirm Order' : `Okay, Send ${ticketWord}`}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
+
+      {/* -- Discount Dialog -- */}
+      <FreezeWhenClosed open={discountOpen}>
+        <Dialog open={discountOpen} onClose={() => setDiscountOpen(false)} fullWidth maxWidth="xs" fullScreen={downSM}>
+          <DialogTitle>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <DiscountRoundedIcon sx={{ color: '#16A34A' }} />
+              <span>Apply Discount</span>
+            </Stack>
+          </DialogTitle>
+          <DialogContent>
+            <Stack spacing={2.5} sx={{ pt: 1 }}>
+              {appliedDiscount && (
+                <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.2)' }}>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                    <Typography variant="body2" sx={{ color: '#16A34A', fontWeight: 600 }}>
+                      Active: {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% off` : `?${appliedDiscount.value} flat off`}
+                    </Typography>
+                    <Button
+                      size="small"
+                      color="error"
+                      onClick={() => {
+                        handleRemoveDiscount();
+                        setDiscountOpen(false);
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </Stack>
+                </Box>
+              )}
+              <Stack direction="row" spacing={1}>
+                <Button
+                  fullWidth
+                  variant={discountType === 'percent' ? 'contained' : 'outlined'}
+                  onClick={() => setDiscountType('percent')}
+                  sx={{ borderRadius: 2, fontWeight: 600 }}
+                >
+                  % Percent
+                </Button>
+                <Button
+                  fullWidth
+                  variant={discountType === 'flat' ? 'contained' : 'outlined'}
+                  onClick={() => setDiscountType('flat')}
+                  sx={{ borderRadius: 2, fontWeight: 600 }}
+                >
+                  ? Flat
+                </Button>
+              </Stack>
+              <TextField
+                autoFocus
+                fullWidth
+                size="small"
+                type="number"
+                label={discountType === 'percent' ? 'Discount %' : 'Discount Amount (?)'}
+                placeholder={discountType === 'percent' ? 'e.g. 10' : 'e.g. 50'}
+                value={discountValue}
+                onChange={(e) => setDiscountValue(e.target.value)}
+                inputProps={{ min: 0, max: discountType === 'percent' ? 100 : undefined }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleApplyDiscount();
+                }}
+                helperText={
+                  discountValue && discountType === 'percent'
+                    ? `Saves ?${Math.round((subtotal + gstAmount) * (parseFloat(discountValue) / 100))} on this order`
+                    : discountValue && discountType === 'flat'
+                      ? `New total: ${formatCurrency(Math.max(0, baseTotal - parseFloat(discountValue)))}`
+                      : ''
+                }
+              />
+            </Stack>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setDiscountOpen(false)} color="secondary">
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={handleApplyDiscount}
+              disabled={!discountValue || parseFloat(discountValue) <= 0}
+              sx={{ bgcolor: '#16A34A', '&:hover': { bgcolor: '#15803D' } }}
+            >
+              Apply Discount
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
 
       {/* -- Merge Dialog -- */}
-      <MergeTableDialog
-        open={transferDialogOpen}
-        onClose={() => { setTransferDialogOpen(false); onBack(); }}
-        selectedTable={selectedTable}
-        mergeableTables={mergeableTables}
-        onMerge={onMergeTable}
-      />
+      <FreezeWhenClosed open={transferDialogOpen}>
+        <MergeTableDialog
+          open={transferDialogOpen}
+          onClose={() => { setTransferDialogOpen(false); onBack(); }}
+          selectedTable={selectedTable}
+          mergeableTables={mergeableTables}
+          onMerge={onMergeTable}
+        />
+      </FreezeWhenClosed>
 
       {/* -- Transfer Table Dialog -- */}
-      <TransferTableDialog
-        open={transferTableDialogOpen}
-        onClose={() => { setTransferTableDialogOpen(false); onBack(); }}
-        selectedTable={selectedTable}
-        transferableTables={transferableTables}
-        onTransfer={async (targetId) => {
-          await onTransferKot(targetId, null);
-          setTransferTableDialogOpen(false);
-          onBack();
-        }}
-      />
+      <FreezeWhenClosed open={transferTableDialogOpen}>
+        <TransferTableDialog
+          open={transferTableDialogOpen}
+          onClose={() => { setTransferTableDialogOpen(false); onBack(); }}
+          selectedTable={selectedTable}
+          transferableTables={transferableTables}
+          onTransfer={async (targetId) => {
+            await onTransferKot(targetId, null);
+            setTransferTableDialogOpen(false);
+            onBack();
+          }}
+        />
+      </FreezeWhenClosed>
 
       {/* -- Transfer KOT Dialog -- */}
-      <TransferKotDialog
-        open={transferKotDialogOpen}
-        onClose={() => { setTransferKotDialogOpen(false); onBack(); }}
-        selectedTable={selectedTable}
-        existingOrders={existingOrders}
-        transferableTables={transferableTables}
-        menuItemsCatalog={menuItemsCatalog}
-        onAddItemToOrder={onAddItemToOrder}
-        onQuantityChangeForOrder={onQuantityChangeForOrder}
-        onTransferSingleItem={onTransferSingleItem}
-        onTransfer={async (targetId, oid) => {
-          await onTransferKot(targetId, oid || null);
-          setTransferKotDialogOpen(false);
-          onBack();
-        }}
-      />
+      <FreezeWhenClosed open={transferKotDialogOpen}>
+        <TransferKotDialog
+          open={transferKotDialogOpen}
+          onClose={() => { setTransferKotDialogOpen(false); onBack(); }}
+          selectedTable={selectedTable}
+          existingOrders={existingOrders}
+          transferableTables={transferableTables}
+          menuItemsCatalog={menuItemsCatalog}
+          onAddItemToOrder={onAddItemToOrder}
+          onQuantityChangeForOrder={onQuantityChangeForOrder}
+          onTransferSingleItem={onTransferSingleItem}
+          onTransfer={async (targetId, oid) => {
+            await onTransferKot(targetId, oid || null);
+            setTransferKotDialogOpen(false);
+            onBack();
+          }}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Transfer Item Dialog (Single Item Transfer, 2026-08-10) — no reason required, same
           convention as Transfer Table/KOT above (relocating revenue, not writing it off) ── */}
-      <TransferItemDialog
-        open={Boolean(transferItemTarget)}
-        onClose={() => setTransferItemTarget(null)}
-        item={transferItemTarget}
-        selectedTable={selectedTable}
-        transferableTables={transferableTables}
-        onTransfer={async (targetTableId, printSlip) => {
-          try {
-            await onTransferItem(transferItemTarget.id || transferItemTarget._id, targetTableId, { print: printSlip });
-            showSnack(`"${transferItemTarget.name}" transferred`, 'info');
-          } catch (err) {
-            showSnack(err?.message || 'Failed to transfer item', 'error');
-            // Re-thrown so TransferItemDialog's own handleConfirm (try/finally, no catch) skips
-            // its close-on-success step and the dialog stays open for another attempt — same
-            // "don't close on failure" intent as the Cancel Item dialog above.
-            throw err;
-          }
-        }}
-      />
+      <FreezeWhenClosed open={Boolean(transferItemTarget)}>
+        <TransferItemDialog
+          open={Boolean(transferItemTarget)}
+          onClose={() => setTransferItemTarget(null)}
+          item={transferItemTarget}
+          selectedTable={selectedTable}
+          transferableTables={transferableTables}
+          onTransfer={async (targetTableId, printSlip) => {
+            try {
+              await onTransferItem(transferItemTarget.id || transferItemTarget._id, targetTableId, { print: printSlip });
+              showSnack(`"${transferItemTarget.name}" transferred`, 'info');
+            } catch (err) {
+              showSnack(err?.message || 'Failed to transfer item', 'error');
+              // Re-thrown so TransferItemDialog's own handleConfirm (try/finally, no catch) skips
+              // its close-on-success step and the dialog stays open for another attempt — same
+              // "don't close on failure" intent as the Cancel Item dialog above.
+              throw err;
+            }
+          }}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Cancel Item Dialog (Single Item Cancel, 2026-08-10) — mandatory reason ── */}
-      <CancelItemDialog
-        open={Boolean(cancelItemTarget)}
-        onClose={() => setCancelItemTarget(null)}
-        item={cancelItemTarget}
-        onConfirm={async (reason, printNotice) => {
-          try {
-            await onCancelItem(cancelItemTarget.id || cancelItemTarget._id, reason, { print: printNotice });
-            showSnack(`"${cancelItemTarget.name}" cancelled`, 'info');
-          } catch (err) {
-            showSnack(err?.message || 'Failed to cancel item', 'error');
-            // Re-thrown so CancelItemDialog's own handleConfirm (try/finally, no catch) skips its
-            // close-on-success step — same "don't close on failure" intent as Transfer Item above.
-            throw err;
-          }
-        }}
-      />
+      <FreezeWhenClosed open={Boolean(cancelItemTarget)}>
+        <CancelItemDialog
+          open={Boolean(cancelItemTarget)}
+          onClose={() => setCancelItemTarget(null)}
+          item={cancelItemTarget}
+          onConfirm={async (reason, printNotice) => {
+            try {
+              await onCancelItem(cancelItemTarget.id || cancelItemTarget._id, reason, { print: printNotice });
+              showSnack(`"${cancelItemTarget.name}" cancelled`, 'info');
+            } catch (err) {
+              showSnack(err?.message || 'Failed to cancel item', 'error');
+              // Re-thrown so CancelItemDialog's own handleConfirm (try/finally, no catch) skips its
+              // close-on-success step — same "don't close on failure" intent as Transfer Item above.
+              throw err;
+            }
+          }}
+        />
+      </FreezeWhenClosed>
 
       {/* ── Snackbar ── */}
       <Snackbar
@@ -2844,344 +2890,348 @@ export default function OrderPanel({
       </Snackbar>
 
       {/* ── Post to Room — Room Picker Dialog ── */}
-      <Dialog
-        open={postToRoomOpen}
-        onClose={() => setPostToRoomOpen(false)}
-        fullWidth
-        maxWidth="xs"
-        PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
-      >
-        <DialogTitle sx={{ p: 0 }}>
-          <Box sx={{ background: postToRoomMode === 'in-house-guest' ? 'linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)' : 'linear-gradient(135deg, #1565c0 0%, #1e88e5 100%)', px: 3, py: 2.5 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Stack direction="row" spacing={1.5} alignItems="center">
-                <Box sx={{ width: 42, height: 42, borderRadius: 2.5, bgcolor: 'rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center' }}>
-                  {postToRoomMode === 'in-house-guest'
-                    ? <BadgeRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
-                    : <HotelRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />}
-                </Box>
-                <Box>
-                  <Typography sx={{ fontSize: 17, fontWeight: 700, color: '#fff' }}>
-                    {postToRoomMode === 'in-house-guest' ? 'In-House Guest' : 'Post to Room'}
-                  </Typography>
-                  <Typography sx={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>
-                    {postToRoomMode === 'in-house-guest'
-                      ? 'Select the room — guest pays now, tagged for records'
-                      : 'Select the hotel room to charge'}
-                  </Typography>
-                </Box>
-              </Stack>
-              <IconButton size="small" onClick={() => setPostToRoomOpen(false)}
-                sx={{ color: '#fff', bgcolor: 'rgba(255,255,255,0.12)', borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' } }}>
-                <CloseRoundedIcon fontSize="small" />
-              </IconButton>
-            </Stack>
-          </Box>
-        </DialogTitle>
-
-        <DialogContent sx={{ p: 2.5, bgcolor: 'grey.50' }}>
-          <TextField
-            size="small" fullWidth
-            placeholder="Search by room no. or guest name…"
-            value={roomSearch}
-            onChange={(e) => setRoomSearch(e.target.value)}
-            sx={{ mb: 1.5, '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: 2 } }}
-          />
-          {fetchingRooms ? (
-            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
-              <CircularProgress size={28} sx={{ color: '#1565c0' }} />
-            </Box>
-          ) : filteredRooms.length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>
-              {checkedInRooms.length === 0 ? 'No checked-in rooms found.' : 'No rooms match your search.'}
-            </Typography>
-          ) : (
-            <Stack spacing={1}>
-              {filteredRooms.map((b) => {
-                const sel = selectedPostRoom?._id === b._id;
-                return (
-                  <Box
-                    key={b._id}
-                    onClick={() => setSelectedPostRoom(b)}
-                    sx={{
-                      p: 1.5, borderRadius: 2.5, cursor: 'pointer',
-                      border: `2px solid ${sel ? '#1565c0' : 'rgba(148,163,184,0.22)'}`,
-                      bgcolor: sel ? 'rgba(21,101,192,0.06)' : '#fff',
-                      transition: 'all 0.13s',
-                      '&:hover': { borderColor: '#1565c0', bgcolor: 'rgba(21,101,192,0.04)' }
-                    }}
-                  >
-                    <Stack direction="row" justifyContent="space-between" alignItems="center">
-                      <Box>
-                        <Stack direction="row" spacing={0.75} alignItems="center">
-                          <Typography variant="body2" fontWeight={700}>{b.guestName || '—'}</Typography>
-                          {b.isLinkedRoom && (
-                            <Chip label={`Linked · ${b.primaryRoomNumber}`} size="small"
-                              sx={{ height: 16, fontSize: 9, fontWeight: 700, bgcolor: 'rgba(21,101,192,0.1)', color: '#1565c0' }} />
-                          )}
-                        </Stack>
-                        <Typography variant="caption" color="text.secondary">
-                          {b.room?.roomNumber ? `Room ${b.room.roomNumber}` : '—'}
-                          {b.room?.roomCategory?.name ? ` · ${b.room.roomCategory.name}` : ''}
-                        </Typography>
-                      </Box>
-                      {sel && <CheckCircleOutlineRoundedIcon sx={{ fontSize: 20, color: '#1565c0' }} />}
-                    </Stack>
-                  </Box>
-                );
-              })}
-            </Stack>
-          )}
-        </DialogContent>
-
-        <DialogActions sx={{ px: 2.5, py: 2, bgcolor: '#fff', borderTop: '1px solid', borderColor: 'divider' }}>
-          <Button color="secondary" sx={{ borderRadius: 2 }} onClick={() => setPostToRoomOpen(false)}>Cancel</Button>
-          <Button
-            variant="contained"
-            disabled={!selectedPostRoom}
-            onClick={handleConfirmPostToRoom}
-            sx={{
-              borderRadius: 2, px: 3,
-              background: postToRoomMode === 'in-house-guest' ? 'linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)' : 'linear-gradient(135deg, #1565c0 0%, #1e88e5 100%)',
-              '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' }
-            }}
-          >
-            {postToRoomMode === 'in-house-guest' ? 'Tag Guest' : 'Post to Room'}
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* ── Guest Details Dialog ── */}
-      <Dialog
-        open={guestDetailsOpen}
-        onClose={() => setGuestDetailsOpen(false)}
-        fullWidth
-        maxWidth="xs"
-        PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
-      >
-        {/* Header */}
-        <Box
-          sx={{
-            px: 3,
-            py: 2.5,
-            background: 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
-            color: '#fff',
-            position: 'relative'
-          }}
+      <FreezeWhenClosed open={postToRoomOpen}>
+        <Dialog
+          open={postToRoomOpen}
+          onClose={() => setPostToRoomOpen(false)}
+          fullWidth
+          maxWidth="xs"
+          PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
         >
-          <IconButton
-            onClick={() => setGuestDetailsOpen(false)}
-            size="small"
-            sx={{ position: 'absolute', top: 10, right: 10, color: 'rgba(255,255,255,0.6)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.12)' } }}
-          >
-            <CloseRoundedIcon fontSize="small" />
-          </IconButton>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box sx={{ width: 40, height: 40, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <PersonRoundedIcon />
+          <DialogTitle sx={{ p: 0 }}>
+            <Box sx={{ background: postToRoomMode === 'in-house-guest' ? 'linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)' : 'linear-gradient(135deg, #1565c0 0%, #1e88e5 100%)', px: 3, py: 2.5 }}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Stack direction="row" spacing={1.5} alignItems="center">
+                  <Box sx={{ width: 42, height: 42, borderRadius: 2.5, bgcolor: 'rgba(255,255,255,0.15)', display: 'grid', placeItems: 'center' }}>
+                    {postToRoomMode === 'in-house-guest'
+                      ? <BadgeRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
+                      : <HotelRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />}
+                  </Box>
+                  <Box>
+                    <Typography sx={{ fontSize: 17, fontWeight: 700, color: '#fff' }}>
+                      {postToRoomMode === 'in-house-guest' ? 'In-House Guest' : 'Post to Room'}
+                    </Typography>
+                    <Typography sx={{ fontSize: 11, color: 'rgba(255,255,255,0.72)' }}>
+                      {postToRoomMode === 'in-house-guest'
+                        ? 'Select the room — guest pays now, tagged for records'
+                        : 'Select the hotel room to charge'}
+                    </Typography>
+                  </Box>
+                </Stack>
+                <IconButton size="small" onClick={() => setPostToRoomOpen(false)}
+                  sx={{ color: '#fff', bgcolor: 'rgba(255,255,255,0.12)', borderRadius: 2, '&:hover': { bgcolor: 'rgba(255,255,255,0.22)' } }}>
+                  <CloseRoundedIcon fontSize="small" />
+                </IconButton>
+              </Stack>
             </Box>
-            <Box>
-              <Typography variant="overline" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', lineHeight: 1.2, fontSize: 10, letterSpacing: 1.5 }}>ORDER</Typography>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: '#fff' }}>Customer Details</Typography>
-            </Box>
-          </Stack>
-        </Box>
+          </DialogTitle>
 
-        <DialogContent sx={{ px: 3, pt: 3, pb: 1 }}>
-          <Stack spacing={2}>
-            {/* Name */}
+          <DialogContent sx={{ p: 2.5, bgcolor: 'grey.50' }}>
             <TextField
-              size="small"
-              fullWidth
-              label="Customer Name"
-              placeholder="Enter customer name"
-              value={guestDetailsForm.name}
-              onChange={(e) => setGuestDetailsForm(p => ({ ...p, name: e.target.value }))}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PersonRoundedIcon sx={{ fontSize: 18, color: '#6366f1' }} />
-                  </InputAdornment>
-                )
-              }}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#6366f1' } }, '& label.Mui-focused': { color: '#6366f1' } }}
+              size="small" fullWidth
+              placeholder="Search by room no. or guest name…"
+              value={roomSearch}
+              onChange={(e) => setRoomSearch(e.target.value)}
+              sx={{ mb: 1.5, '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: 2 } }}
             />
+            {fetchingRooms ? (
+              <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+                <CircularProgress size={28} sx={{ color: '#1565c0' }} />
+              </Box>
+            ) : filteredRooms.length === 0 ? (
+              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>
+                {checkedInRooms.length === 0 ? 'No checked-in rooms found.' : 'No rooms match your search.'}
+              </Typography>
+            ) : (
+              <Stack spacing={1}>
+                {filteredRooms.map((b) => {
+                  const sel = selectedPostRoom?._id === b._id;
+                  return (
+                    <Box
+                      key={b._id}
+                      onClick={() => setSelectedPostRoom(b)}
+                      sx={{
+                        p: 1.5, borderRadius: 2.5, cursor: 'pointer',
+                        border: `2px solid ${sel ? '#1565c0' : 'rgba(148,163,184,0.22)'}`,
+                        bgcolor: sel ? 'rgba(21,101,192,0.06)' : '#fff',
+                        transition: 'all 0.13s',
+                        '&:hover': { borderColor: '#1565c0', bgcolor: 'rgba(21,101,192,0.04)' }
+                      }}
+                    >
+                      <Stack direction="row" justifyContent="space-between" alignItems="center">
+                        <Box>
+                          <Stack direction="row" spacing={0.75} alignItems="center">
+                            <Typography variant="body2" fontWeight={700}>{b.guestName || '—'}</Typography>
+                            {b.isLinkedRoom && (
+                              <Chip label={`Linked · ${b.primaryRoomNumber}`} size="small"
+                                sx={{ height: 16, fontSize: 9, fontWeight: 700, bgcolor: 'rgba(21,101,192,0.1)', color: '#1565c0' }} />
+                            )}
+                          </Stack>
+                          <Typography variant="caption" color="text.secondary">
+                            {b.room?.roomNumber ? `Room ${b.room.roomNumber}` : '—'}
+                            {b.room?.roomCategory?.name ? ` · ${b.room.roomCategory.name}` : ''}
+                          </Typography>
+                        </Box>
+                        {sel && <CheckCircleOutlineRoundedIcon sx={{ fontSize: 20, color: '#1565c0' }} />}
+                      </Stack>
+                    </Box>
+                  );
+                })}
+              </Stack>
+            )}
+          </DialogContent>
 
-            {/* Phone */}
-            <TextField
-              size="small"
-              fullWidth
-              label="Phone Number"
-              placeholder="+91 XXXXX XXXXX"
-              value={guestDetailsForm.phone}
-              onChange={(e) => setGuestDetailsForm(p => ({ ...p, phone: e.target.value }))}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <PhoneRoundedIcon sx={{ fontSize: 18, color: '#0ea5e9' }} />
-                  </InputAdornment>
-                )
-              }}
-              sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#0ea5e9' } }, '& label.Mui-focused': { color: '#0ea5e9' } }}
-            />
-
-            {/* Address / Room No. */}
-            <TextField
-              size="small"
-              fullWidth
-              multiline={!isRoomService}
-              minRows={isRoomService ? undefined : 2}
-              label={isRoomService ? 'Room No.' : 'Address'}
-              placeholder={isRoomService ? 'e.g. 101' : 'Delivery / billing address'}
-              value={guestDetailsForm.address}
-              onChange={(e) => setGuestDetailsForm(p => ({ ...p, address: e.target.value }))}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start" sx={isRoomService ? undefined : { alignSelf: 'flex-start', mt: 1 }}>
-                    {isRoomService
-                      ? <HotelRoundedIcon sx={{ fontSize: 18, color: '#1565c0' }} />
-                      : <LocationOnRoundedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />}
-                  </InputAdornment>
-                )
-              }}
-              sx={isRoomService
-                ? { '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#1565c0' } }, '& label.Mui-focused': { color: '#1565c0' } }
-                : { '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#f59e0b' } }, '& label.Mui-focused': { color: '#f59e0b' } }}
-            />
-
-            {/* Company toggle */}
-            <Box
+          <DialogActions sx={{ px: 2.5, py: 2, bgcolor: '#fff', borderTop: '1px solid', borderColor: 'divider' }}>
+            <Button color="secondary" sx={{ borderRadius: 2 }} onClick={() => setPostToRoomOpen(false)}>Cancel</Button>
+            <Button
+              variant="contained"
+              disabled={!selectedPostRoom}
+              onClick={handleConfirmPostToRoom}
               sx={{
-                px: 1.75,
-                py: 1.25,
-                borderRadius: 3,
-                border: '1.5px solid',
-                borderColor: guestDetailsForm.isCompany ? 'rgba(99,102,241,0.4)' : 'rgba(148,163,184,0.2)',
-                bgcolor: guestDetailsForm.isCompany ? 'rgba(99,102,241,0.04)' : '#fafafa',
-                transition: 'all 0.2s ease'
+                borderRadius: 2, px: 3,
+                background: postToRoomMode === 'in-house-guest' ? 'linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)' : 'linear-gradient(135deg, #1565c0 0%, #1e88e5 100%)',
+                '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' }
               }}
             >
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={guestDetailsForm.isCompany}
-                    onChange={(e) => setGuestDetailsForm(p => ({ ...p, isCompany: e.target.checked }))}
-                    size="small"
-                    sx={{
-                      '& .MuiSwitch-switchBase.Mui-checked': { color: '#6366f1' },
-                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { bgcolor: '#6366f1' }
-                    }}
-                  />
-                }
-                label={
-                  <Stack direction="row" spacing={0.75} alignItems="center">
-                    <BusinessRoundedIcon sx={{ fontSize: 16, color: guestDetailsForm.isCompany ? '#6366f1' : 'text.secondary' }} />
-                    <Typography variant="body2" fontWeight={700} color={guestDetailsForm.isCompany ? '#4338ca' : 'text.secondary'}>
-                      Company / GST
-                    </Typography>
-                  </Stack>
-                }
-                sx={{ m: 0 }}
-              />
-            </Box>
+              {postToRoomMode === 'in-house-guest' ? 'Tag Guest' : 'Post to Room'}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
 
-            {/* Company fields — shown only when toggled on */}
-            <Collapse in={guestDetailsForm.isCompany}>
-              <Stack spacing={2}>
-                <TextField
-                  size="small"
-                  fullWidth
-                  label="Company Name"
-                  placeholder="Legal entity name"
-                  value={guestDetailsForm.companyName}
-                  onChange={(e) => setGuestDetailsForm(p => ({ ...p, companyName: e.target.value }))}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <BusinessRoundedIcon sx={{ fontSize: 18, color: '#6366f1' }} />
-                      </InputAdornment>
-                    )
-                  }}
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#6366f1' } }, '& label.Mui-focused': { color: '#6366f1' } }}
-                />
-                <GstinField
-                  fullWidth
-                  label="GSTIN"
-                  placeholder="22AAAAA0000A1Z5"
-                  value={guestDetailsForm.gstin}
-                  onChange={(e) => setGuestDetailsForm(p => ({ ...p, gstin: e.target.value }))}
-                  onAutoFill={(data) => setGuestDetailsForm(p => ({
-                    ...p,
-                    companyName: data.tradeName || data.legalName || p.companyName,
-                    state: data.state || p.state,
-                    stateCode: data.stateCode || p.stateCode,
-                    pincode: data.pincode || p.pincode
-                  }))}
-                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#10b981' } }, '& label.Mui-focused': { color: '#10b981' } }}
-                />
-                <Grid container spacing={1.5}>
-                  <Grid size={{ xs: 12, sm: 5 }}>
-                    <TextField
-                      size="small"
-                      fullWidth
-                      label="State"
-                      value={guestDetailsForm.state}
-                      onChange={(e) => setGuestDetailsForm(p => ({ ...p, state: e.target.value }))}
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 6, sm: 3 }}>
-                    <TextField
-                      size="small"
-                      fullWidth
-                      label="State Code"
-                      value={guestDetailsForm.stateCode}
-                      onChange={(e) => setGuestDetailsForm(p => ({ ...p, stateCode: e.target.value }))}
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
-                    />
-                  </Grid>
-                  <Grid size={{ xs: 6, sm: 4 }}>
-                    <TextField
-                      size="small"
-                      fullWidth
-                      label="PIN Code"
-                      value={guestDetailsForm.pincode}
-                      onChange={(e) => setGuestDetailsForm(p => ({ ...p, pincode: e.target.value }))}
-                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
-                    />
-                  </Grid>
-                </Grid>
-              </Stack>
-            </Collapse>
-          </Stack>
-        </DialogContent>
-
-        <DialogActions sx={{ px: 3, pb: 2.5, pt: 1.5, gap: 1 }}>
-          <Button
-            onClick={() => setGuestDetailsOpen(false)}
-            color="secondary"
-            sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={saveGuestDetails}
-            startIcon={<CheckRoundedIcon />}
+      {/* ── Guest Details Dialog ── */}
+      <FreezeWhenClosed open={guestDetailsOpen}>
+        <Dialog
+          open={guestDetailsOpen}
+          onClose={() => setGuestDetailsOpen(false)}
+          fullWidth
+          maxWidth="xs"
+          PaperProps={{ sx: { borderRadius: 4, overflow: 'hidden' } }}
+        >
+          {/* Header */}
+          <Box
             sx={{
-              borderRadius: 2.5,
-              textTransform: 'none',
-              fontWeight: 700,
               px: 3,
-              background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
-              boxShadow: '0 4px 14px rgba(99,102,241,0.35)',
-              '&:hover': { background: 'linear-gradient(135deg, #4338ca, #4f46e5)', boxShadow: '0 6px 18px rgba(99,102,241,0.4)' }
+              py: 2.5,
+              background: 'linear-gradient(135deg, #312e81 0%, #4f46e5 100%)',
+              color: '#fff',
+              position: 'relative'
             }}
           >
-            Save Details
-          </Button>
-        </DialogActions>
-      </Dialog>
+            <IconButton
+              onClick={() => setGuestDetailsOpen(false)}
+              size="small"
+              sx={{ position: 'absolute', top: 10, right: 10, color: 'rgba(255,255,255,0.6)', '&:hover': { color: '#fff', bgcolor: 'rgba(255,255,255,0.12)' } }}
+            >
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
+            <Stack direction="row" spacing={1.5} alignItems="center">
+              <Box sx={{ width: 40, height: 40, borderRadius: 3, bgcolor: 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <PersonRoundedIcon />
+              </Box>
+              <Box>
+                <Typography variant="overline" sx={{ display: 'block', color: 'rgba(255,255,255,0.6)', lineHeight: 1.2, fontSize: 10, letterSpacing: 1.5 }}>ORDER</Typography>
+                <Typography variant="h4" sx={{ fontWeight: 800, color: '#fff' }}>Customer Details</Typography>
+              </Box>
+            </Stack>
+          </Box>
+
+          <DialogContent sx={{ px: 3, pt: 3, pb: 1 }}>
+            <Stack spacing={2}>
+              {/* Name */}
+              <TextField
+                size="small"
+                fullWidth
+                label="Customer Name"
+                placeholder="Enter customer name"
+                value={guestDetailsForm.name}
+                onChange={(e) => setGuestDetailsForm(p => ({ ...p, name: e.target.value }))}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PersonRoundedIcon sx={{ fontSize: 18, color: '#6366f1' }} />
+                    </InputAdornment>
+                  )
+                }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#6366f1' } }, '& label.Mui-focused': { color: '#6366f1' } }}
+              />
+
+              {/* Phone */}
+              <TextField
+                size="small"
+                fullWidth
+                label="Phone Number"
+                placeholder="+91 XXXXX XXXXX"
+                value={guestDetailsForm.phone}
+                onChange={(e) => setGuestDetailsForm(p => ({ ...p, phone: e.target.value }))}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <PhoneRoundedIcon sx={{ fontSize: 18, color: '#0ea5e9' }} />
+                    </InputAdornment>
+                  )
+                }}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#0ea5e9' } }, '& label.Mui-focused': { color: '#0ea5e9' } }}
+              />
+
+              {/* Address / Room No. */}
+              <TextField
+                size="small"
+                fullWidth
+                multiline={!isRoomService}
+                minRows={isRoomService ? undefined : 2}
+                label={isRoomService ? 'Room No.' : 'Address'}
+                placeholder={isRoomService ? 'e.g. 101' : 'Delivery / billing address'}
+                value={guestDetailsForm.address}
+                onChange={(e) => setGuestDetailsForm(p => ({ ...p, address: e.target.value }))}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start" sx={isRoomService ? undefined : { alignSelf: 'flex-start', mt: 1 }}>
+                      {isRoomService
+                        ? <HotelRoundedIcon sx={{ fontSize: 18, color: '#1565c0' }} />
+                        : <LocationOnRoundedIcon sx={{ fontSize: 18, color: '#f59e0b' }} />}
+                    </InputAdornment>
+                  )
+                }}
+                sx={isRoomService
+                  ? { '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#1565c0' } }, '& label.Mui-focused': { color: '#1565c0' } }
+                  : { '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#f59e0b' } }, '& label.Mui-focused': { color: '#f59e0b' } }}
+              />
+
+              {/* Company toggle */}
+              <Box
+                sx={{
+                  px: 1.75,
+                  py: 1.25,
+                  borderRadius: 3,
+                  border: '1.5px solid',
+                  borderColor: guestDetailsForm.isCompany ? 'rgba(99,102,241,0.4)' : 'rgba(148,163,184,0.2)',
+                  bgcolor: guestDetailsForm.isCompany ? 'rgba(99,102,241,0.04)' : '#fafafa',
+                  transition: 'all 0.2s ease'
+                }}
+              >
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={guestDetailsForm.isCompany}
+                      onChange={(e) => setGuestDetailsForm(p => ({ ...p, isCompany: e.target.checked }))}
+                      size="small"
+                      sx={{
+                        '& .MuiSwitch-switchBase.Mui-checked': { color: '#6366f1' },
+                        '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { bgcolor: '#6366f1' }
+                      }}
+                    />
+                  }
+                  label={
+                    <Stack direction="row" spacing={0.75} alignItems="center">
+                      <BusinessRoundedIcon sx={{ fontSize: 16, color: guestDetailsForm.isCompany ? '#6366f1' : 'text.secondary' }} />
+                      <Typography variant="body2" fontWeight={700} color={guestDetailsForm.isCompany ? '#4338ca' : 'text.secondary'}>
+                        Company / GST
+                      </Typography>
+                    </Stack>
+                  }
+                  sx={{ m: 0 }}
+                />
+              </Box>
+
+              {/* Company fields — shown only when toggled on */}
+              <Collapse in={guestDetailsForm.isCompany}>
+                <Stack spacing={2}>
+                  <TextField
+                    size="small"
+                    fullWidth
+                    label="Company Name"
+                    placeholder="Legal entity name"
+                    value={guestDetailsForm.companyName}
+                    onChange={(e) => setGuestDetailsForm(p => ({ ...p, companyName: e.target.value }))}
+                    InputProps={{
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <BusinessRoundedIcon sx={{ fontSize: 18, color: '#6366f1' }} />
+                        </InputAdornment>
+                      )
+                    }}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#6366f1' } }, '& label.Mui-focused': { color: '#6366f1' } }}
+                  />
+                  <GstinField
+                    fullWidth
+                    label="GSTIN"
+                    placeholder="22AAAAA0000A1Z5"
+                    value={guestDetailsForm.gstin}
+                    onChange={(e) => setGuestDetailsForm(p => ({ ...p, gstin: e.target.value }))}
+                    onAutoFill={(data) => setGuestDetailsForm(p => ({
+                      ...p,
+                      companyName: data.tradeName || data.legalName || p.companyName,
+                      state: data.state || p.state,
+                      stateCode: data.stateCode || p.stateCode,
+                      pincode: data.pincode || p.pincode
+                    }))}
+                    sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5, '&.Mui-focused fieldset': { borderColor: '#10b981' } }, '& label.Mui-focused': { color: '#10b981' } }}
+                  />
+                  <Grid container spacing={1.5}>
+                    <Grid size={{ xs: 12, sm: 5 }}>
+                      <TextField
+                        size="small"
+                        fullWidth
+                        label="State"
+                        value={guestDetailsForm.state}
+                        onChange={(e) => setGuestDetailsForm(p => ({ ...p, state: e.target.value }))}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 6, sm: 3 }}>
+                      <TextField
+                        size="small"
+                        fullWidth
+                        label="State Code"
+                        value={guestDetailsForm.stateCode}
+                        onChange={(e) => setGuestDetailsForm(p => ({ ...p, stateCode: e.target.value }))}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 6, sm: 4 }}>
+                      <TextField
+                        size="small"
+                        fullWidth
+                        label="PIN Code"
+                        value={guestDetailsForm.pincode}
+                        onChange={(e) => setGuestDetailsForm(p => ({ ...p, pincode: e.target.value }))}
+                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 2.5 } }}
+                      />
+                    </Grid>
+                  </Grid>
+                </Stack>
+              </Collapse>
+            </Stack>
+          </DialogContent>
+
+          <DialogActions sx={{ px: 3, pb: 2.5, pt: 1.5, gap: 1 }}>
+            <Button
+              onClick={() => setGuestDetailsOpen(false)}
+              color="secondary"
+              sx={{ borderRadius: 2.5, textTransform: 'none', fontWeight: 600 }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              onClick={saveGuestDetails}
+              startIcon={<CheckRoundedIcon />}
+              sx={{
+                borderRadius: 2.5,
+                textTransform: 'none',
+                fontWeight: 700,
+                px: 3,
+                background: 'linear-gradient(135deg, #4f46e5, #6366f1)',
+                boxShadow: '0 4px 14px rgba(99,102,241,0.35)',
+                '&:hover': { background: 'linear-gradient(135deg, #4338ca, #4f46e5)', boxShadow: '0 6px 18px rgba(99,102,241,0.4)' }
+              }}
+            >
+              Save Details
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </FreezeWhenClosed>
 
     </Stack>
   );

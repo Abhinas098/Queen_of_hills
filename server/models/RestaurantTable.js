@@ -52,6 +52,8 @@ const restaurantTableSchema = new mongoose.Schema(
     // on every open/close cycle (brain.md §26.7). Cleared to "" at the exact same sites that reset
     // billPrinted to false below, so a table's next, new occupancy always starts clean.
     reservedBillNo: { type: String, trim: true, default: "" },
+    // Which bill that number was drawn for, with separate food and bar bills.
+    reservedBillPart: { type: String, trim: true, default: "" },
     // Snapshot of Customer Details step fields captured at the same moment billPrinted is set —
     // purely a UI resume convenience for re-opening the Payment step pre-filled; the actual
     // checkout still recomputes/validates everything fresh and is never sourced from this.
@@ -89,6 +91,10 @@ const restaurantTableSchema = new mongoose.Schema(
       // when the Final Bill was printed — carried in the resume-snapshot so reopening this
       // table's dialog reuses it instead of drawing a new number off the sequence every time.
       billNo: { type: String, trim: true, default: "" },
+      billPart: { type: String, trim: true, default: "" },
+      // Separate food / bar bills: each part keeps its own printed snapshot and drawn number here, so
+      // printing one never wipes the other. Cleared together with billDraft whenever the table resets.
+      parts: { type: mongoose.Schema.Types.Mixed, default: undefined },
       // Bill Generated Date (2026-10-29, user request) — fixed the FIRST time Final Bill is
       // printed, same immutability principle as billNo above: a later reprint never re-stamps it.
       // Read back into PosTransaction.billGeneratedDate at posController's real checkout, since
@@ -119,6 +125,8 @@ const restaurantTableSchema = new mongoose.Schema(
     reservations: { type: [reservationSchema], default: [] },
     mergedWith: [{ type: mongoose.Schema.Types.ObjectId, ref: "RestaurantTables" }],
     notes: { type: String, trim: true, default: "" },
+    // Waiters who look after this table; they get its alerts (utils/tableWaiters.js). Empty = everyone.
+    assignedWaiters: [{ type: mongoose.Schema.Types.ObjectId, ref: "StaffMembers" }],
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

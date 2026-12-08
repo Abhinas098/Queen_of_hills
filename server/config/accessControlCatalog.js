@@ -174,6 +174,23 @@ const accessControlCatalog = Object.freeze([
     menuItemId: null,
     defaultRoles: [ROLES.SUPER_ADMIN, ROLES.MANAGER],
   },
+  // Customer ordering from a table QR code or NFC tag (Tenant.qrOrderingEnabled).
+  {
+    key: "qr-orders",
+    title: "QR Table Orders",
+    description: "Alert for orders customers place from their phones, and accepting or rejecting them.",
+    route: "/qr-orders",
+    menuItemId: "qr-orders-page",
+    defaultRoles: [ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER],
+  },
+  {
+    key: "qr-ordering",
+    title: "Table QR & NFC",
+    description: "Create, print and switch off table QR codes and NFC tags, and set up customer ordering.",
+    route: "/qr-setup",
+    menuItemId: "qr-setup-page",
+    defaultRoles: [ROLES.SUPER_ADMIN, ROLES.MANAGER],
+  },
   {
     key: "restaurant-report",
     title: "Restaurant Report",

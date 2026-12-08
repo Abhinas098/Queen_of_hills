@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../../features/tables/happy_hour.dart';
 import 'compact_kot.dart';
 import 'merge_bill_lines.dart';
+import 'receipt_template.dart';
 import 'section_bill.dart';
 
 /// Web/server `happyHourSavings` over printed item maps (unitPrice ?? price, cancelled lines skipped).
@@ -34,6 +35,9 @@ class ReceiptItem {
   final String rateLabel;
   /// Set when the line total is not rate × qty (a per-item discount: rate stays, total is reduced).
   final double? total;
+  /// The money and percentage of a discount on this item alone; 0 = none.
+  final double itemDiscAmt;
+  final double itemDiscPct;
   /// Happy Hour fields of an offer line (happyHourOffers, regularPrice, happyHourBuyGet) — the
   /// renderers print "Happy Hour (normal Rs.x)" under it and "You saved" in the totals. Empty = normal.
   final Map<String, dynamic> happyHour;
@@ -54,6 +58,8 @@ class ReceiptItem {
     this.selectedUom = '',
     this.rateLabel = '',
     this.total,
+    this.itemDiscAmt = 0,
+    this.itemDiscPct = 0,
     this.happyHour = const {},
     this.itemId = '',
     this.isOpenItem = false,
@@ -69,6 +75,7 @@ class ReceiptItem {
         'quantity': quantity,
         'price': price,
         'lineTotal': lineTotal,
+        if (itemDiscAmt > 0) ...{'itemDiscAmt': itemDiscAmt, 'itemDiscPct': itemDiscPct},
         if (itemId.isNotEmpty) 'itemId': itemId,
         if (isOpenItem) 'isOpenItem': true,
         if (isOpenItem && category.isNotEmpty) 'category': category,
@@ -356,33 +363,24 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
 
   // ── header ──
   if (rstr('name').isNotEmpty) b.writeln(center(rstr('name').toUpperCase()));
-  for (final l in rstr('address').split('\n')) {
-    if (l.trim().isNotEmpty) b.writeln(center(l.trim()));
+  for (final l in headerLines(restaurant)) {
+    for (final part in l.split('\n')) {
+      for (final wrapped in _wrap(part.trim(), w)) {
+        if (wrapped.isNotEmpty) b.writeln(center(wrapped));
+      }
+    }
   }
-  if (rstr('city').isNotEmpty) b.writeln(center(rstr('city')));
-  if (rstr('pin').isNotEmpty) b.writeln(center('PIN - ${rstr('pin')}'));
-  if (rstr('stateName').isNotEmpty) b.writeln(center('State: ${rstr('stateName')}'));
-  if (rstr('tel').isNotEmpty) b.writeln(center('Tel: ${rstr('tel')}'));
-  if (rstr('email').isNotEmpty) b.writeln(center('Email: ${rstr('email')}'));
-  if (rstr('gstin').isNotEmpty) b.writeln(center('GSTIN - ${rstr('gstin')}'));
-  if (rstr('fssai').isNotEmpty) b.writeln(center('FSSAI - ${rstr('fssai')}'));
 
   if (str('orderTypeLabel') == 'ROOM SERVICE') {
     b.writeln(line);
     b.writeln(center('ROOM SERVICE'));
     if (str('roomNumber').isNotEmpty) b.writeln(center('Room No: ${str('roomNumber')}'));
   }
-  b.writeln(center(isKot
-      ? 'KITCHEN ORDER TICKET'
-      : isDue
-          ? 'SETTLEMENT DUE'
-          : isPaid
-              ? 'PAYMENT RECEIPT'
-              : isWhite
-                  ? 'WHITE BILL'
-                  : isEstimate
-                      ? 'ESTIMATED BILL'
-                      : 'CUSTOMER BILL'));
+  // KOT / BOT: the bar's slip says so, and each carries its own ticket number.
+  if (isDue || isKot || isWhite) {
+    b.writeln(center(isDue ? 'SETTLEMENT DUE' : isKot ? (str('ticketKind') == 'BOT' ? 'BAR ORDER TICKET' : 'KITCHEN ORDER TICKET') : 'WHITE BILL'));
+  }
+  if (isKot && str('ticketNo').isNotEmpty) b.writeln(center(str('ticketNo')));
   if (isKotReprint) b.writeln(center('*** REPRINT ***'));
   // Original/Duplicate mark (Tenant.billCopyMarkEnabled) — decided by the caller, printed as sent.
   if (str('billCopyLabel').isNotEmpty) b.writeln(center('*** ${str('billCopyLabel')} ***'));
@@ -430,7 +428,9 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
     if (cb('billingPincode').isNotEmpty) b.writeln(col('PIN', cb('billingPincode')));
   }
   if (str('receiptLabel').isNotEmpty) b.writeln(col('Bill No', str('receiptLabel')));
-  if (str('orderNoLabel').isNotEmpty) b.writeln(col('Order No', str('orderNoLabel')));
+  // Order No row commented out (2026-12-08, client requirement; web parity): only the
+  // document's own number prints (Bill No / KOT-BOT ticket number).
+  // if (str('orderNoLabel').isNotEmpty) b.writeln(col('Order No', str('orderNoLabel')));
   if (str('waiterName').isNotEmpty) b.writeln(col('Waiter', str('waiterName')));
   if (numOf(c['pax']) > 0) b.writeln(col('Pax', whole(numOf(c['pax']))));
   if (isKot && str('enteredByName').isNotEmpty) b.writeln(col('Entered By', str('enteredByName')));
@@ -477,7 +477,7 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
     b.writeln(line);
     for (final i in items) {
       final nameLines = _wrap('${i['name']}', nw);
-      final total = isWhiteRate ? 0 : numOf(i['lineTotal']);
+      final total = isWhiteRate ? 0 : grossAmount(i);
       for (var k = 0; k < nameLines.length - 1; k++) {
         b.writeln(nameLines[k]);
       }
@@ -489,20 +489,25 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
       if ((i['rateLabel'] ?? '').toString().isNotEmpty) b.writeln('  (${i['rateLabel']})');
       final hh = happyHourFieldsOf(i);
       if (!isWhite && isHappyHour(hh)) b.writeln('  ${happyHourNote(hh, numOf(i['unitPrice'] ?? i['price']).toDouble())}');
-      if ((i['note'] ?? '').toString().isNotEmpty) b.writeln('  * ${i['note']}');
+      final note = isWhite ? (i['note'] ?? '').toString() : shownNote(i);
+      if (note.isNotEmpty) b.writeln('  * $note');
     }
   }
   if (!sectionMode) b.writeln(line);
 
   // ── totals ──
   if (!isKot && !isWhite && !sectionMode) {
-    b.writeln(col('Subtotal', rs(numOf(c['subtotal']))));
+    final totals = billTotals(items, c['subtotal'], c['discountAmount']);
+    b.writeln(col('Subtotal', rs(totals.gross)));
+    final itemDisc = itemDiscountTotal(items);
+    if (itemDisc > 0) b.writeln(col('Item Discount', '-${rs(itemDisc)}'));
     if (numOf(c['discountAmount']) > 0) {
       b.writeln(col(str('discountLabel').isEmpty ? 'Discount' : str('discountLabel'),
           '-${rs(numOf(c['discountAmount']))}'));
     }
+    if (totals.discounted) b.writeln(col('Total', rs(totals.total)));
     if (numOf(c['scPct']) > 0) {
-      b.writeln(col('Service (${whole(numOf(c['scPct']))}%)', rs(numOf(c['serviceChargeAmt']))));
+      b.writeln(col('Svc Chg(${whole(numOf(c['scPct']))}%)', rs(numOf(c['serviceChargeAmt']))));
     }
     if (numOf(c['vatAmount']) > 0) b.writeln(col(vatRowLabel(str('taxLabel')), rs(numOf(c['vatAmount']))));
     if (c['gstRegistered'] == true) {
@@ -535,7 +540,7 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
 
   // ── footer ──
   if (isKot) {
-    b.writeln(center(isKotReprint ? '[ REPRINT ]' : '[ KOT COPY ]'));
+    b.writeln(center(isKotReprint ? '[ REPRINT ]' : '[ ${str('ticketKind').isEmpty ? 'KOT' : str('ticketKind')} COPY ]'));
   } else if (isDue) {
     b.writeln(center('PAYMENT: BTC - SETTLEMENT PENDING'));
     b.writeln();
@@ -583,7 +588,8 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
     b.writeln(center('[ BILL COPY ]'));
   }
   b.writeln();
-  if (rstr('tagline').isNotEmpty) b.writeln(center(rstr('tagline')));
+  if (!isPaid && !isDue && !isKot && !isWhite) b.writeln(center('Thank You, Visit Again'));
+  if (endLine(restaurant).isNotEmpty) b.writeln(center(endLine(restaurant)));
   b.writeln(center('-- end of receipt --'));
   return b.toString();
 }

@@ -11,6 +11,8 @@ class KotItem {
   final String itemId;
   final double price;
   final String prepTimeLabel;
+  /// A drink, prepared against a BOT (Tenant.botEnabled): the kitchen screen leaves it out.
+  final bool bot;
   const KotItem(
       {required this.id,
       required this.name,
@@ -20,7 +22,8 @@ class KotItem {
       this.notes = '',
       this.itemId = '',
       this.price = 0,
-      this.prepTimeLabel = ''});
+      this.prepTimeLabel = '',
+      this.bot = false});
 
   factory KotItem.fromJson(Map<String, dynamic> j) => KotItem(
         id: (j['_id'] ?? j['id'] ?? '').toString(),
@@ -32,6 +35,7 @@ class KotItem {
         itemId: (j['itemId'] ?? (j['menuItem'] is Map ? j['menuItem']['_id'] : j['menuItem']) ?? '').toString(),
         price: toDouble(j['price'] ?? j['unitPrice']),
         prepTimeLabel: (j['prepTimeLabel'] ?? '').toString(),
+        bot: j['bot'] == true,
       );
 }
 

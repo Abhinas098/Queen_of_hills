@@ -3,6 +3,8 @@ const router = express.Router();
 const {
   createTable,
   getTables,
+  getTableWaiters,
+  getReadyForMe,
   getTableById,
   updateTable,
   updateTableStatus,
@@ -22,6 +24,9 @@ const { ROLES } = require("../utils/roles");
 
 router.post("/", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER], { permissionKey: "table" }), createTable);
 router.get("/", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKey: "table" }), getTables);
+// Before "/:id", which would otherwise take these words for a table id.
+router.get("/waiters", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKey: "table" }), getTableWaiters);
+router.get("/ready", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKey: "table" }), getReadyForMe);
 router.get("/:id", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKey: "table" }), getTableById);
 router.put("/:id", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER], { permissionKey: "table" }), updateTable);
 router.patch("/:id/status", isAuth, checkAccess([ROLES.SUPER_ADMIN, ROLES.MANAGER, ROLES.CASHIER, ROLES.WAITER], { permissionKey: "table" }), updateTableStatus);

@@ -61,6 +61,8 @@ abstract final class L {
   static const mergeBillHint = 'Combine tables';
   static const makeBill = 'Make Bill';
   static const makeBillHint = 'Settle check';
+  static const settleBill = 'Settle Bill';
+  static const settleBillHint = 'Bill printed · take payment';
   static const closeActions = 'Close Actions';
   static const activeBill = 'Active Bill';
   static const noActiveBill = 'No Active Bill';

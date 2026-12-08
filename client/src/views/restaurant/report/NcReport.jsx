@@ -60,7 +60,8 @@ const EXPORT_COLUMNS = [
   { key: 'sno',         header: 'S.No',        align: 'center', width: 6  },
   { key: 'date',        header: 'Date',        align: 'center', width: 12 },
   { key: 'time',        header: 'Time',        align: 'center', width: 10 },
-  { key: 'orderNo',     header: 'Order No',    align: 'left',   width: 14 },
+  // Order No column commented out (2026-12-08, client requirement): only the Bill No shows.
+  // { key: 'orderNo',     header: 'Order No',    align: 'left',   width: 14 },
   { key: 'billNo',      header: 'Bill No',     align: 'left',   width: 16 },
   { key: 'type',        header: 'Type',        align: 'left',   width: 12 },
   { key: 'table',       header: 'Table',       align: 'left',   width: 12 },
@@ -511,7 +512,8 @@ export default function NcReport() {
                 <TableCell align="center" sx={{ width: 60 }}>S.No</TableCell>
                 <TableCell align="center" sx={{ width: 110 }}>Date</TableCell>
                 <TableCell align="center" sx={{ width: 85 }}>Time</TableCell>
-                <TableCell sx={{ width: 120 }}>Order No</TableCell>
+                {/* Order No column commented out (2026-12-08)
+                <TableCell sx={{ width: 120 }}>Order No</TableCell> */}
                 <TableCell sx={{ width: 120 }}>Bill No</TableCell>
                 <TableCell sx={{ width: 110 }}>Type</TableCell>
                 <TableCell sx={{ width: 120 }}>Table</TableCell>
@@ -527,7 +529,7 @@ export default function NcReport() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={14} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={13} align="center" sx={{ py: 8 }}>
                     <CircularProgress size={36} sx={{ color: BRAND }} />
                     <Typography variant="body2" sx={{ mt: 1.5, color: '#64748B', fontWeight: 500 }}>
                       Loading NC orders...
@@ -536,7 +538,7 @@ export default function NcReport() {
                 </TableRow>
               ) : paginated.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={14} align="center" sx={{ py: 8 }}>
+                  <TableCell colSpan={13} align="center" sx={{ py: 8 }}>
                     <BlockRoundedIcon sx={{ fontSize: 44, color: '#CBD5E1', mb: 1 }} />
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#475569' }}>
                       No {noun} found
@@ -568,9 +570,10 @@ export default function NcReport() {
                     <TableCell align="center" sx={{ whiteSpace: 'nowrap', color: '#64748B', fontSize: '0.8rem' }}>
                       {fmtTime(row.date)}
                     </TableCell>
+                    {/* Order No cell commented out (2026-12-08)
                     <TableCell sx={{ color: '#0F172A', fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem' }}>
                       {row.orderNo || '—'}
-                    </TableCell>
+                    </TableCell> */}
                     <TableCell sx={{ color: BRAND, fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem' }}>
                       {row.billNo || '—'}
                     </TableCell>

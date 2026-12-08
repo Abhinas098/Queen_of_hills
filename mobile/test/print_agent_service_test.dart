@@ -214,6 +214,28 @@ void main() {
     expect(server.created, hasLength(1));
   });
 
+  test('with the switch on, a print that falls back to the phone says why', () async {
+    final off = await _service(_Server([_counter(receipt: '')]), on: false).print(_bill());
+    expect([off.message, off.note], [noPrinterSet, '']);
+
+    final noBill = await _service(_Server([_counter(receipt: '')])).print(_bill());
+    expect(noBill.message, noPrinterSet);
+    expect(noBill.note, 'Counter "Front" has no printer set for bills. Set it on the website under Print Stations.');
+    expect(await retrySend(_service(_Server([_counter(receipt: '')])), [_bill()])(), noBill.note);
+
+    final none = await _service(_Server([])).print(_bill());
+    expect(none.message, noPrinterSet);
+    expect(none.note, contains('No counter computer is connected'));
+
+    // Bar has its printer; the other items have none: Bar prints, the rest is left with the reason.
+    final server = _Server([_counter(kot: '')]);
+    final part = await _service(server).print(_kot());
+    expect(part.ok, isTrue);
+    expect(part.note, contains('no printer set for KOT (other items)'));
+    expect([for (final j in server.created) j['printerId']], ['p-bar']);
+    expect(_itemsOf(part.rest.single), ['Rice']);
+  });
+
   test('slips follow the item\'s station; "Do not print" drops them; the rest go to the phone', () async {
     final server = _Server([_counter(kot: '', stations: const {'bar': 'p-bar', 'tandoor': 'off'})]);
     NoticeSlip slip(String name, String station) =>

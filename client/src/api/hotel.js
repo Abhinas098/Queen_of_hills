@@ -634,26 +634,16 @@ export async function isolateRooms(payload) {
 
 // ─── GST REPORTS (2026-10-04) ────────────────────────────────────────────────
 // Aggregated server-side (gstReportController.js). params: { dateFrom, dateTo, party?, vchType?, fresh? }
-export async function fetchGstReportSummary(params) {
-  const res = await axios.get('/api/v1/hotel/gst-reports/summary', { params });
-  return res?.data || {};
-}
-
-// One page of B2C / Nil Rated drill-down vouchers. params also: { kind, key, page, limit } (limit 0 = all)
-export async function fetchGstReportDetails(params) {
-  const res = await axios.get('/api/v1/hotel/gst-reports/details', { params });
-  return res?.data || {};
-}
-
-// Every drill-down row, for the Excel workbook only.
-export async function fetchGstReportExport(params) {
-  const res = await axios.get('/api/v1/hotel/gst-reports/export', { params });
-  return res?.data || {};
-}
-
-export async function fetchMissingHsnCsv() {
-  const res = await axios.get('/api/v1/hotel/gst-reports/missing-hsn-csv', { responseType: 'blob' });
-  return res.data;
+export function gstReportApi(base) {
+  const read = async (path, params) => (await axios.get(`${base}/${path}`, { params }))?.data || {};
+  return {
+    summary: (params) => read('summary', params),
+    // One page of drill-down vouchers. params also: { kind, key, page, limit } (limit 0 = all)
+    details: (params) => read('details', params),
+    // Every drill-down row, for the Excel workbook only.
+    export: (params) => read('export', params),
+    missingHsnCsv: async () => (await axios.get(`${base}/missing-hsn-csv`, { responseType: 'blob' })).data
+  };
 }
 
 // ─── RECEIPT COLLECTION REGISTER (2026-11-03, agent.md) ──────────────────────

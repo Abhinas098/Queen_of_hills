@@ -50,7 +50,7 @@ const pair = catchAsync(async (req, res, next) => {
             agentVersion: String(req.body.version || "").slice(0, 20),
             lastSeenAt: new Date(),
             printers: [],
-            assignments: { receipt: "", kot: "", stations: {} },
+            assignments: { receipt: "", kot: "", bot: "", stations: {} },
           },
           $inc: { rev: 1 },
         },

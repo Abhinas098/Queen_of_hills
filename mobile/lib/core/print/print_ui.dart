@@ -366,9 +366,13 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
             child: Row(children: [
               Expanded(
                 child: OutlinedButton.icon(
+                  // After a counter failure the banner keeps "Retry printer"; Print is then the phone's
+                  // own print screen, as the banner says.
                   onPressed: _busy || _retrying
                       ? null
-                      : (widget.printerFirst && !_a4 && widget.sendToPrinter != null ? _retry : _print),
+                      : (widget.printerFirst && !_a4 && widget.sendToPrinter != null && _failure == null
+                          ? _retry
+                          : _print),
                   icon: const Icon(Icons.print_rounded, size: 18),
                   label: const Text('Print'),
                 ),
@@ -447,7 +451,8 @@ SendToPrinter retrySend(PrintService svc, List<Map<String, dynamic>> configs) {
     var phoneLeft = false;
     while (pending.isNotEmpty) {
       final r = await svc.print(pending.first);
-      if (!r.ok) return r.message;
+      // No counter printer: the reason when the Print Agent is on, else the phone print screen opens.
+      if (!r.ok) return r.message == noPrinterSet && r.note.isNotEmpty ? r.note : r.message;
       phoneLeft = phoneLeft || r.rest.isNotEmpty;
       pending.removeAt(0);
     }
@@ -495,7 +500,8 @@ Future<void> printReceiptsWithFeedback(
   await showReceiptPreview(context, onPhone.first,
       also: onPhone.sublist(1),
       restaurant: restaurant,
-      failureMessage: why == noPrinterSet ? null : why,
+      // A counter with no printer for part of it says so (note), instead of a silent preview.
+      failureMessage: why != null && why != noPrinterSet ? why : (note.isEmpty ? null : note),
       sendToPrinter: unsent.isEmpty ? null : retrySend(svc, unsent));
 }
 

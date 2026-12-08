@@ -16,8 +16,32 @@ void main() {
   // Compared line by line, so a failure names the line that differs.
   List<String> lines(List<Object?> blocks) => [
         for (final b in blocks)
+          // The compact KOT carries the time it was printed.
           jsonEncode({for (final k in (map(b).keys.toList()..sort())) k: map(b)[k]})
+              .replaceAll(RegExp(r'\d\d/\d\d/\d\d \d\d:\d\d'), '<now>')
       ];
+
+  // The lock: the website's print code cannot change without the reference being made again.
+  test('the reference was made from the website print code as it is now', () {
+    String fingerprint(File file) {
+      var hash = 0x811c9dc5;
+      for (final byte in utf8.encode(file.readAsStringSync().replaceAll('\r\n', '\n'))) {
+        hash = ((hash ^ byte) * 0x01000193) & 0xffffffff;
+      }
+      return hash.toRadixString(16).padLeft(8, '0');
+    }
+
+    final sources = map(f['webSources']);
+    expect(sources, isNotEmpty);
+    if (!Directory('../client/src').existsSync()) return; // a checkout without the website
+    final changed = [
+      for (final e in sources.entries)
+        if (!File('../${e.key}').existsSync() || fingerprint(File('../${e.key}')) != e.value) e.key
+    ];
+    expect(changed, isEmpty,
+        reason: 'The website print code changed. Run "node tool/print_agent_fixtures.js --write", then this test; '
+            'make lib/core/print match what differs. See .claude/rules/print-agent.md.');
+  });
 
   group('the phone prints the same receipt as the website', () {
     for (final c in list('receipts')) {

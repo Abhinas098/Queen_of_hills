@@ -102,10 +102,8 @@ TextDecoration? _decoration(WidgetTester tester, String name) =>
     (tester.widget<RichText>(_item(name)).text as TextSpan).style?.decoration;
 
 void main() {
-  testWidgets('an item whose prep time elapsed is struck through and tagged Prepared', (tester) async {
+  testWidgets('an item whose prep time elapsed is struck through', (tester) async {
     await _pump(tester, [_ticket()]); // sent 5 min ago: Cold Coffee (3 min) prepared, Butter Chicken (10 min) not
-    expect(find.text('Prepared'), findsOneWidget);
-    expect(find.text('10 mins'), findsOneWidget);
     expect(_decoration(tester, 'Cold Coffee'), TextDecoration.lineThrough);
     expect(_decoration(tester, 'Butter Chicken'), isNot(TextDecoration.lineThrough));
     expect(find.textContaining('Dish Ready'), findsOneWidget);
@@ -151,19 +149,39 @@ void main() {
     await _unmount(tester);
   });
 
-  testWidgets('phone: one column with every item; tablet: grid with 3 items + "+N more"', (tester) async {
+  testWidgets('phone: two cards per row, three lines each; a very narrow phone: one', (tester) async {
     final many = [
       for (var i = 1; i <= 5; i++) KotItem(id: 'i$i', name: 'Dish $i', prepTimeLabel: '30 mins'),
     ];
-    await _pump(tester, [_ticket(items: many)], width: 390);
-    expect(_item('Dish 5'), findsOneWidget);
-    expect(find.textContaining('more item'), findsNothing);
-    await _unmount(tester);
-
-    await _pump(tester, [_ticket(items: many)], width: 820);
+    final two = [_ticket(id: 'a', items: many), _ticket(id: 'b')];
+    await _pump(tester, two, width: 390);
+    final first = tester.getTopLeft(find.text('IN 2').first);
+    final second = tester.getTopLeft(find.text('IN 2').last);
+    expect(second.dy, first.dy);
+    expect(second.dx, greaterThan(first.dx));
     expect(_item('Dish 3'), findsOneWidget);
     expect(_item('Dish 4'), findsNothing);
-    expect(find.text('+2 more items'), findsOneWidget);
+    await tester.tap(find.text('+2 more'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_item('Dish 5'), findsOneWidget); // in the ticket sheet
+    await _unmount(tester);
+
+    await _pump(tester, two, width: 320);
+    expect(tester.getTopLeft(find.text('IN 2').last).dy, greaterThan(tester.getTopLeft(find.text('IN 2').first).dy));
+    await _unmount(tester);
+  });
+
+  testWidgets('a cancelled line hidden behind "more" is called out', (tester) async {
+    await _pump(tester, [
+      _ticket(items: const [
+        KotItem(id: 'a', name: 'One'),
+        KotItem(id: 'b', name: 'Two'),
+        KotItem(id: 'c', name: 'Three'),
+        KotItem(id: 'd', name: 'Four', cancelled: true),
+      ])
+    ]);
+    expect(find.text('+1 more · 1 cancelled'), findsOneWidget);
     await _unmount(tester);
   });
 

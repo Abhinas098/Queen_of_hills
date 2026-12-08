@@ -14,7 +14,9 @@ const { getCurrentTenantDB } = require("./tenantContext");
 const TYPES = {
   "online-order": { ...ALERT_TYPES["online-order"], route: "/online-orders", channel: "online_orders", ttlSeconds: 10 * 60 },
   kds: { ...ALERT_TYPES.kds, route: "/kitchen", channel: "alerts", ttlSeconds: 30 * 60 },
+  "qr-order": { ...ALERT_TYPES["qr-order"], route: "/qr-orders", channel: "online_orders", ttlSeconds: 15 * 60 },
   "table-reservation": { ...ALERT_TYPES["table-reservation"], route: "/floor", channel: "alerts", ttlSeconds: 60 * 60 },
+  "food-ready": { ...ALERT_TYPES["food-ready"], route: "/floor", channel: "alerts", ttlSeconds: 10 * 60 },
   "item-reorder": { ...ALERT_TYPES["item-reorder"], route: "/inventory", channel: "alerts", ttlSeconds: 6 * 60 * 60 },
 };
 
@@ -63,22 +65,22 @@ function modelsFor(conn) {
 
 /**
  * Pushes one notification to every signed-in phone of the people who may see it.
- * `type` is one of the in-app notification types (online-order, kds, table-reservation, item-reorder).
+ * `type` is one of ALERT_TYPES. `only(user)`, when given, narrows who of those people is pushed.
  * Returns the number of phones reached (0 when push is off). Safe to call without awaiting.
  */
-async function sendPush({ conn = null, tenant = null, type, title, body = "", data = {}, notificationId = "" }) {
+async function sendPush({ conn = null, tenant = null, type, title, body = "", data = {}, notificationId = "", quiet = false, only = null }) {
   try {
     const fcm = messaging();
     const spec = TYPES[type];
     if (!fcm || !spec) return 0;
     const { PushDevice, User, AccessControl } = modelsFor(conn);
 
-    const devices = await PushDevice.find({}).select("userId token").lean();
+    const devices = await PushDevice.find({}).select("userId token alertChannel").lean();
     if (!devices.length) return 0;
 
-    const users = await User.find({ _id: { $in: [...new Set(devices.map((d) => d.userId))] }, active: true }).select("role").lean();
+    const users = await User.find({ _id: { $in: [...new Set(devices.map((d) => d.userId))] }, active: true }).select("role phone empId").lean();
     const typesFor = await loadAlertAccess(AccessControl, tenant);
-    const okUsers = new Set(users.filter((u) => typesFor(u.role).includes(type)).map((u) => String(u._id)));
+    const okUsers = new Set(users.filter((u) => typesFor(u.role).includes(type) && (!only || only(u))).map((u) => String(u._id)));
     const targets = devices.filter((d) => okUsers.has(String(d.userId)));
     if (!targets.length) return 0;
 
@@ -93,13 +95,14 @@ async function sendPush({ conn = null, tenant = null, type, title, body = "", da
             notification: { title, body },
             data: stringData,
             android: {
-              priority: "high",
+              priority: quiet ? "normal" : "high",
               ttl: spec.ttlSeconds * 1000,
-              notification: { channelId: spec.channel, ...(notificationId ? { tag: String(notificationId) } : {}) },
+              // A phone may choose how a new order rings; other alerts keep their own channel.
+              notification: { channelId: quiet ? "handled" : (spec.channel === "online_orders" && d.alertChannel) || spec.channel, ...(notificationId ? { tag: String(notificationId) } : {}) },
             },
             apns: {
               headers: { "apns-expiration": String(Math.floor(Date.now() / 1000) + spec.ttlSeconds) },
-              payload: { aps: { sound: "default" } },
+              payload: { aps: quiet ? {} : { sound: "default" } },
             },
           });
           sent += 1;

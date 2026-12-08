@@ -10,6 +10,9 @@ const pushDeviceSchema = new mongoose.Schema(
     token: { type: String, required: true, trim: true },
     platform: { type: String, enum: ["android", "ios"], default: "android" },
     appVersion: { type: String, default: "" },
+    // How this phone wants a new-order push to ring (the phone app's alert settings). Empty = the
+    // channel the push type already uses, which is what apps before 1.0.7 register.
+    alertChannel: { type: String, enum: ["", "orders_urgent", "online_orders", "orders_no_vibrate"], default: "" },
     lastSeenAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

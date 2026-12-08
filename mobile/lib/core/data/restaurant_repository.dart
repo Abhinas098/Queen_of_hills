@@ -81,17 +81,45 @@ class RestaurantRepository {
 
   Future<List<RestaurantOrder>> tableOrders(String tableId) => api.get(
       '/api/v1/orders',
-      query: {'table': tableId},
+      // Open orders plus the last 24 hours: not the table's whole history.
+      query: {'table': tableId, 'recent': 'true'},
       decode: (j) => _list(j).map(RestaurantOrder.fromJson).toList());
 
   Future<List<RestaurantOrder>> activeOrders() => api.get('/api/v1/orders',
       query: {'active': 'true'},
       decode: (j) => _list(j).map(RestaurantOrder.fromJson).toList());
 
+  /// The numbered KOT / BOT documents of a saved order (Tenant.botEnabled; web api/tickets.js).
+  /// [reprint] = all of them again, else those not printed yet.
+  Future<List<Map<String, dynamic>>> printTickets(String orderId, {required bool reprint}) => api.post(
+      '/api/v1/tickets/print',
+      body: {'orderId': orderId, 'mode': reprint ? 'reprint' : 'new'},
+      decode: (j) => _list(j is Map ? j['tickets'] : null).map((t) => Map<String, dynamic>.from(t as Map)).toList());
+
   Future<List<KitchenTicket>> kitchenTickets({String? status}) => api.get(
       '/api/v1/kitchen',
       query: status == null ? null : {'status': status},
       decode: (j) => _list(j).map(KitchenTicket.fromJson).toList());
+
+  /// The waiters a table can be given to, and which of them is signed in here (web useTableWaiters).
+  Future<({List<TableWaiter> waiters, String me})> tableWaiters() => api.get('/api/v1/tables/waiters', decode: (j) {
+        final data = j is Map ? j : const {};
+        return (
+          waiters: [for (final w in _list(data['waiters'])) TableWaiter.fromJson(w)],
+          me: (data['me'] ?? '').toString(),
+        );
+      });
+
+  /// Food the kitchen has finished for the signed-in waiter's own tables.
+  Future<List<({String id, String tableName, String items})>> readyForMe() => api.get('/api/v1/tables/ready',
+      decode: (j) => [
+            for (final t in _list(j))
+              (
+                id: (t['id'] ?? '').toString(),
+                tableName: (t['tableName'] ?? '').toString(),
+                items: (t['items'] is List ? (t['items'] as List).join(', ') : ''),
+              )
+          ]);
 
   // ── Menu ────────────────────────────────────────────────────────────
   Future<List<MenuItem>> menuItems({String? search, String? category, String? diet}) =>
@@ -238,9 +266,15 @@ class RestaurantRepository {
   Future<RestaurantTable> clearBillPrinted(String id) => api.patch(
       '/api/v1/tables/$id/clear-bill-printed',
       decode: (j) => RestaurantTable.fromJson(Map<String, dynamic>.from(j as Map)));
-  Future<void> reserveBillNo(String id, String billNo) => api.patchVoid(
+  Future<void> reserveBillNo(String id, String billNo, {String billPart = ''}) => api.patchVoid(
       '/api/v1/tables/$id/reserved-bill-no',
-      body: {'billNo': billNo});
+      body: {'billNo': billNo, if (billPart.isNotEmpty) 'billPart': billPart});
+
+  /// Separate food and bar bills: divides the table's mixed orders and says what each bill holds,
+  /// `{food: {orderIds, items, amount}, bar: {...}}`.
+  Future<Map<String, dynamic>> separateTableBills(String tableId) => api.post(
+      '/api/v1/pos/tables/$tableId/separate-bills',
+      decode: (j) => j is Map ? Map<String, dynamic>.from(j) : <String, dynamic>{});
   // ── Section-wise Bill (Tenant.sectionBillEnabled, web api/billSections.js) ─────────────────
   /// `{sections: [{name, itemIndexes, quantity, gross, discount, taxable, taxes, tax, total}], …}`
   /// worked out on the server with the same per-item tax as checkout.
@@ -495,10 +529,6 @@ class RestaurantRepository {
       api.patch('/api/v1/pos/transactions/$txId/edit-info',
           body: body,
           decode: (j) => j is Map ? Map<String, dynamic>.from(j) : <String, dynamic>{});
-
-  Future<void> voidBill(String txId, String reason) => api.patchVoid(
-      '/api/v1/pos/transactions/$txId/void',
-      body: {'reason': reason});
 
   Future<void> markFinalPrinted(String txId) => api.patchVoid(
       '/api/v1/pos/transactions/$txId/mark-final-printed');

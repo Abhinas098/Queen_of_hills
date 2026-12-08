@@ -25,6 +25,8 @@ import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 
+import useAuth from '../../../../hooks/useAuth';
+
 // SVG Icons for section headers
 const ChefHatOutlineIcon = (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DE5A3D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -73,6 +75,8 @@ export default function TableOperationsMenuDialog({
 }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const { printConfig } = useAuth();
+  const ticketWord = printConfig?.botEnabled ? 'Order' : 'KOT';
   if (!tableActionMenuTarget) return null;
 
   const isOccupied = tableActionMenuTarget.status === 'Occupied';
@@ -81,6 +85,8 @@ export default function TableOperationsMenuDialog({
   const isCleaning = tableActionMenuTarget.status === 'Cleaning';
   const runningBill = tableActionMenuTarget.runningBill || 0;
   const guestCount = tableActionMenuTarget.guests || tableActionMenuTarget.guestsCurrent || 0;
+  // Final Bill printed but not paid: the next step is collecting the money, not making a bill.
+  const awaitingPayment = isOccupied && Boolean(tableActionMenuTarget.billPrinted);
   const areaName = tableActionMenuTarget.area || 'Dining';
   const tableName = tableActionMenuTarget.name || tableActionMenuTarget.code || 'Table';
 
@@ -179,7 +185,7 @@ export default function TableOperationsMenuDialog({
                 bgcolor: isOccupied ? '#DE5A3D' : isReserved ? '#7C3AED' : '#0F9D58'
               }}
             />
-            {tableActionMenuTarget.status || 'Available'}
+            {awaitingPayment ? 'Bill Printed' : tableActionMenuTarget.status || 'Available'}
           </Box>
 
           {/* Guest Pill */}
@@ -235,7 +241,7 @@ export default function TableOperationsMenuDialog({
             }}
           >
             <AccessTimeRoundedIcon sx={{ fontSize: 13, color: '#D97706' }} />
-            {isOccupied && runningBill > 0 ? 'Active Bill' : 'No Active Bill'}
+            {awaitingPayment ? 'Payment Pending' : isOccupied && runningBill > 0 ? 'Active Bill' : 'No Active Bill'}
           </Box>
         </Stack>
       </Box>
@@ -243,7 +249,7 @@ export default function TableOperationsMenuDialog({
       {/* Main Action Sections Content */}
       <DialogContent sx={{ p: '8px 28px 20px', display: 'flex', flexDirection: 'column', gap: 2.75 }}>
         
-        {/* ── Section 1: Kitchen & KOT Controls ── */}
+        {/* ── Section 1: Order Controls ── */}
         {/* Table Operations Lockdown (2026-09-13, agent.md) — hidden entirely once this table's
             Final Bill is printed, for everyone below Super Admin. */}
         {!isBillLocked && (
@@ -251,12 +257,12 @@ export default function TableOperationsMenuDialog({
           <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 1.25 }}>
             {ChefHatOutlineIcon}
             <Typography sx={{ fontSize: '0.74rem', fontWeight: 900, color: '#DE5A3D', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              Kitchen & KOT Controls
+              Order Controls
             </Typography>
           </Stack>
 
           <Grid container spacing={1.5}>
-            {/* Add KOT - Terracotta Solid Active Button */}
+            {/* New Order - Terracotta Solid Active Button */}
             <Grid size={{ xs: 6, sm: 3 }}>
               <Button
                 fullWidth
@@ -278,7 +284,7 @@ export default function TableOperationsMenuDialog({
                 }}
               >
                 <AddRoundedIcon sx={{ fontSize: 22, mb: 0.5 }} />
-                <Typography sx={{ fontSize: '0.82rem', fontWeight: 800 }}>Add KOT</Typography>
+                <Typography sx={{ fontSize: '0.82rem', fontWeight: 800 }}>New Order</Typography>
               </Button>
             </Grid>
 
@@ -308,7 +314,7 @@ export default function TableOperationsMenuDialog({
                 <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#EFF6FF', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2563EB', mb: 0.5 }}>
                   <EditRoundedIcon sx={{ fontSize: 16 }} />
                 </Box>
-                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800 }}>Edit KOT</Typography>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800 }}>Edit {ticketWord}</Typography>
               </Button>
             </Grid>
 
@@ -337,7 +343,7 @@ export default function TableOperationsMenuDialog({
                 <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#FEF3C7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#D97706', mb: 0.5 }}>
                   <LocalPrintshopRoundedIcon sx={{ fontSize: 16 }} />
                 </Box>
-                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800 }}>Print KOT</Typography>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800 }}>Print {ticketWord}</Typography>
               </Button>
             </Grid>
 
@@ -366,7 +372,7 @@ export default function TableOperationsMenuDialog({
                 <Box sx={{ width: 28, height: 28, borderRadius: '50%', bgcolor: '#FEE2E2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#DC2626', mb: 0.5 }}>
                   <BlockRoundedIcon sx={{ fontSize: 16 }} />
                 </Box>
-                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800 }}>Cancel KOT</Typography>
+                <Typography sx={{ fontSize: '0.8rem', fontWeight: 800 }}>Cancel {ticketWord}</Typography>
               </Button>
             </Grid>
           </Grid>
@@ -416,7 +422,7 @@ export default function TableOperationsMenuDialog({
                 </Box>
                 <Box>
                   <Typography sx={{ fontSize: '0.84rem', fontWeight: 800, color: '#0F172A', lineHeight: 1.15 }}>
-                    Transfer KOT
+                    Transfer {ticketWord}
                   </Typography>
                   <Typography sx={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 600, mt: 0.35 }}>
                     Move specific orders to another table
@@ -576,28 +582,28 @@ export default function TableOperationsMenuDialog({
                     p: '14px 16px',
                     height: 72,
                     borderRadius: '16px',
-                    bgcolor: '#FFF3EE',
-                    border: '1.2px solid #FFD5C8',
+                    bgcolor: awaitingPayment ? '#ECFDF3' : '#FFF3EE',
+                    border: awaitingPayment ? '1.2px solid #A7F3C5' : '1.2px solid #FFD5C8',
                     color: '#0F172A',
                     textTransform: 'none',
                     transition: 'all 0.18s ease',
                     '&:hover': {
-                      bgcolor: '#FFE8DF',
-                      borderColor: '#FFBB99',
+                      bgcolor: awaitingPayment ? '#D9FBE6' : '#FFE8DF',
+                      borderColor: awaitingPayment ? '#6EE7A0' : '#FFBB99',
                       transform: 'translateY(-2px)',
-                      boxShadow: '0 4px 14px rgba(222, 90, 61, 0.15)'
+                      boxShadow: awaitingPayment ? '0 4px 14px rgba(5, 150, 105, 0.18)' : '0 4px 14px rgba(222, 90, 61, 0.15)'
                     }
                   }}
                 >
-                  <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: '#DE5A3D', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', mr: 1.25, flexShrink: 0 }}>
+                  <Box sx={{ width: 36, height: 36, borderRadius: '10px', bgcolor: awaitingPayment ? '#059669' : '#DE5A3D', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FFFFFF', mr: 1.25, flexShrink: 0 }}>
                     <ReceiptLongRoundedIcon sx={{ fontSize: 18 }} />
                   </Box>
                   <Box>
-                    <Typography sx={{ fontSize: '0.84rem', fontWeight: 900, color: '#B9381E', lineHeight: 1.15 }}>
-                      Make Bill
+                    <Typography sx={{ fontSize: '0.84rem', fontWeight: 900, color: awaitingPayment ? '#047857' : '#B9381E', lineHeight: 1.15 }}>
+                      {awaitingPayment ? 'Settle Bill' : 'Make Bill'}
                     </Typography>
-                    <Typography sx={{ fontSize: '0.68rem', color: '#DE5A3D', fontWeight: 600, mt: 0.35 }}>
-                      Settle check
+                    <Typography sx={{ fontSize: '0.68rem', color: awaitingPayment ? '#059669' : '#DE5A3D', fontWeight: 600, mt: 0.35 }}>
+                      {awaitingPayment ? 'Bill printed · take payment' : 'Settle check'}
                     </Typography>
                   </Box>
                 </Button>

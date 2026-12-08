@@ -19,6 +19,16 @@ require("../models/BillSequence");
 require("../models/BlackList");
 require("../models/ImageAsset");
 require("../models/KitchenTicket");
+require("../models/OrderTicket");
+require("../models/BillVerificationLog");
+require("../models/TicketSetting");
+require("../models/TableLink");
+require("../models/QrSetting");
+require("../models/QrOrder");
+require("../models/QrServiceRequest");
+require("../models/QrGameRoom");
+require("../models/QrSitting");
+require("../models/QrReview");
 require("../models/MenuItem");
 require("../models/PrintStation");
 require("../models/PrintCounter");
@@ -80,18 +90,31 @@ require("../models/AggregatorItemMap");
 
 // One persistent connection per tenant — never open a new connection on every request
 const pool = {};
+// Connections still being opened. Requests that arrive together for a company with no connection yet
+// (a screen load right after a restart) share one, instead of each opening its own.
+const connecting = {};
 
-async function getTenantDB(tenant) {
+function getTenantDB(tenant) {
   const key = tenant.tenantId;
 
-  if (pool[key]) return pool[key];
+  if (pool[key]) return Promise.resolve(pool[key]);
+  if (!connecting[key]) {
+    connecting[key] = openTenantDB(tenant).finally(() => {
+      delete connecting[key];
+    });
+  }
+  return connecting[key];
+}
 
+async function openTenantDB(tenant) {
+  const key = tenant.tenantId;
   const baseUri = process.env.MONGO_BASE_URI;
   if (!baseUri) throw new Error("MONGO_BASE_URI is not set in .env");
 
   const conn = await mongoose
     .createConnection(`${baseUri}/${tenant.dbName}`, {
-      maxPoolSize: 5,
+      // Up to ~100 staff of one restaurant act at once; idle connections close after 30 s, so a large pool costs nothing at rest.
+      maxPoolSize: Number(process.env.TENANT_POOL_SIZE) || 15,
       minPoolSize: 0,
       maxIdleTimeMS: 30000,
       // Same auth options as adminDb.js's connectAdminDB() — see the comment there.
@@ -149,6 +172,22 @@ async function getTenantDB(tenant) {
     await conn.model("HotelBookings").syncIndexes();
   } catch (err) {
     console.error(`[TenantDB] Failed to sync HotelBookings indexes for ${tenant.dbName}:`, err.message);
+  }
+
+  // KOT/BOT numbers are unique by index; make sure it exists before the first ticket.
+  try {
+    await conn.model("OrderTickets").init();
+  } catch (err) {
+    console.error(`[TenantDB] Failed to build OrderTickets indexes for ${tenant.dbName}:`, err.message);
+  }
+
+  // One working QR code per table, and one order per customer submission, are unique by index.
+  for (const name of ["TableLinks", "QrOrders", "QrServiceRequests", "QrGameRooms", "QrSittings", "QrReviews"]) {
+    try {
+      await conn.model(name).init();
+    } catch (err) {
+      console.error(`[TenantDB] Failed to build ${name} indexes for ${tenant.dbName}:`, err.message);
+    }
   }
 
   pool[key] = conn;

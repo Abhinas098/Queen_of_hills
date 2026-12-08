@@ -12,13 +12,15 @@ const printerOn = (counter, printerId) => (counter.printers || []).find((p) => p
 
 // A kitchen ticket's printer: the station's own, else the one for other items.
 // Returns { printer } | { off: true } | { browser: true }.
-export function kitchenTarget(counter, stationId) {
+// A BOT (drinks) with no station of its own goes to the bar printer (assignments.bot), then to the KOT one.
+export function kitchenTarget(counter, stationId, kind = '') {
   const assignments = counter.assignments || {};
   const own = stationId ? assignments.stations?.[stationId] : '';
   if (own === 'off') return { off: true };
   if (own && printerOn(counter, own)) return { printer: printerOn(counter, own) };
-  if (assignments.kot === 'off') return { off: true };
-  const other = assignments.kot ? printerOn(counter, assignments.kot) : null;
+  const fallback = kind === 'BOT' && assignments.bot ? assignments.bot : assignments.kot;
+  if (fallback === 'off') return { off: true };
+  const other = fallback ? printerOn(counter, fallback) : null;
   return other ? { printer: other } : { browser: true };
 }
 
@@ -45,7 +47,7 @@ function planKot(config, counter, stations, plan) {
   const jobs = [];
   const skipped = [];
   for (const group of groups) {
-    const target = kitchenTarget(counter, group.stationId);
+    const target = kitchenTarget(counter, group.stationId, config.ticketKind);
     if (target.off) skipped.push(group.stationName || 'Other items');
     else if (target.browser) toBrowser.add(group.stationId);
     else {
@@ -53,7 +55,7 @@ function planKot(config, counter, stations, plan) {
       jobs.push({
         use: 'kot',
         printerId: target.printer.printerId,
-        title: ['KOT', label, config.tableName].filter(Boolean).join(' · '),
+        title: [config.ticketKind || 'KOT', label, config.tableName].filter(Boolean).join(' · '),
         config: { ...config, items: group.items, stationItems: undefined, stationName: label }
       });
     }

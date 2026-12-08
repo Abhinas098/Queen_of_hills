@@ -22,6 +22,7 @@ import '../data/cancel_kot.dart';
 import '../../kitchen/data/ops_models.dart';
 import 'billing_register_screen.dart' show BillCard;
 import 'cash_register_sheet.dart';
+import 'more_reports_screens.dart';
 import '../data/report_columns.dart';
 import 'report_send_sheet.dart';
 import 'select_all_bar.dart';
@@ -81,6 +82,7 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
   bool _noDates = false;
   bool get _canClearDates => const {
         'cancelled-kot',
+        'all-item-sale',
         'food-sale',
         'beverage-sale',
         'bar-sale',
@@ -134,6 +136,7 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
       };
 
   bool get _isCategory => const {
+        'all-item-sale',
         'food-sale',
         'beverage-sale',
         'bar-sale',
@@ -195,6 +198,8 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
         return 'Cancel KOT Report';
       case 'daily-sales':
         return 'Daily Sales Report';
+      case 'all-item-sale':
+        return 'All Item Sales';
       case 'food-sale':
         return 'Food Sale';
       case 'beverage-sale':
@@ -246,6 +251,8 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
         return Icons.cancel_outlined;
       case 'daily-sales':
         return Icons.calendar_month_rounded;
+      case 'all-item-sale':
+        return Icons.list_alt_rounded;
       case 'food-sale':
         return Icons.lunch_dining_rounded;
       case 'beverage-sale':
@@ -295,6 +302,7 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
     switch (widget.kind) {
       case 'cancelled-kot':
         return 'Search KOT, table, item, remark…';
+      case 'all-item-sale':
       case 'food-sale':
       case 'beverage-sale':
       case 'bar-sale':
@@ -465,12 +473,13 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
             'apd': d['apd']
           };
           break;
+        case 'all-item-sale':
         case 'food-sale':
         case 'beverage-sale':
         case 'bar-sale':
         case 'bakery-sale':
         case 'open-item-sale':
-          final cat = widget.kind.replaceAll('-sale', '');
+          final cat = widget.kind == 'all-item-sale' ? 'all' : widget.kind.replaceAll('-sale', '');
           rows = await repo.categorySale({
             'category': cat,
             'dateFrom': f,
@@ -706,6 +715,7 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
               AppColors.peach),
         ];
       }
+      case 'all-item-sale':
       case 'food-sale':
       case 'beverage-sale':
       case 'bar-sale':
@@ -1379,6 +1389,7 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
           drill: true,
         );
       }
+      case 'all-item-sale':
       case 'food-sale':
       case 'beverage-sale':
       case 'bar-sale':
@@ -1956,6 +1967,7 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
           _Field('Covers', num('pax')),
           _Field('Avg / cover', money('apc')),
         ];
+      case 'all-item-sale':
       case 'food-sale':
       case 'beverage-sale':
       case 'bar-sale':
@@ -2014,7 +2026,8 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
         ];
       case 'nc-report':
         return [
-          _Field('Order no', _s(m, 'orderNo'), mono: true),
+          // Order no field commented out (2026-12-08, client requirement): only the Bill no shows.
+          // _Field('Order no', _s(m, 'orderNo'), mono: true),
           _Field('Bill no', _s(m, 'billNo'), mono: true),
           _Field('Type', _s(m, 'type') == 'white-bill' ? 'White Bill' : 'NC'),
           _Field('Date', _day(m, 'date')),
@@ -2032,7 +2045,8 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
       case 'void-bill-report':
         return [
           _Field('Bill no', _s(m, 'billNo'), mono: true),
-          _Field('Order no', _s(m, 'orderNo'), mono: true),
+          // Order no field commented out (2026-12-08, client requirement).
+          // _Field('Order no', _s(m, 'orderNo'), mono: true),
           _Field('Bill date', _day(m, 'date')),
           _Field('Cancelled at', _stamp(m, 'voidedAt')),
           _Field('Table / room', _s(m, 'tableName')),
@@ -2061,7 +2075,8 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
       case 'on-account-report':
         return [
           _Field('Bill no', _s(m, 'billNo'), mono: true),
-          _Field('Order no', _s(m, 'orderNo'), mono: true),
+          // Order no field commented out (2026-12-08, client requirement).
+          // _Field('Order no', _s(m, 'orderNo'), mono: true),
           _Field('Business date', _day(m, 'businessDate').isEmpty ? _day(m, 'date') : _day(m, 'businessDate')),
           _Field('Guest', _s(m, 'custName')),
           _Field('Company', _s(m, 'companyName')),
@@ -3245,6 +3260,18 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
                 tooltip: 'Print Receipt',
                 icon: const Icon(Icons.receipt_long_rounded),
                 onPressed: _loading ? null : _printDailySales),
+          // Web All Item Sales opens item by item; this screen lists the bill lines.
+          if (widget.kind == 'all-item-sale')
+            IconButton(
+                tooltip: 'Item wise',
+                icon: const Icon(Icons.summarize_rounded),
+                onPressed: _loading
+                    ? null
+                    : () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => ItemWiseSalesScreen(lines: [
+                              for (final r in _filtered())
+                                if (r is Map) Map<String, dynamic>.from(r)
+                            ])))),
           if (_canSend)
             IconButton(
                 tooltip: 'Send report',

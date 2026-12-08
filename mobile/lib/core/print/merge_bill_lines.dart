@@ -24,6 +24,7 @@ List<Map<String, dynamic>> mergeBillLines(Iterable<Map> items) {
       i['happyHourBuyGet'],
       i['happyHourBill'],
       i['comboItems'],
+      num_(i['itemDiscPct']),
     ]);
   }
 
@@ -34,6 +35,9 @@ List<Map<String, dynamic>> mergeBillLines(Iterable<Map> items) {
     if (earlier == null) {
       lines[k] = Map<String, dynamic>.from(item);
       continue;
+    }
+    if (num_(earlier['itemDiscAmt']) != 0) {
+      earlier['itemDiscAmt'] = round3(num_(earlier['itemDiscAmt']) + num_(item['itemDiscAmt']));
     }
     earlier['quantity'] = round3(num_(earlier['quantity']) + num_(item['quantity']));
     if (earlier.containsKey('lineTotal')) earlier['lineTotal'] = round3(num_(earlier['lineTotal']) + num_(item['lineTotal']));

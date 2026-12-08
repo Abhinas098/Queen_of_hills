@@ -1,37 +1,18 @@
 import PropTypes from 'prop-types';
-
-// third party
-import { motion } from 'framer-motion';
+import Box from '@mui/material/Box';
+import { keyframes } from '@mui/material/styles';
 
 // ==============================|| ANIMATION FOR CONTENT ||============================== //
 
+// A plain CSS fade, so the animation library is not part of every page's first load.
+const fadeIn = keyframes`
+  from { opacity: 0; transform: scale(0.99); }
+  to { opacity: 1; transform: scale(1); }
+`;
+
 export default function NavMotion({ children }) {
-  const motionVariants = {
-    initial: {
-      opacity: 0,
-      scale: 0.99
-    },
-    in: {
-      opacity: 1,
-      scale: 1
-    },
-    out: {
-      opacity: 0,
-      scale: 1.01
-    }
-  };
-
-  const motionTransition = {
-    type: 'tween',
-    ease: 'anticipate',
-    duration: 0.4
-  };
-
-  return (
-    <motion.div initial="initial" animate="in" exit="out" variants={motionVariants} transition={motionTransition}>
-      {children}
-    </motion.div>
-  );
+  // "backwards": no transform is left behind once it ends, which would trap fixed-position children.
+  return <Box sx={{ animation: `${fadeIn} 0.4s ease-out backwards` }}>{children}</Box>;
 }
 
 NavMotion.propTypes = { children: PropTypes.node };

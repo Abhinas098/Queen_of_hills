@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import PropTypes from 'prop-types';
 
 import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
+import LocalBarRoundedIcon from '@mui/icons-material/LocalBarRounded';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import RestaurantRoundedIcon from '@mui/icons-material/RestaurantRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 
 import Box from '@mui/material/Box';
@@ -30,6 +33,7 @@ import Typography from '@mui/material/Typography';
 import Grid from '@mui/system/Grid';
 
 import { fetchModifiedKotReport } from '../../../api/restaurant';
+import useAuth from '../../../hooks/useAuth';
 import { exportReportToExcel } from '../../../utils/reportExport';
 
 const GRADIENT = 'linear-gradient(135deg, #DE5A3D 0%, #D44E31 100%)';
@@ -48,7 +52,23 @@ const ORDER_TYPE_LABEL = {
 // Always offered in the Channel filter; any other channel found in the data is added after these.
 const BASE_CHANNELS = ['dine-in', 'bar', 'event'];
 
-const TYPE_LABEL = { edit: 'KOT Edited', 'cancel-kot': 'KOT Cancelled', 'cancel-item': 'Item Cancelled' };
+const TYPE_LABEL = { edit: 'Order Edited', 'cancel-kot': 'Order Cancelled', 'cancel-item': 'Item Cancelled' };
+
+// KOT / BOT (companies with Separate KOT / BOT only).
+const KIND_STYLE = { KOT: { bgcolor: '#FFEDD5', color: '#C2410C' }, BOT: { bgcolor: '#EDE9FE', color: '#6D28D9' } };
+const unique = (values) => [...new Set(values)];
+const kindsOf = (row) => unique((row.parts || []).flatMap((p) => p.kinds));
+const ticketsOf = (row) => unique((row.parts || []).flatMap((p) => p.tickets));
+
+function KindTag({ kind }) {
+  return (
+    <Box component="span" sx={{ px: 0.6, py: 0.1, borderRadius: 1, fontSize: '0.68rem', fontWeight: 800, ...KIND_STYLE[kind] }}>
+      {kind}
+    </Box>
+  );
+}
+
+KindTag.propTypes = { kind: PropTypes.oneOf(['KOT', 'BOT']).isRequired };
 
 function orderTypeLabel(t) {
   return ORDER_TYPE_LABEL[t] || t || '—';
@@ -90,7 +110,7 @@ function parseChanges(summary) {
         return qty ? { label: `${m[1].trim()} · Qty`, before: qty[1], after: m[3] } : { label: m[1].trim(), before: m[2], after: m[3] };
       }
       if (/^Added\s/i.test(text)) return { raw: text, tone: 'add' };
-      if (/^(Removed|Item cancelled|KOT cancelled)/i.test(text)) return { raw: text, tone: 'remove' };
+      if (/^(Removed|Item cancelled|Order cancelled)/i.test(text)) return { raw: text, tone: 'remove' };
       return { raw: text };
     })
     .filter((c) => c.raw || c.label);
@@ -103,9 +123,9 @@ const TONE = {
 
 // "What Changed" cell — one change per block (old value red, new value green). With more than one
 // change only the first is shown, plus an arrow button that expands the rest.
-function ChangesCell({ summary }) {
+function ChangesCell({ summary, parts }) {
   const [open, setOpen] = useState(false);
-  const changes = parseChanges(summary);
+  const changes = parts ? parts.flatMap((p) => parseChanges(p.text).map((c) => ({ ...c, kinds: p.kinds }))) : parseChanges(summary);
   if (changes.length === 0) return '—';
 
   const visible = open ? changes : changes.slice(0, 1);
@@ -116,16 +136,24 @@ function ChangesCell({ summary }) {
       <Stack spacing={0.75}>
         {visible.map((c, i) =>
           c.raw ? (
-            <Box key={i}>
+            <Stack key={i} direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+              {c.kinds?.map((kind) => (
+                <KindTag key={kind} kind={kind} />
+              ))}
               <Box component="span" sx={{ px: 0.75, py: 0.1, borderRadius: 1, fontSize: '0.8rem', color: '#334155', ...(TONE[c.tone] || {}) }}>
                 {c.raw}
               </Box>
-            </Box>
+            </Stack>
           ) : (
             <Box key={i}>
-              <Typography variant="caption" sx={{ display: 'block', fontWeight: 700, color: '#475569' }}>
-                {c.label}
-              </Typography>
+              <Stack direction="row" spacing={0.75} alignItems="center">
+                {c.kinds?.map((kind) => (
+                  <KindTag key={kind} kind={kind} />
+                ))}
+                <Typography variant="caption" sx={{ fontWeight: 700, color: '#475569' }}>
+                  {c.label}
+                </Typography>
+              </Stack>
               <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
                 <Box component="span" sx={{ px: 0.75, py: 0.1, borderRadius: 1, bgcolor: '#FEE2E2', color: '#B91C1C', fontSize: '0.8rem' }}>
                   {c.before || '—'}
@@ -152,10 +180,12 @@ function ChangesCell({ summary }) {
   );
 }
 
+ChangesCell.propTypes = { summary: PropTypes.string, parts: PropTypes.array };
+
 const EXPORT_COLUMNS = [
   { key: 'time', header: 'Time', align: 'left', width: 11 },
   { key: 'date', header: 'Date', align: 'left', width: 14 },
-  { key: 'orderNo', header: 'KOT / Order No', align: 'left', width: 18 },
+  { key: 'orderNo', header: 'Order No', align: 'left', width: 18 },
   { key: 'orderType', header: 'Order Type', align: 'left', width: 14 },
   { key: 'table', header: 'Table', align: 'left', width: 12 },
   { key: 'arrival', header: 'Arrival', align: 'left', width: 12 },
@@ -170,6 +200,9 @@ const labelSx = { fontWeight: 700, color: 'text.secondary' };
 const fieldSx = { '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: '10px' } };
 
 export default function ModifiedKotReport() {
+  const { printConfig } = useAuth();
+  const hasBot = printConfig?.botEnabled === true;
+  const [kindFilter, setKindFilter] = useState('all');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -208,7 +241,17 @@ export default function ModifiedKotReport() {
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return rows.filter((r) => {
+    // With KOT or BOT chosen, a row keeps only the changes of that kind.
+    const ofKind =
+      !hasBot || kindFilter === 'all'
+        ? rows
+        : rows.flatMap((r) => {
+            const parts = (r.parts || []).filter((p) => p.kinds.includes(kindFilter));
+            if (!parts.length) return [];
+            const own = parts.map((p) => ({ ...p, kinds: [kindFilter], tickets: p.tickets.filter((no) => no.startsWith(kindFilter)) }));
+            return [{ ...r, parts: own, whatChanged: own.map((p) => p.text).join('; ') }];
+          });
+    return ofKind.filter((r) => {
       if (channelFilter !== 'all' && r.channel !== channelFilter) return false;
       if (typeFilter !== 'all' && r.type !== typeFilter) return false;
       if (userFilter !== 'all' && r.editedBy !== userFilter) return false;
@@ -218,15 +261,18 @@ export default function ModifiedKotReport() {
         String(r.table || '').toLowerCase().includes(q) ||
         String(r.editedBy || '').toLowerCase().includes(q) ||
         String(r.whatChanged || '').toLowerCase().includes(q) ||
-        String(r.remarks || '').toLowerCase().includes(q)
+        String(r.remarks || '').toLowerCase().includes(q) ||
+        ticketsOf(r).some((no) => no.toLowerCase().includes(q))
       );
     });
-  }, [rows, search, typeFilter, userFilter, channelFilter]);
+  }, [rows, search, typeFilter, userFilter, channelFilter, kindFilter, hasBot]);
 
   const totals = useMemo(() => {
-    const kots = new Set(filtered.map((r) => r.orderNo || r.id)).size;
+    const orders = new Set(filtered.map((r) => r.orderNo || r.id)).size;
     const users = new Set(filtered.map((r) => r.editedBy).filter(Boolean)).size;
-    return { edits: filtered.length, kots, users };
+    const kot = filtered.filter((r) => kindsOf(r).includes('KOT')).length;
+    const bot = filtered.filter((r) => kindsOf(r).includes('BOT')).length;
+    return { edits: filtered.length, orders, users, kot, bot };
   }, [filtered]);
 
   const paginated = useMemo(() => {
@@ -238,15 +284,18 @@ export default function ModifiedKotReport() {
     setExporting(true);
     try {
       exportReportToExcel({
-        title: 'Modified KOT Report',
-        subtitle: `${dateFrom || 'All'} to ${dateTo || 'All'}`,
-        columns: EXPORT_COLUMNS,
+        title: 'Modified Orders Report',
+        subtitle: `${dateFrom || 'All'} to ${dateTo || 'All'}${hasBot && kindFilter !== 'all' ? ` · ${kindFilter} only` : ''}`,
+        columns: hasBot
+          ? [...EXPORT_COLUMNS.slice(0, 3), { key: 'kinds', header: 'KOT / BOT', align: 'left', width: 11 }, { key: 'tickets', header: 'Ticket No', align: 'left', width: 30 }, ...EXPORT_COLUMNS.slice(3)]
+          : EXPORT_COLUMNS,
         rows: filtered.map((r) => {
           const p = fmtParts(r.editedAt);
           return {
             time: p.time,
             date: p.date || '—',
             orderNo: r.orderNo || '—',
+            ...(hasBot && { kinds: kindsOf(r).join(' + ') || '—', tickets: ticketsOf(r).join(', ') || '—' }),
             orderType: orderTypeLabel(r.channel || r.orderType),
             table: r.table || '—',
             arrival: fmtTime(r.arrivalTime) || '—',
@@ -257,27 +306,34 @@ export default function ModifiedKotReport() {
             remarks: r.remarks || '—'
           };
         }),
-        fileName: `Modified_KOT_Report_${dateFrom || 'all'}_${dateTo || 'all'}.xlsx`
+        fileName: `Modified_Orders_Report_${dateFrom || 'all'}_${dateTo || 'all'}.xlsx`
       });
     } finally {
       setExporting(false);
     }
   };
 
-  const hasActiveFilters = Boolean(search || typeFilter !== 'all' || userFilter !== 'all' || channelFilter !== 'all');
+  const hasActiveFilters = Boolean(search || typeFilter !== 'all' || userFilter !== 'all' || channelFilter !== 'all' || kindFilter !== 'all');
 
   const handleClearFilters = () => {
     setSearch('');
     setTypeFilter('all');
     setUserFilter('all');
     setChannelFilter('all');
+    setKindFilter('all');
     setPage(0);
   };
 
   const statCards = [
     { label: 'Total Modifications', value: totals.edits, icon: <EditNoteRoundedIcon sx={{ fontSize: 24, color: '#DE5A3D' }} />, bg: '#FFF5F2', border: '#FED7CC' },
-    { label: 'KOTs Modified', value: totals.kots, icon: <ReceiptLongRoundedIcon sx={{ fontSize: 24, color: '#2563EB' }} />, bg: '#EFF6FF', border: '#BFDBFE' },
-    { label: 'Users Who Modified', value: totals.users, icon: <PeopleAltRoundedIcon sx={{ fontSize: 24, color: '#16A34A' }} />, bg: '#F0FDF4', border: '#BBF7D0' }
+    { label: 'Orders Modified', value: totals.orders, icon: <ReceiptLongRoundedIcon sx={{ fontSize: 24, color: '#2563EB' }} />, bg: '#EFF6FF', border: '#BFDBFE' },
+    { label: 'Users Who Modified', value: totals.users, icon: <PeopleAltRoundedIcon sx={{ fontSize: 24, color: '#16A34A' }} />, bg: '#F0FDF4', border: '#BBF7D0' },
+    ...(hasBot
+      ? [
+          { label: 'KOT (Food) Changes', value: totals.kot, icon: <RestaurantRoundedIcon sx={{ fontSize: 24, color: '#C2410C' }} />, bg: '#FFEDD5', border: '#FED7AA' },
+          { label: 'BOT (Drinks) Changes', value: totals.bot, icon: <LocalBarRoundedIcon sx={{ fontSize: 24, color: '#6D28D9' }} />, bg: '#EDE9FE', border: '#DDD6FE' }
+        ]
+      : [])
   ];
 
   return (
@@ -291,10 +347,10 @@ export default function ModifiedKotReport() {
             </Box>
             <Box>
               <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: -0.5, color: '#FFFFFF' }}>
-                Modified KOT Report
+                Modified Orders Report
               </Typography>
               <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.92)', mt: 0.3, fontWeight: 500 }}>
-                Every KOT edit and cancel — who did it, what changed and the remark
+                {hasBot ? 'Every KOT and BOT edit and cancel' : 'Every order edit and cancel'} — who did it, what changed and the remark
               </Typography>
             </Box>
           </Stack>
@@ -340,7 +396,7 @@ export default function ModifiedKotReport() {
       {/* Metric Cards */}
       <Grid container spacing={2.5} sx={{ mb: 3 }}>
         {statCards.map((c) => (
-          <Grid size={{ xs: 12, sm: 4 }} key={c.label}>
+          <Grid size={{ xs: 12, sm: 4, lg: hasBot ? 2.4 : 4 }} key={c.label}>
             <Box sx={{ p: 2.5, bgcolor: '#fff', borderRadius: '16px', border: `1px solid ${c.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <Box>
                 <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600 }}>
@@ -375,6 +431,30 @@ export default function ModifiedKotReport() {
               <TextField fullWidth size="small" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} InputLabelProps={{ shrink: true }} sx={fieldSx} />
             </Stack>
           </Grid>
+          {hasBot && (
+            <Grid size={{ xs: 12, sm: 6, md: 2 }}>
+              <Stack spacing={0.75}>
+                <Typography variant="caption" sx={labelSx}>
+                  KOT / BOT
+                </Typography>
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  value={kindFilter}
+                  onChange={(e) => {
+                    setKindFilter(e.target.value);
+                    setPage(0);
+                  }}
+                  sx={fieldSx}
+                >
+                  <MenuItem value="all">All</MenuItem>
+                  <MenuItem value="KOT">KOT (Food)</MenuItem>
+                  <MenuItem value="BOT">BOT (Drinks)</MenuItem>
+                </TextField>
+              </Stack>
+            </Grid>
+          )}
           <Grid size={{ xs: 12, sm: 6, md: 2 }}>
             <Stack spacing={0.75}>
               <Typography variant="caption" sx={labelSx}>
@@ -417,8 +497,8 @@ export default function ModifiedKotReport() {
                 sx={fieldSx}
               >
                 <MenuItem value="all">All</MenuItem>
-                <MenuItem value="edit">KOT Edited</MenuItem>
-                <MenuItem value="cancel-kot">KOT Cancelled</MenuItem>
+                <MenuItem value="edit">Order Edited</MenuItem>
+                <MenuItem value="cancel-kot">Order Cancelled</MenuItem>
                 <MenuItem value="cancel-item">Item Cancelled</MenuItem>
               </TextField>
             </Stack>
@@ -456,7 +536,7 @@ export default function ModifiedKotReport() {
               <TextField
                 fullWidth
                 size="small"
-                placeholder="KOT no, table, user, change…"
+                placeholder={hasBot ? 'Order, KOT / BOT no, table, user, change…' : 'Order no, table, user, change…'}
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value);
@@ -500,7 +580,7 @@ export default function ModifiedKotReport() {
             <TableHead>
               <TableRow sx={{ '& th': { bgcolor: '#FAF8F6', color: '#475569', fontWeight: 700, fontSize: '0.8rem', py: 1.5, whiteSpace: 'nowrap' } }}>
                 <TableCell>Edited At</TableCell>
-                <TableCell>KOT / Order No</TableCell>
+                <TableCell>{hasBot ? 'Order / KOT / BOT No' : 'Order No'}</TableCell>
                 <TableCell>Order / Table</TableCell>
                 <TableCell>Arrival / Depart</TableCell>
                 <TableCell>Edited By</TableCell>
@@ -514,7 +594,7 @@ export default function ModifiedKotReport() {
                   <TableCell colSpan={7} align="center" sx={{ py: 8 }}>
                     <CircularProgress size={36} sx={{ color: BRAND }} />
                     <Typography variant="body2" sx={{ mt: 1.5, color: '#64748B', fontWeight: 500 }}>
-                      Loading modified KOTs...
+                      Loading modified orders...
                     </Typography>
                   </TableCell>
                 </TableRow>
@@ -523,7 +603,7 @@ export default function ModifiedKotReport() {
                   <TableCell colSpan={7} align="center" sx={{ py: 8 }}>
                     <EditNoteRoundedIcon sx={{ fontSize: 44, color: '#CBD5E1', mb: 1 }} />
                     <Typography variant="subtitle1" sx={{ fontWeight: 600, color: '#475569' }}>
-                      No modified KOTs found
+                      No modified orders found
                     </Typography>
                     <Typography variant="body2" sx={{ color: '#94A3B8' }}>
                       Try adjusting the date range or filters.
@@ -543,7 +623,19 @@ export default function ModifiedKotReport() {
                           {p.date}
                         </Typography>
                       </TableCell>
-                      <TableCell sx={{ color: BRAND, fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>{r.orderNo || '—'}</TableCell>
+                      <TableCell sx={{ color: BRAND, fontWeight: 700, fontFamily: 'monospace', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
+                        {/* Order number hidden when a KOT/BOT ticket number is on the row
+                            (2026-12-08): with numbered tickets only the KOT number is shown. */}
+                        {!ticketsOf(r).length && (r.orderNo || '—')}
+                        {hasBot &&
+                          ticketsOf(r).map((no) => (
+                            <Box key={no} sx={{ mt: 0.5 }}>
+                              <Box component="span" sx={{ px: 0.6, py: 0.1, borderRadius: 1, fontSize: '0.72rem', ...KIND_STYLE[no.slice(0, 3)] }}>
+                                {no}
+                              </Box>
+                            </Box>
+                          ))}
+                      </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap' }}>
                         <Typography variant="body2" sx={{ fontWeight: 600, color: '#1E293B' }}>
                           {orderTypeLabel(r.channel || r.orderType)}
@@ -570,7 +662,7 @@ export default function ModifiedKotReport() {
                       </TableCell>
                       <TableCell sx={{ whiteSpace: 'nowrap', fontWeight: 600, color: '#334155' }}>{r.editedBy || '—'}</TableCell>
                       <TableCell sx={{ minWidth: 300, color: '#334155', fontSize: '0.82rem' }}>
-                        <ChangesCell summary={r.whatChanged} />
+                        <ChangesCell summary={r.whatChanged} parts={hasBot ? r.parts : undefined} />
                       </TableCell>
                       <TableCell sx={{ minWidth: 160, color: '#475569' }}>{r.remarks || '—'}</TableCell>
                     </TableRow>

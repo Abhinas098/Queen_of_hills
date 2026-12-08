@@ -108,6 +108,10 @@ const INITIAL = {
   allItemSalesReportEnabled: false,
   compactKotEnabled: false,
   compactKotDaySerialEnabled: false,
+  botEnabled: false,
+  qrOrderingEnabled: false,
+  billVerifyEnabled: false,
+  separateBarBillEnabled: false,
   birthdayOfferEnabled: false,
   onlineOrdersEnabled: false,
   happyHourEnabled: false,
@@ -321,6 +325,10 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
         allItemSalesReportEnabled: form.allItemSalesReportEnabled,
         compactKotEnabled: form.compactKotEnabled,
         compactKotDaySerialEnabled: form.compactKotDaySerialEnabled,
+        botEnabled: form.botEnabled,
+        qrOrderingEnabled: form.qrOrderingEnabled,
+        billVerifyEnabled: form.billVerifyEnabled,
+        separateBarBillEnabled: form.separateBarBillEnabled,
         birthdayOfferEnabled: form.birthdayOfferEnabled,
         onlineOrdersEnabled: form.onlineOrdersEnabled,
         happyHourEnabled: form.happyHourEnabled,
@@ -349,7 +357,7 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
           otherServicesPrefix: form.otherServicesPrefix.trim() || 'SVC',
           bookingPrefix: form.bookingPrefix.trim() || 'BK',
           banquetPrefix: form.banquetPrefix.trim() || 'BQT',
-          fyFormat: form.fyFormat === 'short' ? 'short' : 'full',
+          fyFormat: form.fyFormat === 'short' ? 'short' : form.fyFormat === 'none' ? 'none' : 'full',
           separateBarBillSequence: form.separateBarBillSequence,
           barBillPrefix: form.barBillPrefix.trim() || 'BAR',
         },
@@ -805,6 +813,34 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
             </Grid>
             <Grid item xs={12} sm={6}>
               <FormControlLabel
+                control={<Switch name="botEnabled" checked={form.botEnabled} onChange={handleChange} size="small" />}
+                label={<Typography variant="caption" fontWeight={600}>BOT (drinks get their own numbered Bar Order Ticket and register)</Typography>}
+                labelPlacement="end"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormControlLabel
+                control={<Switch name="qrOrderingEnabled" checked={form.qrOrderingEnabled} onChange={handleChange} size="small" />}
+                label={<Typography variant="caption" fontWeight={600}>QR &amp; NFC Ordering (customers order from their table on their own phone)</Typography>}
+                labelPlacement="end"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormControlLabel
+                control={<Switch name="separateBarBillEnabled" checked={form.separateBarBillEnabled} onChange={handleChange} size="small" />}
+                label={<Typography variant="caption" fontWeight={600}>Separate Bar Bill (food and liquor on one table are billed separately)</Typography>}
+                labelPlacement="end"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormControlLabel
+                control={<Switch name="billVerifyEnabled" checked={form.billVerifyEnabled} onChange={handleChange} size="small" />}
+                label={<Typography variant="caption" fontWeight={600}>Verify Bill (company admin can clear a bill from the Billing Register)</Typography>}
+                labelPlacement="end"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormControlLabel
                 control={<Switch name="barItemsHiddenFromKdsEnabled" checked={form.barItemsHiddenFromKdsEnabled} onChange={handleChange} size="small" />}
                 label={<Typography variant="caption" fontWeight={600}>No Bar Items on KDS (the Kitchen screen leaves out bar-category items)</Typography>}
                 labelPlacement="end"
@@ -956,7 +992,7 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
             <Grid item xs={12} sm={6}>
               <FormControlLabel
                 control={<Switch name="modifiedKotReportEnabled" checked={form.modifiedKotReportEnabled} onChange={handleChange} size="small" />}
-                label={<Typography variant="caption" fontWeight={600}>Modified KOT Report (Show the Modified KOT Report under Restaurant Report)</Typography>}
+                label={<Typography variant="caption" fontWeight={600}>Modified Orders Report (Show the Modified Orders Report under Restaurant Report)</Typography>}
                 labelPlacement="end"
               />
             </Grid>
@@ -1106,9 +1142,10 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
                 {/* Normalized inline, matching EditCompanyDialog.jsx's defensive fix — see
                     brain.md §28.13 — so this can never render a blank Select regardless of
                     render timing. */}
-                <Select fullWidth size="small" name="fyFormat" value={form.fyFormat === 'short' ? 'short' : 'full'} onChange={handleChange}>
+                <Select fullWidth size="small" name="fyFormat" value={form.fyFormat === 'short' ? 'short' : form.fyFormat === 'none' ? 'none' : 'full'} onChange={handleChange}>
                   <MenuItem value="full">Full — 26-27</MenuItem>
                   <MenuItem value="short">Short — 26</MenuItem>
+                  <MenuItem value="none">None</MenuItem>
                 </Select>
               </Stack>
             </Grid>

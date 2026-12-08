@@ -48,6 +48,8 @@ import {
   fetchRestaurantData,
   updateRestaurantStaffMember
 } from '../../store/slices/restaurant';
+import useAuth from '../../hooks/useAuth';
+import AssignPicker from '../../ui-component/AssignPicker';
 
 const GRADIENT = 'linear-gradient(135deg, #DE5A3D 0%, #D44E31 100%)';
 const BRAND = '#DE5A3D';
@@ -158,7 +160,9 @@ export default function Staff() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
   const dispatch = useDispatch();
-  const { staffMembers, mutating, loading, designations } = useSelector((state) => state.restaurant);
+  const { staffMembers, mutating, loading, designations, tables } = useSelector((state) => state.restaurant);
+  const { modules } = useAuth();
+  const hasTables = !modules?.length || modules.includes('restaurant');
 
   const [selectedRole, setSelectedRole] = useState('All Departments');
   const [searchTerm, setSearchTerm] = useState('');
@@ -239,6 +243,16 @@ export default function Staff() {
     return [...builtIns, ...custom];
   }, [designations]);
 
+  // Tables a waiter can look after, grouped by area.
+  const tableOptions = useMemo(
+    () =>
+      [...(tables || [])]
+        .sort((a, b) => String(a.area).localeCompare(String(b.area)) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true }))
+        .map((table) => ({ id: table.id, name: table.name, group: table.area })),
+    [tables]
+  );
+  const tablesOf = (staffId) => (tables || []).filter((table) => table.assignedWaiters?.some((waiter) => waiter.id === staffId)).map((table) => table.id);
+
   const handleOpenAddDialog = async () => {
     setAddFieldErrors({});
     setStaffForm(getInitialFormState());
@@ -283,7 +297,8 @@ export default function Staff() {
           role: normalizeRole(staffForm.role),
           status: 'available',
           phoneNumber,
-          department
+          department,
+          ...(normalizeRole(staffForm.role) === 'waiter' && staffForm.tableIds && { tableIds: staffForm.tableIds })
         })
       ).unwrap();
 
@@ -329,6 +344,8 @@ export default function Staff() {
     if (staffEditForm.password) {
       payload.password = staffEditForm.password;
     }
+    // Sent only when the tables were changed here, so saving a profile never undoes an assignment.
+    if (staffEditForm.tableIds) payload.tableIds = staffEditForm.tableIds;
 
     try {
       await dispatch(updateRestaurantStaffMember({ id: selectedStaff.id, payload })).unwrap();
@@ -1314,6 +1331,19 @@ export default function Staff() {
                 />
               </Stack>
             </Grid>
+            {hasTables && normalizeRole(staffForm.role) === 'waiter' ? (
+              <Grid size={12}>
+                <AssignPicker
+                  grouped
+                  label="Tables (optional)"
+                  placeholder={tableOptions.length ? 'Choose tables' : 'No tables created yet'}
+                  helperText="This waiter gets the alerts of these tables."
+                  options={tableOptions}
+                  value={staffForm.tableIds || []}
+                  onChange={(ids) => setStaffForm((p) => ({ ...p, tableIds: ids }))}
+                />
+              </Grid>
+            ) : null}
           </Grid>
         </DialogContent>
 
@@ -1608,6 +1638,19 @@ export default function Staff() {
                 />
               </Stack>
             </Grid>
+            {hasTables && normalizeRole(staffEditForm.role) === 'waiter' ? (
+              <Grid size={12}>
+                <AssignPicker
+                  grouped
+                  label="Tables (optional)"
+                  placeholder={tableOptions.length ? 'Choose tables' : 'No tables created yet'}
+                  helperText="This waiter gets the alerts of these tables."
+                  options={tableOptions}
+                  value={staffEditForm.tableIds || tablesOf(selectedStaff?.id)}
+                  onChange={(ids) => setStaffEditForm((p) => ({ ...p, tableIds: ids }))}
+                />
+              </Grid>
+            ) : null}
           </Grid>
         </DialogContent>
 

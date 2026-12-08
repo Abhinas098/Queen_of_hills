@@ -53,8 +53,8 @@ void main() {
     final lines = t.split('\n');
     expect(lines.every((l) => l.length <= 42), isTrue, reason: '42 columns = one 80 mm roll');
     expect(t, contains('SOFTYNEX'));
-    expect(t, contains('GSTIN - 19ABC'));
-    expect(t, contains('PAYMENT RECEIPT'));
+    expect(t, contains('GSTIN: 19ABC'));
+    expect(t, isNot(contains('PAYMENT RECEIPT')));
     expect(t, contains('PAYMENT: SPLIT'));
     expect(t, contains(RegExp(r'CASH\s+Rs\.200\.00')));
     expect(t, contains(RegExp(r'UPI\s+Rs\.568\.00')));

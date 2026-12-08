@@ -100,6 +100,59 @@ Future<Map<String, dynamic>> _ticket(WidgetRef ref, RestaurantTable? table, Rest
   );
 }
 
+/// KOT / BOT (Tenant.botEnabled): the server splits the order into its food ticket and its bar ticket
+/// and numbers them; each is printed as its own slip, food first (web tables/ticketPrint.js). Null =
+/// the switch is off or the tickets could not be had: the plain KOT is printed, so the kitchen is never
+/// held up. [only] limits a copy to those lines.
+Future<List<Map<String, dynamic>>?> _ticketSlips(
+    WidgetRef ref, RestaurantOrder order, Map<String, dynamic> base,
+    {required bool reprint, List<ReceiptItem>? only}) async {
+  if (ref.read(currentUserProvider)?.printConfig['botEnabled'] != true || order.id.isEmpty) return null;
+  try {
+    final tickets = await ref.read(restaurantRepoProvider).printTickets(order.id, reprint: reprint);
+    tickets.sort((a, b) => (b['kind'] == 'KOT' ? 1 : 0) - (a['kind'] == 'KOT' ? 1 : 0));
+    final byId = {for (final i in receiptItemsForOrder(ref, order)) i.itemId: i};
+    final wanted = reprint && only != null ? {for (final i in only) i.itemId} : null;
+    final slips = <Map<String, dynamic>>[];
+    for (final ticket in tickets) {
+      final lines = <ReceiptItem>[];
+      for (final raw in (ticket['items'] as List? ?? const [])) {
+        final line = Map<String, dynamic>.from(raw as Map);
+        final quantity = (line['liveQuantity'] as num?) ?? 0;
+        final id = (line['itemId'] ?? '').toString();
+        if (quantity <= 0 || (wanted != null && !wanted.contains(id))) continue;
+        final known = byId[id];
+        lines.add(ReceiptItem(
+          name: (line['name'] ?? '').toString(),
+          shortName: (line['shortName'] ?? '').toString(),
+          selectedUom: (line['selectedUom'] ?? '').toString(),
+          rateLabel: (line['rateLabel'] ?? '').toString(),
+          quantity: quantity.toDouble(),
+          price: 0,
+          note: (line['notes'] ?? '').toString(),
+          itemId: id,
+          stationId: known?.stationId ?? '',
+          stationName: known?.stationName ?? '',
+          stationPrinter: known?.stationPrinter ?? '',
+        ));
+      }
+      if (lines.isEmpty) continue;
+      final prints = ticket['prints'] as List? ?? const [];
+      final again = prints.isNotEmpty && (prints.last as Map)['kind'] == 'reprint';
+      slips.add({
+        ...base,
+        'items': [for (final i in lines) i.toJson()],
+        'ticketKind': (ticket['kind'] ?? 'KOT').toString(),
+        'ticketNo': (ticket['ticketNo'] ?? '').toString(),
+        'receiptType': again ? 'latest-kot' : 'kot',
+      }..remove('stationItems'));
+    }
+    return slips.isEmpty ? null : slips;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Web `resolveKotRound`: true from the second KOT of a table's sitting on.
 bool isRunningKot(List<RestaurantOrder> tableOrders, RestaurantOrder order) {
   final rounds = [
@@ -147,7 +200,13 @@ Future<void> printKotForOrder(
           ? onlyStationItems
           : (combos ? receiptItemsForOrder(ref, order, splitByStation: true) : null),
       tableOrders: await _roundsFor(ref, table, order));
+  final slips = await _ticketSlips(ref, order, ticket, reprint: reprint, only: onlyItems);
   if (!context.mounted) return;
+  if (slips != null) {
+    await printReceiptsWithFeedback(context, ref, slips,
+        okMessage: slips.map((s) => s['ticketKind']).toSet().join(' and ') + (reprint ? ' re-printed' : ' sent to printer'));
+    return;
+  }
   await printReceiptWithFeedback(context, ref, ticket, okMessage: reprint ? 'KOT re-printed' : 'KOT sent to printer');
 }
 
@@ -164,10 +223,11 @@ Future<void> printKotsForOrders(
   for (final order in orders) {
     final items = receiptItemsForOrder(ref, order);
     if (items.isEmpty) continue;
-    tickets.add(await _ticket(ref, table, order, items,
+    final ticket = await _ticket(ref, table, order, items,
         reprint: true,
         stationItems: combos ? receiptItemsForOrder(ref, order, splitByStation: true) : null,
-        tableOrders: rounds));
+        tableOrders: rounds);
+    tickets.addAll(await _ticketSlips(ref, order, ticket, reprint: true) ?? [ticket]);
   }
   if (!context.mounted) return;
   if (tickets.isEmpty) {

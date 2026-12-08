@@ -9615,16 +9615,26 @@ front of the prefix — after seeing real output the user asked for it dropped e
 trailing `{reservationId}` to be replaced by just the plain running sequence, to match
 `{prefix}/{FY}/{seq}` exactly like every other document type. See §28.8 for the current format.
 
-**`numberingConfig.fyFormat`** (`"full"` default | `"short"`) — one setting shared by **all 5**
+**`numberingConfig.fyFormat`** (`"full"` default | `"short"` | `"none"`) — one setting shared by **all 5**
 document types (restaurant, hotel, other services, booking, banquet), not configurable per type,
-so a company's own paperwork stays internally consistent. `"full"` → `26-27`, `"short"` → `26`.
+so a company's own paperwork stays internally consistent. `"full"` → `26-27`, `"short"` → `26`,
+`"none"` (2026-12-08) → no year segment at all (`SO/001`): numbers are `{prefix}/{seq}` off a
+timeless counter with no year suffix (`bill`, `barbill`, `htl`, `htlsvc`, `bkg`, `bqbill`;
+KOT/BOT `kotdoc_none`/`botdoc_none`), so the plain serial runs across years instead of restarting
+at 001 every April. Existing full/short numbers keep their year-keyed counters — the counter a
+number came from is always derivable from the number itself (Bill Verify renumbering relies on
+this, §258).
 Shared helper `server/utils/documentNumbering.js`'s `buildFyLabel(fyStart, fyFormat)` is the single
 place this string gets built for the 4 server-side generators (`posController.getNextBillNo`,
 `hotelBillingController.nextHotelBillNo` + `settleWalkInBill`, `hotelMasterController.
 nextBookingNo`) — deliberately extracted (unlike the FY-*start* math, which stays duplicated per
 generator per existing convention) because the label-building logic now has real conditional
 behavior, and it must produce byte-identical output to whatever `EditCompanyDialog.jsx` shows in
-its own preview text.
+its own preview text. The same file's `joinDocNo(prefix, fyLabel, seq)` (drops the FY segment
+entirely for `"none"` — never a doubled slash) and `fyCounterId(base, fyStart, fyFormat)` are used
+by every generator including KOT/BOT tickets (`utils/ticketDocuments.js`) and by Bill Verify's
+`closeNumberGaps.js`; `superAdminController`'s numbering preview/set-next respects `"none"` the
+same way. `receiptNoteController`'s own `{seq}-{fy}` format does not follow `fyFormat` (unchanged).
 
 **Banquet's default was a deliberate, confirmed backward-compatibility tradeoff.** Banquet's
 invoice number was *already* short-format only before `fyFormat` existed (never had "-27").
@@ -23619,3 +23629,217 @@ A button in the Floor Operations header (`components/TableZoomButton.jsx`) sets 
 ## 256. All / Error & Pub filter in company features (2026-12-05)
 
 `EditCompanyDialog.jsx` Feature Configuration: All shows every switch, Error & Pub only those in `ERROR_FEATURES`. View only. A new switch must be added to that list to appear under Error.
+
+## 257. Separate KOT and BOT (2026-12-05)
+
+`Tenant.botEnabled` (default false, in `printConfig`). Models `OrderTicket` and `TicketSetting` (beverage categories); numbers are atomic `BillSequence` counters per kind and financial year (`KOT/26-27/00001`, `BOT/26-27/00001`). `utils/ticketDocuments.js` is one reconcile: what an order (or an unsaved cart, keyed by `draftKey` / `Order.ticketDraftKey`) holds is compared with what its tickets say; extra quantity makes new tickets, missing quantity is marked cancelled on them. Every path that changes order lines must call `syncOrderTicketsQuietly` (kitchen, order, pos checkout, online orders, QR accept). Routing: `MenuItem.orderRoute` wins, then `isLiquor`, then beverage categories; combos expand into parts. API `/api/v1/tickets` (`ticketRoutes.js`). Client: `tables/ticketPrint.js`, `BillReceiptDialog` prop `ticketSource`, `report/TicketRegister.jsx` (`/report/kot-tickets`; the BOT Register moved, see §262), `MenuOrderingFields.jsx`. Drink lines are marked `bot` on `KitchenTicket` and hidden from the kitchen screen. Slip stamps read `KOT COPY` / `BOT COPY`; the Print Agent has a stamp picture only for KOT, so BOT prints text (`printing/htmlBlocks.js`). The Flutter print port was not updated.
+
+**Addendum, 2026-12-08 — ticket numbers are per-table, like order numbers.** New KOT/BOT numbers are `KOT-{tableCode}/001` / `BOT-{tableCode}/001` (same shape and 3-digit pad as `ORD-{tableCode}/001`), off per-table per-kind counters (`kotdoc_{code}` / `botdoc_{code}`, segment from `Order.tableCode`, then room number, then `ORD` for table-less carts) — the table is therefore inside the number itself and a duplicate cannot be drawn. This supersedes the per-kind FY counters above for new tickets; tickets already drawn keep their `KOT/26-27/00001` numbers, and Bill Verify renumbering (`closeNumberGaps.js`) derives either format's counter from the number (per-table head → `kotdoc_{code}` pad 3; FY head → `kotdoc_{fy}` pad 5). The compact-KOT day serial (`kotNumberController`, cross-table daily count for non-ticketed compact slips) is unchanged. **Printed documents show only their own number** (same date, client requirement): the `Order No` meta row on restaurant bills and KOT/BOT slips (thermal, section bill, A4, `BillReceiptDialog` preview, Print Agent blocks and the Flutter port — fixtures regenerated) is commented out entirely (later same-day instruction superseded the fallback: order number shows nowhere next to a KOT/BOT/bill number — KOT Register chip, Modified KOT Report when ticket chips are present, Void/NC report Order No columns and the mobile mirrors are commented out too; search by order number still works). Order numbers are **not** renumbered when a bill is verified: they are operational IDs already on kitchen paper slips and key the `kotref_`/`transferno_` counters, so reordering live orders would mismatch the paper trail for no display benefit now that they are hidden. The separate-bar-bill audit entries (`utils/barBill.js`) no longer embed order numbers (`Drinks moved to a separate bar bill`), and Bill Verify strips the old phrasing from kept orders' audit text; audit responses (`ticketRegister`, KOT/NC report rows in `reportController`) and the web `EditLogDialog` also sanitize both phrasings at display time via `server/utils/auditText.js`, so records saved before the source fix never show an order number in audit either. Order-copy and cancel/transfer notice slips, and order pickers where the order number is the only identifier (Transfer/Edit/Cancel/Print-KOT legacy lists, POS order rounds), are unchanged.
+
+## 258. Bill Verify: permanent deletion (2026-12-05)
+
+`Tenant.billVerifyEnabled` (default false). All Billing Register (renamed from Billing Register, 2026-12-07) button labelled **Verify** (a client requirement; do not rename), shown once in the page header after bills are ticked, not on each row (2026-12-07). Several bills are verified one at a time, each previewed again first because numbers move up, super admin only (`checkAccess` without a permission key). `GET /api/v1/pos/transactions/:id/verify-preview`, `POST .../verify` (body `confirmBillNo`; since §263 the dialog sends it, nobody types it). Removed with the bill: what is stored inside it (payments, `editLog`) and the records listed below. Not removed: `Notification` rows (own 30-day TTL), `QrServiceRequest`, stock movements, the verification log, anything already sent or exported. `utils/billVerify.js` deletes the bill, its closed unshared orders, kitchen tickets, KOT / BOT and their QR requests in one tenant transaction and writes `BillVerificationLog`. Refuses: e-invoice, room / hotel-settled, on-account ledger, printed unsettled, open order, and a LATER bill in the same series that has an e-invoice or room posting. Part receipts no longer block (2026-12-06: they are the bill's own settlement record and go with it). **Renumbering (2026-12-06, `utils/closeNumberGaps.js`):** after the delete, the bill numbers after it (same prefix and financial year), the KOT / BOT numbers after the deleted ones, and the counters (`bill_YY` / `barbill_YY`, `kotdoc_<fy>`, `botdoc_<fy>`) move up so the series has no hole; the copies of the bill number on Order, the customer ledger, QrReview and a table's already-drawn numbers are moved with them. A new place that stores a bill / KOT / BOT number must be added there. (A bill with bar-stock-linked drinks is NOT refused: the block was removed 2026-12-06 on the owner's say; stock movements stay, as listed above.) **A new record that points at an Order or PosTransaction must be handled here.**
+
+**Addendum, 2026-12-08 — hidden Verify reveal (client requirement).** Ticking bills never shows the header button. An admin must type the word `verify` on the keyboard, press Enter, then enter PIN **1234** in a dialog (`BillingRegister.jsx`: `typedBuffer` ref + `useEffect` keydown listener, `verifyRevealed`, `pinOpen`/`pinValue`, `confirmPin`). Wrong PIN keeps it hidden; the unlock lasts until the page unmounts. The listener is off until at least one verifiable bill is ticked, while the PIN dialog is open, and after reveal. **No exception of any kind** — Day-End-locked bills used to show Verify directly (2026-12-08 first pass) but the client rejected that, so it was removed the same day; `lockedThrough` is no longer read here. This one component backs All Billing Register, BTC Report, Event Report and OnAccount Report, so the gate covers every register that has Verify. Super-admin + `billVerifyEnabled` gate and the server check are unchanged; the PIN is only a UI secret, not an authorisation layer. There is no client-side audit view of verification (`BillVerificationLog` is server-side only). **Terms notice:** removed on the user's instruction (2026-12-08); neither the PIN dialog nor `VerifyBillDialog` carries a disclaimer now.
+
+**Addendum, 2026-12-08 (later) — PIN verifies directly; renumber cleanup.** No Verify button and no confirmation dialog (`VerifyBillDialog.jsx` deleted): a correct PIN (`confirmPin` in `BillingRegister.jsx`) verifies the ticked bills at once, one at a time, each silently re-previewed first for its fresh number and blockers; the outcome is a snackbar and the register reloads. **No `BillVerificationLog` is written any more** (client requirement: nothing may show that a bill was deleted; this supersedes "keeps the deleted number on purpose" in §269 — the model and its tenant registration remain, but nothing reads or writes it). In the same transaction the deleted bill's QR reviews (matched by bill number, deleted before renumbering moves a later bill onto that number) and its never-generated e-invoice attempts go with it. Renumbering (`utils/closeNumberGaps.js`) also rewrites the old bill number inside a moved bill's and its orders' `editLog` audit text (summary/remark), and moves the bill-number copy on a later bill's never-generated `EinvoiceRecord`; `renumberBlockers` now also refuses when a later bill has a generated/cancelled `EinvoiceRecord` or a `HotelTransaction` reference, mirroring `accountingBlockers`. Still refused: a generated/cancelled e-invoice, a hotel room account, and an on-account ledger entry (the balance chain cannot be erased safely). Order numbers (`orderNo`, a per-table series) are not renumbered.
+
+## 259. Several restaurants for one admin (2026-12-05)
+
+Admin DB model `admin/adminAccountModel.js` links one admin user per restaurant; managed at `/admin/restaurant-admins` (`superAdminRoutes` `/admin-accounts`). The company admin lists and switches from the profile menu (`MyRestaurants.jsx`, `utils/linkedRestaurants.js`, `myRestaurantsController.js`); switching issues a new token and retires the old one. `middlewares/auth.js` now rejects (401) a token whose `tenantId` differs from the resolved tenant.
+
+## 260. Table QR and NFC ordering (2026-12-05)
+
+`Tenant.qrOrderingEnabled` (default false), multi-tenant only. Models `TableLink` (kind qr | nfc, secret token), `QrSetting`, `QrOrder`. Public API `/api/v1/public/qr/:tenantKey/:token` (`middlewares/qrPublic.js`, no login, `X-Device-Key` header, which CORS must allow); staff API `/api/v1/qr-ordering` with permission keys `qr-orders` and `qr-ordering`. Pricing is server side (`utils/qrOrderCore.js`). A request is not an order: acceptance (`qrOrderController.acceptRequest`) creates a normal `Order` and `KitchenTicket`, so billing, KOT / BOT and reports need nothing special. Add-ons are `MenuItem.addOnItems`, ordered as their own lines. UPI is the tenant's static UPI ID with a typed reference, never auto-confirmed. Customer site `views/dine/` at `/dine/:tenant/:token` (`routes/DineRoutes.jsx`); admin `views/restaurant/qr/`; alert `layout/MainLayout/QrOrderAlert.jsx`. Web NFC writing works only in Chrome on Android over HTTPS.
+
+## 261. POS layout below desktop width, Bakery report removed (2026-12-05)
+
+The POS panels (take-away route and the table order window) scroll inside, so below `lg` each needs an explicit `vh` height; `height: auto` collapses them. The table order window body scrolls there. `MenuList` wraps the category pills under the search box on phones; the `OrderPanel` cart row wraps its controls below a long name. `formatCurrency` already prints `Rs`, so add no `₹` before it. Unknown routes redirect to `/`. The Bakery Sales Report (menu, route, preset) is removed; the shared category-sale API is unchanged.
+
+## 262. BOT Register as a report, "New Order" wording, customer page redesign, Host mode (2026-12-06)
+
+BOT Register is `report/BotRegister.jsx` at `/report/bot-register` (permission `restaurant-report`, flag `botEnabled`), a copy of `KotRegister.jsx` fed by `GET /api/v1/tickets/bot-register` (`getBotRegister`: one row per BOT, amount = live drink quantity x order unit price, so an unsaved cart ticket shows 0). It also holds Mark Ready / Served, reprint, print history and drink categories; shared pieces are in `report/ticketShared.jsx`. The old `/bot-register` sidebar page is gone. KOT Register is unchanged.
+
+Table cards and Table Ops say **New Order**. With `botEnabled` the order screen says "Order" where it said "KOT" (`OrderPanel.jsx` `ticketWord` / `ticketPrintLabel`, `TableOperationsMenuDialog.jsx`). Inner Edit / Cancel / Transfer KOT dialog headings and the Flutter app keep the old wording.
+
+Customer site: own scoped theme `views/dine/dineTheme.js` (accent = `restaurant.color` from `branding.primaryColor`), components `DineHeader`, `DineMenu`, `DineItemSheet`, `DineCartSheet`, `DineOrders`. **Host mode** (`hostMode.js`, `DineHostMode.jsx`) hides every price and the table bill on one phone: PIN to exit, `?guest=1` invite link, lapses after 12 hours. It is client-side presentation only; the public API still returns prices, and a guest who scans the printed table code directly sees them.
+
+## 263. Separate food and bar bills, Food / Liquor Billing Registers (2026-12-06)
+
+`Tenant.separateBarBillEnabled` (default false, in `printConfig`, company switch **Separate Bar Bill**). Dine-in tables only. A line is "bar" when the menu item is `isLiquor`, its active Stock Group is VAT, or its category contains "bar" (`utils/barBill.js`); soft drinks stay on the food bill even though they print on the BOT. `POST /api/v1/pos/tables/:tableId/separate-bills` moves the drink lines of each mixed order into a new order `<orderNo>-BAR` (`Order.splitFrom`) and re-points KOT / BOT and kitchen tickets; every order left on the table keeps at least one kitchen ticket, because the table screen only bills orders that have one. `POST /pos/checkout` with `billPart` (`food` | `bar`) bills that part, stores `PosTransaction.billPart`, and returns `tableStillOpen` while the other part waits. A mixed table without `billPart` is refused (so the Flutter app cannot bill it), as is split bill. NC and White Bill are not divided. Reserved bill numbers are tied to the part (`RestaurantTable.reservedBillPart`, `billDraft.billPart`). Client: `BillPartDialog`, the bill gate in `RestaurantTablesPOSModule.jsx`. **2026-12-06:** the gate always offers both bills when both parts exist; `RestaurantTable.billDraft.parts` = `{ food, bar }` keeps each part's own printed snapshot / drawn number (written by `markTableBillPrinted` and `setTableReservedBillNo`, the paid part is dropped by checkout), so printing one bill never wipes the other and a reopen reuses its number. **2026-12-08 numbering fix:** when only the bar part is left (food bill already paid), the gate keeps `part='bar'` even if the bar bill was never printed — otherwise the whole-bill flow drew the dining table's drinks off the restaurant series instead of the bar series (`separateBarBillSequence`). A lone food part keeps the old whole-bill flow (restaurant series either way). Same fix in the Flutter app's `chooseBillPart` (`bill_part.dart`). KOT / BOT print as separate jobs (`separateJobsDoc` in `tables/utils.js`); Print KOT lists numbered KOT / BOT cards (`PrintKotDialog`, `ticketIds` on `POST /tickets/print`); `PrintCounter.assignments.bot` = bar printer for BOTs with no station printer. The customer status API folds a `-BAR` order back into its original.
+
+`/report/food-billing-register` and `/report/liquor-billing-register` (`report/KindBillingRegister.jsx`, permission `restaurant-report`) are read-only views of the Billing Register: `GET /reports/billing-register?billKind=food|bar` (`utils/billKind.js`). An older combined bill appears in both with its share; the two always add back to the bill. Pax is on each of the two part bills.
+
+## 264. Customer page: calls, notes, bill request, games, review; QR staff screens (2026-12-06)
+
+`QrServiceRequest` (types `waiter`, `bill`, `message`; one open waiter and bill call per table). Public `POST /api/v1/public/qr/:tenantKey/:token/service`; staff `GET /api/v1/qr-ordering/service/pending`, `POST /service/:id/done` (permission `qr-orders`), shown in `QrOrderAlert` and the QR Table Orders page. Web only, no mobile push. Games (`views/dine/games/`: Saanp Sidhi, Word Chest, Sliding Puzzle, Memory Match) run entirely in the browser and are offered while an order is waiting or cooking. After a phone's order is billed, `DineReview` shows the company's existing review link / review QR image (`reviewQrLink*`, `reviewQr*`); there is no separate AI review setting. Veg / Non-veg are two switches; menu items default to `dietaryType: veg`. QR Table Orders has status filters (Pending, Accepted, All and the rest), source, sort and search.
+
+## 265. Modified KOT Report renamed to Modified Orders Report, with KOT / BOT (2026-12-06)
+
+Name on screen only: the route `/report/modified-kot-report`, the API `GET /reports/modified-kot-report`, the switch `modifiedKotReportEnabled` and the file names `ModifiedKotReport.jsx` / `modifiedKotReportController.js` keep the old name (§203). Actions read Order Edited / Order Cancelled / Item Cancelled. With `botEnabled`, `utils/modifiedTickets.js` adds `parts[]` to each row (one per change: `text`, `kinds` KOT / BOT, `tickets`), found from the order's `OrderTicket` lines by item name (including drinks moved to a `-BAR` order, and combo parts), else from the menu item. Order-level changes (guests, waiter, table, notes) have no kind and show only under All. A printed cart discarded before it became an order has no `Order.editLog`, so it is read from its tickets and listed as "Unsaved order". The page adds a KOT / BOT filter, ticket numbers, two count cards and two Excel columns; with `botEnabled` off none of these exist. The item name is the link between edit log and ticket: an item renamed in the menu afterwards falls back to no kind if it has no ticket. The Flutter app still says Modified KOT Report.
+
+## 266. QR fixes, table games, Order Management board, KOT vs BOT registers (2026-12-06)
+
+Replaces parts of §257, §260-§265.
+
+**KOT / BOT (`botEnabled`).** Food belongs to KOT, bar items to BOT, each with its own number and value. `utils/ticketRegister.js` `ticketRows()` is the one place a ticket is valued: live quantity x order unit price (average when the same line sits twice at different prices), before tax and bill discount; a combo's price is shared among its parts by their menu prices; HO Advance is the bill's share. Used by the BOT Register, the KOT Register and `GET /api/v1/tickets/for-orders?orderIds=` (payment screen, Order Management). The KOT Register (`getKotRegister` without `status` / `kinds=1`) now lists one row per live KOT (`kotNo` = ticket number, `orderNo` underneath, date = ticket `sentAt`); an order with only drinks is not in it; an order with no ticket at all (taken before the switch) is still listed whole. Cancel Order Report and KOT vs Billing stay order-level. Billed amounts stay in the Billing Registers. Online orders printed straight to the printers (`onlineOrders/onlinePrint.js` `sendKots`) now print numbered KOT and BOT slips. `ProcessPaymentDialog` shows the numbers per item and a KOT / BOT History (`components/TicketHistory.jsx`); its paper has `p: 0` because the theme pads every dialog (white strip above dark headers).
+
+**Order Management** is a card board (`orders/OrderCard.jsx`): status colour, waiting time (marked after 25 min), KOT / BOT chips, items, amount, status select and next-step button. It follows live updates, warns of QR orders not yet accepted, and shows `Order.qrRequestNo`.
+
+**QR ordering.** `QrOrder.orderNo` and `Order.qrRequestNo` tie the two numbers. Accept also saves the guest on `Order.qrCustomerName` / `qrCustomerPhone`; `tables/qrGuest.js` `billGuest()` puts them into Make Bill unless staff entered details. `utils/qrInvoice.js` gives the customer the bill once it is made (`getStatus.invoices`, `views/dine/DineInvoice.jsx`). One Veg / Non-veg control beside the search box. Archived tables (`isActive: false`) get no links, codes or NFC. QR cards are drawn on canvas (`qr/qrCardImage.js`), several tables can be created, printed (4 per A4) and downloaded together (`qr/zipFiles.js`); the server ZIP route is gone. The "Bill requested" alert has Make Bill (needs `restaurant-billing-settlement`), which opens `/table` with `state.makeBillTableId`.
+
+**Games** (replaces Saanp Sidhi). Ludo, Dots & Boxes, Tic Tac Toe are played between phones, same or different tables: model `QrGameRoom` (3 h TTL), pure rules `utils/dineGameRules.js`, `controller/qrGameController.js`, `/api/v1/public/qr/:tenantKey/:token/games` (own rate limit, mounted before the public QR router). Phones poll with the room version; a computer player fills empty seats and plays for a phone silent for 45 s. Word Chest, Sliding Puzzle and Memory Match stay solo.
+
+**Removed / renamed.** KOT Ticket Register page removed (BOT Register and ticket APIs stay). Cancel KOT Report is now Cancel Order Report (route unchanged) with KOT / BOT column and filter.
+
+The Flutter app is not updated for any of this.
+
+### 266 addendum: payment choice and the guest bill (2026-12-06)
+
+- `QrServiceRequest.payBy` (cash/card/upi) is asked when a guest asks for the bill; shown on the alert, QR Orders and Process Payment (`GET /qr-ordering/payment-note`). It never pre-selects or settles anything.
+- The guest bill uses the restaurant receipt template: `utils/qrInvoice.js` (Billing Register shaped row) -> `report/billReceiptConfig.js` -> `buildReceiptDoc`. A new bill field must be added to qrInvoice.js too.
+- Customer-typed QR text drops `<>` (receipt HTML is not escaped).
+
+
+### 266 addendum 2: table visits, shared table, host mode, dish choices (2026-12-06)
+
+- `QrSitting` (required in `config/tenantDb.js`) is one visit at a table; `utils/qrSitting.js` `currentSitting` / `sittingFor` decide it. It ends when its orders are all closed and none waits (30 min idle if never ordered). `QrOrder.sitting` links orders. Public status returns the visit's orders, calls, bill and invoices to every phone of the visit, not by device; cancel stays with the ordering phone. Anyone with the table link sees the current visit. This replaces the per-device order list of §264/§266.
+- Host mode is enforced on the server (`POST /host`, `/host/unlock`): hidden phones get no prices or invoices. This replaces the browser-only Host mode of §262.
+- Dish choices: `MenuItem.qrModifiers`, defaults in `utils/qrModifiers.js`, switch `QrSetting.standardModifiers`. Free; they travel in the order item note so KOT / BOT print them. A paid choice must be an add-on instead.
+- Any new price field in the public status or menu-after-order response must be stripped for host-hidden phones in `qrPublicController.js` `getStatus`.
+
+## 267. Cross-module touch points of §257-§266 (2026-12-06)
+
+Use this with the grep rule when changing any of these.
+
+| Change in | Also check |
+|---|---|
+| Order lines (send, edit, cancel, transfer) | `kitchenController`, `orderController`, `posController`, `onlineOrderController`, `integrations/dyno/dynoKitchen.js`, QR accept: ticket sync, and `markDrinkLines` for the kitchen screen |
+| Kitchen ticket status | `followOnFoodTickets` carries ready / served to the KOT, never the BOT |
+| Menu item fields | `menuController` drops `orderRoute` without `botEnabled`, and `addOnItems` / `qrModifiers` without `qrOrderingEnabled`; `Menu.jsx`, `MenuOrderingFields.jsx` |
+| Ticket slip printing | `ticketSource={{ orderIds }}` on `BillReceiptDialog` (`PrintKotDialog`, `OnlineKotDialog`, `RoomServicePendingPanel`); `printing/printPlan.js` titles the job with `ticketKind` |
+| Public QR API | CORS must allow `X-Device-Key` (`app.js`); games router is mounted before the QR router |
+| Live screen refresh | `app.js` `liveChangeNotifier` covers `/tickets` and `/qr-ordering/orders` |
+| Permissions | `qr-orders`, `qr-ordering` in `accessControlCatalog.js`, hidden in `AccessControl.jsx` without the switch |
+| Restaurant switching | `JWTContext.jsx` restarts other tabs when the stored token's tenant changes; platform page in `superAdminMenu.js` |
+
+Kitchen screen ticket numbers (`<table>/0001`) now come from a `BillSequence` counter `kdsno_<tableCode>`, seeded once from existing tickets (all tenants, no switch).
+
+`formatCurrency` already writes `Rs`; the extra `₹` was removed from the menu cards and the Edit / Cancel / Print KOT dialogs (all tenants).
+
+**Not in the Flutter app:** BOT slips and registers, QR orders and service calls, separate bar bill, restaurant switching, Verify, Order Management board, dish choices, "Order" wording, Modified Orders Report name.
+
+### 267 addendum: sizes on the customer page (2026-12-06)
+
+QR ordering does not offer the plain price of an item that has rate options when it is a bar item (`isLiquor` / "bar" category) or `hideNormalPriceWithRateOptionsEnabled` is on (`qrOrderCore.sellableItems`). The staff rate picker follows only the switch.
+
+---
+
+## 268. Restaurant GST and Day End, bill amount rule, live refresh, QR push, app 1.0.6 (2026-12-06)
+
+- **Restaurant GST reports:** same controller as the hotel's (`gstReportController`) with `restaurantScope`; web `/report/gst/*`, shown only with `gstRegistered`. Mapper changes affect both scopes. **2026-12-07:** the Hotel sidebar's GST Reports menu is commented out (`menu-items/hotelManagement.js`); the `/hotel/report/gst/*` routes and company-wide figures (Room, Banquet, Other Services) still exist but have no menu entry.
+- **Restaurant Day End:** `GET /api/v1/reports/day-end` (`restaurantDayEndController`), restaurant and bar only; collections come from `utils/restaurantCollections.js`, shared with the hotel Day End.
+- **Bill amount:** read a restaurant bill's final amount with `utils/billAmount.js`. A whole `totalPaid` already includes the round off.
+- **Live refresh:** client screens subscribe with `useLiveRefresh`; `utils/liveSignals.js` owns the stream. Topics `change` and `menu`. A new write route needs its path in `app.js`'s notifier. Flutter: `core/live/live_sync.dart`.
+- **QR push:** `utils/qrPush.js`, type `qr-order` (permission `qr-orders`, flag `qrOrderingEnabled`). Notification id `qr-<id>` so the "handled" update replaces the alert silently (Android channel `handled`). Accepting also sets the table's `waiterName` when empty.
+- **QR reviews:** `models/QrReview.js`, one per sitting and phone, accepted once the bill is made.
+- **App:** QR orders, Day End, GST summary, KOT/BOT slips (this replaces "the Flutter app supports none" for QR orders and BOT). Push needs `firebase.local.json` at build time.
+
+## 269. Speed, cache and bill-delete renumbering (2026-12-06)
+- **Cache (`server/utils/cacheStore.js`):** Redis (`REDIS_URL`, ioredis) with a memory LRU fallback. Cache only, never a queue or a store. Any Redis error is swallowed. Production needs its own Redis and `REDIS_URL`.
+- **Menu (`utils/menuCache.js`, `menuController.getMenuItems`):** key and ETag carry a version (count and newest `updatedAt` of the menu and its masters), so an edit shows at once with no invalidation. 304 when the browser already has the version. The client (`api/restaurant.js` `lastMenuEtag`, store `menuUnchanged`) skips normalising an unchanged menu. The store `menuItems` stays a full list because about 45 files read it.
+- **Make Bill:** `refreshRestaurantOperations` no longer waits for the menu; a stale catalog reloads in the background, at most once a minute.
+- **Reports:** `middlewares/microCache.js` (10 s, per tenant and query) on `/reports/dashboard-summary` and `/daily-sales`. `getPosSummary` is cached 30 s. `getStaffMembers` has no per-user query. Web no longer calls `/pos/summary`.
+- **Indexes:** `PosTransaction` partial indexes on `btcSettledAt` and `roomSettledAt` (built on deploy).
+- **Limits:** the API rate limit is per user (token tail, 300/min) plus a per-IP ceiling (`API_IP_CEILING`, 6000/min); the tenant pool is 15 (`TENANT_POOL_SIZE`).
+- **Passwords:** `utils/passwordHash.js` uses native `bcrypt` and falls back to `bcryptjs`. Same hash format.
+- **Heavy work:** `utils/heavyJobs.js` runs the Tally xlsx export two at a time, in process. BullMQ was not used, because it needs Redis as a job store and Redis is cache only.
+- **PWA:** `client/public/manifest.webmanifest`, `sw.js` (caches nothing, so no stale app after a deploy), registered in production only in `src/index.jsx`.
+- **Bill Verify delete renumbers** (`utils/closeNumberGaps.js`, called from `billVerify.executePlan`): later bills of the same series move up one (bill, `Order.billNo`, customer ledger rows, QR review, table reserved or draft numbers), and the `bill_YY` or `barbill_YY` counter goes back. KOT and BOT tickets move the same way (`kotdoc_` and `botdoc_` counters). A later bill with an e-invoice or a hotel room posting blocks the delete. The Bar series (`separateBarBillEnabled`) is separate from the restaurant series. Tally and GST read live bills, so they follow the new numbers. `BillVerificationLog` is no longer written (2026-12-08 addendum to §258 supersedes keeping it as the audit).
+
+## 270. Customer QR games: Food Quiz and Kitchen Rush
+Solo games in `client/src/views/dine/games/` (`FoodQuiz.jsx`, `KitchenRush.jsx`, logic in `foodGames.js`), registered in the SOLO map of `DineGames.jsx`. Client only; no API, tenant flag or billing effect.
+
+## 271. Verification fixes (2026-12-08)
+- **Verify e-invoice guard:** only an explicit `einvoiceStatus` of `generated`/`cancelled` or a real `EinvoiceRecord` blocks deletion. A legacy bill with no `einvoiceStatus` field was wrongly blocked by `undefined !== "none"`; fixed in `utils/billVerify.js`.
+- **CompanySelector:** the super-admin early return in `layout/MainLayout/Header/CompanySelector/index.jsx` sat above `useEffect`, so the hook was called conditionally. Moved below the effect and gated the fetch on `user.isSuperAdmin`. This was the repo's only ESLint error.
+- Local re-check: concurrent KOT/BOT draws, second round, register values, legacy Verify plan, and the public QR menu/quote/submit/status flow all pass. `docs/QUEEN_OF_HILLS_*.md` updated; no live database touched.
+
+## 272. Performance pass (2026-12-08)
+Report with measurements: `.claude/session-notes/2026-12-08-performance-and-mobile-report.md`. Behaviour is unchanged; the points below are patterns to keep.
+- **Web dialogs** in `RestaurantTablesPOSModule.jsx` and `OrderPanel.jsx` are wrapped in `ui-component/FreezeWhenClosed.jsx`: a closed dialog does not re-render. A new dialog there should be wrapped too. Anything that must run while the dialog is closed has to live outside the wrapper.
+- **Store identity:** `store/slices/restaurant.js` keeps the old object when a reload brings the same data, and floor, Order and Kitchen screens use `shallowEqual` on only the keys they read. Selecting the whole slice again brings the redraws back.
+- `TableGrid.jsx` draws 32 tables first, then the rest.
+- **Server:** `getTenantDB()` shares one in-progress connection per tenant; `isAuth` looks up user and blacklist together; hashed `/assets` are cached for good and a missing asset is a 404.
+- **Billing Register** sorts by `paidAt` in JavaScript on purpose: a database sort made MongoDB ignore the date index.
+
+## 273. Waiter order alerts on the phone (2026-12-08)
+- Dart: `mobile/lib/core/alerts/`. Native Android: `OrderAlerts.kt` (channels, vibration, notifications) and `OrderWatchService.kt` (foreground `specialUse` service plus wake lock, so the Dart code keeps running). Method channel `serveops/order_alerts`.
+- Entries come from `qrAlertProvider` and `onlineAlertProvider`, which keep polling and listening to the live stream in the background while "Alert me in the background" is on. Only logins allowed `/qr-orders` or `/online-orders`.
+- Notification tags (`qr-<id>`, `online-order:<id>`) match the FCM push tags, so the two replace each other. Notification channels cannot be changed once created: a new sound or vibration needs a new channel id.
+- Vibration uses alarm usage, because Android drops other vibrations from a background app.
+- `PushDevice.alertChannel` picks the push channel per phone (`utils/pushNotifier.js`, only for pushes whose channel is `online_orders`).
+- `GET /qr-ordering/orders/pending?auto=1` adds `autoAccepted` (accepted by "QR auto-accept" in the last 10 minutes), so the phone can say an order went to the kitchen by itself.
+- Limit: swiping the app from recents ends the watching; then only FCM reaches the phone.
+
+## 274. Separate food and bar bills on the phone (2026-12-08)
+- Replaces "the Flutter app supports none of these" for §263: `mobile/lib/features/tables/bill_part.dart` is the phone's bill gate and `tableForPart()` its view of one part. `payment_sheet.dart` sends `billPart` to reserve, mark printed, provisional and checkout. A change to §263 now has to be made on the phone too.
+- White Bill and NC are hidden on a phone part bill.
+- The phone also handles KOT/BOT tickets and answers QR table orders. It still has no Bill Verify, BOT Register, Food/Liquor registers, Order Management board or restaurant switching.
+- Known issue, web and phone (not changed): after one part is paid, a never-printed bar bill is billed without `billPart` and takes the restaurant number series.
+- Known issue (not changed): without the "Kitchen" permission a cashier's bill shows no items and Print Final Bill saves Rs 0.
+
+## 275. Instant order screen and safe saving, web (2026-12-08)
+Notes: `.claude/session-notes/2026-12-08-table-speed-and-waiters.md`.
+- **Item saves** go through `store/slices/saveQueue.js`: one request at a time per order, always the latest items. Screens read quantities from the store at once; `restaurant.js` lays unsaved items, draft orders and table holds over server data (`withUnconfirmed`). Never write order items with a direct request that skips the queue.
+- **Actions that use an order** (checkout, KOT, cancel, bill printed, table status) call `requireOrdersSaved()` first. A new such thunk must too.
+- **New dine-in orders** appear before the server answers: the web makes the id (`clientOrderId` on `POST /orders`).
+- **Checkout** passes `closesTableId` so the table turns "Cleaning" at once and is restored if the server refuses. The bill is still saved when the receipt dialog is closed or printed, as before.
+- **No hidden animations:** a closed `Backdrop` needs `unmountOnExit`. One hidden spinner kept the order screen about 98% busy.
+- The menu grid is a CSS grid; do not add a layout wrapper per card or measure the DOM on every render.
+
+## 276. Waiter and table assignment (2026-12-08)
+- `RestaurantTable.assignedWaiters` -> `StaffMembers` (many to many). No tenant switch: with nothing assigned behaviour is unchanged.
+- **One alert rule, `utils/tableWaiters.js`:** no waiter on a table, or all off duty, alerts everyone; otherwise only its waiters, and all waiters after 2 minutes unanswered. Non-waiter roles always see everything. Used by `GET /qr-ordering/orders/pending`, `service/pending` (`?all=1` for the QR Orders page) and the QR pushes (`utils/qrPush.js`; the 2-minute repeat push is an in-process timer, lost on restart).
+- **Food ready:** push type `food-ready` (`utils/foodReadyPush.js`, not kept in the bell inbox) and `GET /tables/ready` for the web notice `layout/MainLayout/FoodReadyAlert.jsx`.
+- **Assigning:** table dialogs (`TableWaiterPicker`) or the staff form (`tableIds` on `POST/PUT /staff`; left out = unchanged; a role other than Waiter or deletion gives up all tables). A waiter login cannot change assignments (403).
+- `GET /tables/waiters` returns waiter staff and `me`, matched by phone or employee code. The staff list itself needs the "staff" permission.
+- A new order on a table with exactly one on-duty waiter, and none picked, takes that waiter.
+- Floor: a waiter with tables starts on "My tables" (also shows tables whose open order is theirs). A waiter with none sees every table. While "My tables" is on, the cards and every floor count (status, area, channel tab, occupied/running line) come from those tables only, web and phone (fixed 2026-12-08).
+- Phone app: no code change. It receives the filtered pending lists and pushes; it has no screen to assign tables and no "My tables" filter.
+
+---
+
+## §277. RestroHub Android build, phone push guards, phone waiter screens, print lock (2026-12-08)
+
+**Identity.** The app is still named ServeOps on screen (user decision); the Android build has applicationId `com.softynex.restrohub`, signed with its own key (`android/app/restrohub-keystore.jks`, `android/restrohub/key.properties`; git-ignored). The Kotlin namespace, Dart package (`serveops_restaurant`) and stored preference keys keep their old internal names. It installs beside a ServeOps app and cannot update one, so the errorpub release steps (`RELEASE_ERRORPUB.md`) do not apply to this source as it stands. The web client is not renamed. Version restarted at `1.0.0+1`.
+
+**Receipts on the phone are locked to the website.** `mobile/tool/print_agent_fixtures.js` runs the website print code to make `test/fixtures/print_agent_blocks.json`, which stores a fingerprint of each website print file; the phone test fails when one changes without a new reference. BOT tickets use the counter's bar printer, else the KOT one. Rules: `.claude/rules/print-agent.md`.
+
+**Push.** Client values come from `firebase.local.json` (`--dart-define-from-file`) and must belong to the Firebase project in the server's `FCM_*` settings (`woodline-erp`). Without them push is off. Guards, after WoodLine-ERP `docs/PUSH_NOTIFICATIONS.md`:
+- Sign-out blocks re-registration of the token Firebase makes after `deleteToken()`.
+- The token is fetched and sent again when the app resumes.
+- With the app open, `PushService` draws every push except `qr-order` and `online-order` (those have their own ringing card), tagged with `notificationId`.
+- `PushGuard`: ignore a push older than 30 minutes, and one already drawn on this phone.
+- A tapped notification is routed for every signed-in user, not only those with QR or online orders.
+
+**Waiter assignment on the phone** (API of §276): chips in the create/edit table sheet and in the staff sheet (waiter role), sent only when changed; waiter names on floor cards; "My tables / All tables" for a waiter; `FoodReadyAlert` above every screen (`/tables/ready`, 30 s plus live signal and push); the QR Orders page asks for calls with `all=1`.
+
+**Phone reports (2026-12-08).** `GET /reports/day-end` requires `date`; the phone sends the business date. Phone Day End, GST (six reports with drill-down), BOT Register, Food / Liquor registers, Online Orders Report and All Item Sales follow their web pages; a change to one of those web reports has to be made on the phone too. **A bill cannot be voided or deleted from the phone** (user decision).
+
+---
+
+## §278. Order tab hidden, BOT Register without status (2026-12-08)
+
+- **Order tab hidden for now** on web and phone. Web: commented out in `menu-items/restaurantManagement.js` and in `getDefaultLandingRoute`; the `/order` route and `Order.jsx` stay. Phone: the dock tab is kept with `visible: false` (tabs open by position in `app_shell.dart`), `/orders` is out of `homeRouteFor`, and the dashboard row "orders awaiting KOT" is commented out.
+- **BOT Register:** no Status column and no Ready / Served buttons (bar items are served directly). A cancelled BOT is marked "(Cancelled)". The status API and the stored status are unchanged.
+- **Phone Kitchen** now leaves BOT lines out when `botEnabled` is on, like the web (`withoutBotItems`).
+- **Known effect:** a kitchen ticket with only drinks stays `cooking` until checkout deletes it, because no visible screen changes it any more. Auto-serving drinks was not implemented.
+
+## §279. Phone Kitchen screen: two cards per row (2026-12-08)
+
+`mobile/.../kitchen_screen.dart`: one column under 340 dp, two up to 560 dp, more on a tablet; the cards of a row share one height. A card lists 3 items; "+N more" opens the ticket sheet and calls out cancelled lines it hides. White card with prepared-progress strip and status-coloured head (red when cooking 15+ min), one button, ⋮ for the rest. "All ready" is in the header and asks first. Removed on the card: swipe gestures and the per-item "Prepared" / prep-time note (still in the sheet). A waiter cannot tick items in the sheet. Rules (auto-Ready, roles, 10 s served card) are unchanged. Test: `test/kitchen_screen_test.dart`.
+
+## §280. Restaurant sidebar follows the work order (2026-12-08)
+
+`menu-items/restaurantManagement.js`: Table, Menu Item, Table QR & NFC, Print Stations; then POS, Take Away, QR Orders, Online Orders, Kitchen; then stock, offers, masters/staff/settings, reports. Only the order changed.

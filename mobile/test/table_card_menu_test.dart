@@ -91,12 +91,12 @@ void main() {
     expect(split({'printedIndices': []}).isSplitPrinted, isFalse);
     expect(split({'printedIndices': [0]}).isSplitPrinted, isTrue);
     expect(split({'paidIndices': [1]}).isSplitPrinted, isTrue);
-    expect(split({'printedIndices': [0]}).isBillPrinted, isTrue); // → Quick Pay instead of Add KOT
+    expect(split({'printedIndices': [0]}).isBillPrinted, isTrue); // → Settle Bill instead of Add KOT
     // only meaningful while the table is occupied
     expect(split({'printedIndices': [0]}, status: 'Available').isBillPrinted, isFalse);
   });
 
-  testWidgets('a split-printed card shows "Split Bill Printed" and Quick pay instead of Add KOT', (tester) async {
+  testWidgets('a split-printed card shows "Split Bill Printed" and Settle Bill instead of Add KOT', (tester) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -118,7 +118,8 @@ void main() {
       child: const MaterialApp(home: Scaffold(body: Center(child: SizedBox(width: 420, height: 190, child: TableCard(table: t))))),
     ));
     expect(find.text('Split Bill Printed'), findsOneWidget);
-    expect(find.byTooltip('Quick pay'), findsOneWidget);
+    expect(find.text('Settle Bill'), findsOneWidget);
+    expect(find.byTooltip('Table Ops'), findsOneWidget);
     expect(find.byTooltip('Add KOT'), findsNothing);
   });
 

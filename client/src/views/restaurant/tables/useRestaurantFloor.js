@@ -4,7 +4,8 @@ import { readCategorySearch, saveCategorySearch } from './categorySearchSetting'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import useAuth from '../../../hooks/useAuth';
-import { useDispatch, useSelector } from 'store';
+import { shallowEqual } from 'react-redux';
+import { store, useDispatch, useSelector } from 'store';
 import { normalizeRole } from '../../../utils/accessControl';
 import {
   cancelRestaurantOrder,
@@ -13,7 +14,10 @@ import {
   clearTableBillPrinted,
   createRestaurantOrder,
   deleteRestaurantOrder,
+  dropOrderItems,
   fetchRestaurantData,
+  newOrderId,
+  queueOrderItems,
   removeRestaurantReservation,
   reserveRestaurantTable,
   setOptimisticOrderItems,
@@ -136,10 +140,26 @@ function resolveTableZoneKey(table) {
   return table?.zoneKey || (resolveTableIsBar(table) ? 'bar' : 'dine-in');
 }
 
+// The order as the store has it now. A tap can arrive before this screen has drawn the one before it,
+// so changes must never be worked out from the rendered copy.
+const latestOrder = (id) => (id ? store.getState().restaurant.orders.find((o) => (o.id || o._id) === id) || null : null);
+
 export default function useRestaurantFloor({ autoSelectOccupied = false, autoSelectTableId = null } = {}) {
   const dispatch = useDispatch();
   const { user, printConfig } = useAuth();
-  const { tables, orders: orderList, staffMembers, menuItems, printStations, loading, kitchenTickets } = useSelector((state) => state.restaurant);
+  // Only these fields: the slice also holds request ids and flags that change on every save.
+  const { tables, orders: orderList, staffMembers, menuItems, printStations, loading, kitchenTickets } = useSelector(
+    ({ restaurant: r }) => ({
+      tables: r.tables,
+      orders: r.orders,
+      staffMembers: r.staffMembers,
+      menuItems: r.menuItems,
+      printStations: r.printStations,
+      loading: r.loading,
+      kitchenTickets: r.kitchenTickets
+    }),
+    shallowEqual
+  );
   const [activeCategory, setActiveCategory] = useState('All');
   const [menuSearch, setMenuSearch] = useState('');
   // Ctrl + K, L on the order screen: the search also matches category names. It stays on until it is
@@ -166,8 +186,8 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
     itemAssignments: {}
   });
   const [currentTime, setCurrentTime] = useState(Date.now());
-  // Single-flight guard for ensureEditableOrder (2026-08-12) — see that function's own comment.
-  const ensureEditableOrderInFlightRef = useRef(new Map());
+  // The new KOT round made for each confirmed order that was edited — see ensureEditableOrder.
+  const editableCopyRef = useRef(new Map());
   // Single-flight guard for startOrderForTable/addKotForTable (2026-09-22) — same double-tap
   // race as ensureEditableOrder above, just on the "open a fresh table" / "start a new KOT
   // round" paths instead of "add item to an already-confirmed order": a fast double-tap fired
@@ -358,9 +378,10 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
       return;
     }
 
-    // Background server dispatch
+    // The order is on screen at once; the server creates it in the background.
     const creation = dispatch(
       createRestaurantOrder({
+        draftId: newOrderId(),
         table: table.id,
         tableCode: table.code || table.name,
         tableName: table.name,
@@ -444,54 +465,42 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
   // which table's floor view is shown, so touching it from inside a Cancel/Transfer KOT dialog
   // overlay would risk silently navigating the background view). See addItemToOrder/
   // updateItemQuantity's orderId override, which is the only caller of this flag.
-  const ensureEditableOrder = async (sourceOrder = currentOrder, { forceDirectEdit = false } = {}) => {
+  // Which order the next change goes to. A confirmed KOT is not edited: its items are carried into
+  // one new round, once. The round is in the store as soon as this returns, so a second fast tap
+  // finds it instead of making another (that used to duplicate every item on the guest's bill).
+  const ensureEditableOrder = (sourceOrder = currentOrder, { forceDirectEdit = false } = {}) => {
     if (!sourceOrder) return null;
-    if (sourceOrder.status === 'ordering') return sourceOrder;
-    if (forceDirectEdit) return sourceOrder;
+    const orderId = sourceOrder.id || sourceOrder._id;
+    const source = latestOrder(orderId) || sourceOrder;
+    if (source.status === 'ordering' || forceDirectEdit) return source;
     if (!selectedTableId) return null;
 
     // Direct-edit mode: user selected a confirmed KOT to edit in place — skip creating a new order
-    const orderId = sourceOrder.id || sourceOrder._id;
-    if (directEditOrderId && orderId === directEditOrderId) return sourceOrder;
+    if (directEditOrderId && orderId === directEditOrderId) return source;
 
-    // Single-flight guard (2026-08-12) — a fast double-tap on "add item" (or any other caller
-    // below) used to fire this twice before the first createRestaurantOrder resolved: both calls
-    // still saw sourceOrder.status !== 'ordering' (neither request had completed yet), so BOTH
-    // created a brand-new order that copied forward the same already-confirmed items, duplicating
-    // every item on the guest's bill (confirmed in production — the second order landed on the
-    // server's E11000 duplicate-orderNo retry path, producing a telltale 5-digit fallback order
-    // number instead of the normal short sequential one). Keyed by sourceOrder id (falling back to
-    // selectedTableId) so this only serializes concurrent calls for the SAME source order — an
-    // unrelated concurrent edit (e.g. via the orderId override, a different KOT round) is never
-    // blocked by it.
-    const lockKey = orderId || selectedTableId;
-    const inFlight = ensureEditableOrderInFlightRef.current.get(lockKey);
-    if (inFlight) return inFlight;
+    const copy = latestOrder(editableCopyRef.current.get(orderId));
+    if (copy && copy.status === 'ordering' && !confirmedOrderIdSet.has(copy.id)) return copy;
 
     const table = tables.find((entry) => entry.id === selectedTableId);
-    const creation = dispatch(
+    const draftId = newOrderId();
+    editableCopyRef.current.set(orderId, draftId);
+    dispatch(
       createRestaurantOrder({
+        draftId,
         table: selectedTableId,
-        tableCode: sourceOrder.tableCode || table?.code || table?.name,
-        tableName: sourceOrder.tableName || table?.name,
-        guests: sourceOrder.guests,
-        waiter: sourceOrder.waiter,
-        orderType: sourceOrder.orderType,
+        tableCode: source.tableCode || table?.code || table?.name,
+        tableName: source.tableName || table?.name,
+        guests: source.guests,
+        waiter: source.waiter,
+        orderType: source.orderType,
         status: 'ordering',
         // Copies of an earlier round: the server must not price them again.
         carriedItems: true,
-        items: serializeOrderItems(sourceOrder.items || [], menuItemsCatalog)
+        items: serializeOrderItems(source.items || [], menuItemsCatalog)
       })
-    ).unwrap().finally(() => {
-      ensureEditableOrderInFlightRef.current.delete(lockKey);
-    });
-
-    ensureEditableOrderInFlightRef.current.set(lockKey, creation);
-    return creation;
+    );
+    return latestOrder(draftId);
   };
-
-  // In-flight / debounce update sync ref for rapid consecutive item clicks (0ms optimistic UI)
-  const orderSyncDebounceRef = useRef(new Map());
 
   // KOT Remark Popup (2026-11-25) — with the Super Admin switch on, item changes made in an Edit
   // KOT session are NOT saved as they happen. They are held as a draft until staff confirm them
@@ -586,27 +595,15 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
   }, [directEditOrderId]);
   useEffect(() => () => discardKotDraft(), []);
 
-  const syncOrderItemsToServer = (orderId, items, catalog) => {
+  // Shows the new items at once. Saving is queued (store/slices/restaurant.js), except for a KOT
+  // being edited under the remark popup, which is held until staff confirm it.
+  const writeOrderItems = (orderId, items) => {
     if (isKotDraftOrder(orderId)) {
-      const previousItems = (orderList || []).find((o) => (o.id || o._id) === orderId)?.items || [];
-      holdKotDraft(orderId, previousItems, items, catalog);
+      holdKotDraft(orderId, latestOrder(orderId)?.items || [], items, menuItemsCatalog);
+      dispatch(setOptimisticOrderItems({ orderId, items }));
       return;
     }
-    sendOrderItems(orderId, items, catalog);
-  };
-
-  const sendOrderItems = (orderId, items, catalog) => {
-    if (orderSyncDebounceRef.current.has(orderId)) {
-      clearTimeout(orderSyncDebounceRef.current.get(orderId));
-    }
-    const timer = setTimeout(() => {
-      orderSyncDebounceRef.current.delete(orderId);
-      dispatch(updateRestaurantOrder({
-        id: orderId,
-        payload: { items: serializeOrderItems(items, catalog) }
-      }));
-    }, 250);
-    orderSyncDebounceRef.current.set(orderId, timer);
+    dispatch(queueOrderItems({ orderId, items, payload: serializeOrderItems(items, menuItemsCatalog) }));
   };
 
   // orderId override (2026-08-10, Cancel/Transfer KOT item editing) — lets a caller add an item to
@@ -616,12 +613,12 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
   const addItemToOrder = async (itemId, uomData = null, rateData = null, { orderId: overrideOrderId } = {}) => {
     let targetOrder;
     if (overrideOrderId) {
-      const sourceOrder = (orderList || []).find((o) => (o.id || o._id) === overrideOrderId);
+      const sourceOrder = latestOrder(overrideOrderId);
       if (!sourceOrder) return;
-      targetOrder = await ensureEditableOrder(sourceOrder, { forceDirectEdit: true });
+      targetOrder = ensureEditableOrder(sourceOrder, { forceDirectEdit: true });
     } else {
       if (!selectedTableId) return;
-      targetOrder = await ensureEditableOrder();
+      targetOrder = ensureEditableOrder();
     }
     if (!targetOrder) return;
 
@@ -670,18 +667,13 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
       }
     }
 
-    const orderId = targetOrder.id || targetOrder._id;
-    // 1. Optimistic Instant 0ms Local Redux UI Update
-    dispatch(setOptimisticOrderItems({ orderId, items: nextItems }));
-
-    // 2. Batched server dispatch
-    syncOrderItemsToServer(orderId, nextItems, menuItemsCatalog);
+    writeOrderItems(targetOrder.id || targetOrder._id, nextItems);
   };
 
   // Open Item — dine-in path.
   const addOpenItemToOrder = async (name, unitPrice, quantity = 1, type = null, kotStation = null) => {
     if (!selectedTableId) return;
-    const targetOrder = await ensureEditableOrder();
+    const targetOrder = ensureEditableOrder();
     if (!targetOrder) return;
 
     const table = tables.find((entry) => entry.id === selectedTableId);
@@ -698,16 +690,12 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
       status: 'pending'
     });
 
-    const orderId = targetOrder.id || targetOrder._id;
-    // Optimistic Instant 0ms Local Redux UI Update
-    dispatch(setOptimisticOrderItems({ orderId, items: nextItems }));
-
-    syncOrderItemsToServer(orderId, nextItems, menuItemsCatalog);
+    writeOrderItems(targetOrder.id || targetOrder._id, nextItems);
   };
 
   const copyKotItemsToOrder = async (kotItems) => {
     if (!selectedTableId || !kotItems?.length) return;
-    const targetOrder = await ensureEditableOrder();
+    const targetOrder = ensureEditableOrder();
     if (!targetOrder) return;
 
     const nextItems = (targetOrder.items || []).map((item) => ({ ...item }));
@@ -740,21 +728,17 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
       }
     });
 
-    const orderId = targetOrder.id || targetOrder._id;
-    // Optimistic Instant 0ms Local Redux UI Update
-    dispatch(setOptimisticOrderItems({ orderId, items: nextItems }));
-
-    syncOrderItemsToServer(orderId, nextItems, menuItemsCatalog);
+    writeOrderItems(targetOrder.id || targetOrder._id, nextItems);
   };
 
   const updateItemQuantity = async (cartKey, delta, { orderId: overrideOrderId } = {}) => {
     let targetOrder;
     if (overrideOrderId) {
-      const sourceOrder = (orderList || []).find((o) => (o.id || o._id) === overrideOrderId);
+      const sourceOrder = latestOrder(overrideOrderId);
       if (!sourceOrder) return;
-      targetOrder = await ensureEditableOrder(sourceOrder, { forceDirectEdit: true });
+      targetOrder = ensureEditableOrder(sourceOrder, { forceDirectEdit: true });
     } else {
-      targetOrder = await ensureEditableOrder();
+      targetOrder = ensureEditableOrder();
     }
     if (!targetOrder) return;
 
@@ -766,9 +750,6 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
       .filter((item) => item.quantity > 0);
 
     const targetId = targetOrder.id || targetOrder._id;
-
-    // Optimistic Instant 0ms Local Redux UI Update
-    dispatch(setOptimisticOrderItems({ orderId: targetId, items: nextItems }));
 
     const isDirectEdit = overrideOrderId ? true : (directEditOrderId && targetId === directEditOrderId);
 
@@ -782,10 +763,6 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
     // kotPrinted order outright. Only a genuinely never-sent order (kotPrinted false — shouldn't
     // reach this branch today, but kept as the safe fallback) still gets a real delete.
     if (isDirectEdit && nextItems.length === 0) {
-      if (orderSyncDebounceRef.current.has(targetId)) {
-        clearTimeout(orderSyncDebounceRef.current.get(targetId));
-        orderSyncDebounceRef.current.delete(targetId);
-      }
       const cancelEmptiedKot = async (typedRemark) => {
       const tId = targetOrder.tableId || selectedTableId;
       if (targetOrder.kotPrinted) {
@@ -817,23 +794,23 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
       // With the popup on, removing every item is held too: the KOT is cancelled only on confirm.
       if (isKotDraftOrder(targetId)) {
         holdKotDraft(targetId, targetOrder.items || [], nextItems, menuItemsCatalog, cancelEmptiedKot);
+        dispatch(setOptimisticOrderItems({ orderId: targetId, items: nextItems }));
         return;
       }
+      await dispatch(dropOrderItems(targetId));
+      dispatch(setOptimisticOrderItems({ orderId: targetId, items: nextItems }));
       await cancelEmptiedKot('');
       return;
     }
 
-    syncOrderItemsToServer(targetId, nextItems, menuItemsCatalog);
+    writeOrderItems(targetId, nextItems);
   };
 
   // One earned Buy X Get Y free unit, added by staff beside the paid line.
   const addFreeItemToOrder = async (paidKey) => {
-    const targetOrder = await ensureEditableOrder();
+    const targetOrder = ensureEditableOrder();
     if (!targetOrder) return;
-    const orderId = targetOrder.id || targetOrder._id;
-    const nextItems = addFreeUnit(targetOrder.items || [], paidKey, orderLineKey);
-    dispatch(setOptimisticOrderItems({ orderId, items: nextItems }));
-    syncOrderItemsToServer(orderId, nextItems, menuItemsCatalog);
+    writeOrderItems(targetOrder.id || targetOrder._id, addFreeUnit(targetOrder.items || [], paidKey, orderLineKey));
   };
 
   const assignGuests = async (guests) => {
@@ -1040,38 +1017,25 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
   const addKotForTable = async (tableId) => {
     const table = tables.find((entry) => entry.id === tableId);
     if (!table) return null;
-    const existingOrders = tableOrders[tableId] || [];
+    // From the store, so that a double tap sees the round the first tap has just made.
+    const existingOrders = store
+      .getState()
+      .restaurant.orders.filter((o) => o.tableId === tableId && !['completed', 'cancelled'].includes(o.status));
 
-    if (existingOrders.length > 0) {
-      const reusableOrder = existingOrders.find(
-        (o) => o.status === 'ordering' && !confirmedOrderIdSet.has(o.id || o._id)
-      );
-      if (reusableOrder) {
-        setSelectedTableId(tableId);
-        setSelectedOrderId(reusableOrder.id || reusableOrder._id);
-        return reusableOrder;
-      }
-      // Every existing order already has a confirmed KOT — start a fresh blank one.
-    }
-
-    // Single-flight guard (2026-09-22) — see createOrderInFlightRef comment above. Shares the
-    // same tableId-keyed map as startOrderForTable, since either one racing against the other
-    // for the same table is the same duplicate-order/fallback-orderNo risk.
-    const lockKey = tableId;
-    const inFlight = createOrderInFlightRef.current.get(lockKey);
-    if (inFlight) {
-      const newOrder = await inFlight;
+    const reusableOrder = existingOrders.find((o) => o.status === 'ordering' && !confirmedOrderIdSet.has(o.id || o._id));
+    if (reusableOrder) {
       setSelectedTableId(tableId);
-      if (newOrder?.id || newOrder?._id) {
-        setSelectedOrderId(newOrder.id || newOrder._id);
-      }
-      return newOrder;
+      setSelectedOrderId(reusableOrder.id || reusableOrder._id);
+      return reusableOrder;
     }
 
-    // Create a new blank ordering order (carries over guests/waiter from the previous KOT for continuity)
+    // Every existing order already has a confirmed KOT — start a fresh blank one (carries over
+    // guests/waiter from the previous KOT for continuity). It is usable at once.
     const baseOrder = existingOrders[existingOrders.length - 1] || null;
-    const creation = dispatch(
+    const draftId = newOrderId();
+    dispatch(
       createRestaurantOrder({
+        draftId,
         table: tableId,
         tableCode: baseOrder?.tableCode || table.code || table.name,
         tableName: baseOrder?.tableName || table.name,
@@ -1081,17 +1045,10 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
         status: 'ordering',
         items: []
       })
-    ).unwrap().finally(() => {
-      createOrderInFlightRef.current.delete(lockKey);
-    });
-
-    createOrderInFlightRef.current.set(lockKey, creation);
-    const newOrder = await creation;
+    );
     setSelectedTableId(tableId);
-    if (newOrder?.id || newOrder?._id) {
-      setSelectedOrderId(newOrder.id || newOrder._id);
-    }
-    return newOrder;
+    setSelectedOrderId(draftId);
+    return latestOrder(draftId);
   };
 
   const cancelOrderById = async (orderId, tableId) => {
@@ -1162,8 +1119,11 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
     const tx = await dispatch(
       checkoutRestaurantOrder({
         orderId: currentOrder?.id,
+        // With separate food and bar bills the table stays open until both are paid.
+        closesTableId: paymentPayload.billPart ? null : checkoutTableId,
         payload: {
           tableId:         checkoutTableId,
+          ...(paymentPayload.billPart ? { billPart: paymentPayload.billPart } : {}),
           subtotal:        paymentPayload.subtotal       ?? 0,
           billNo:          paymentPayload.billNo         || '',
           paymentMethod:   paymentPayload.paymentMethod  || 'cash',
@@ -1215,19 +1175,6 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
         }
       })
     ).unwrap();
-    if (checkoutTableId) {
-      await dispatch(
-        updateRestaurantTableStatus({
-          id: checkoutTableId,
-          payload: {
-            status: 'Cleaning',
-            guestsCurrent: 0,
-            runningBill: 0,
-            startedAt: null
-          }
-        })
-      );
-    }
     // Returned so the caller can fire a manual Email send (2026-11-16, no WhatsApp-style
     // tenant-level auto-send exists for email) against the bill that was just created.
     return tx;
@@ -1239,9 +1186,11 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
   const generateWhiteBillCheckout = async (billNo = '', whiteBillRemark = '') => {
     if (!currentOrder && !selectedTableId) return;
     const checkoutTableId = selectedTableId;
+    // Throws when refused, so the caller does not treat the table as closed.
     await dispatch(
       checkoutRestaurantOrder({
         orderId: currentOrder?.id,
+        closesTableId: checkoutTableId,
         payload: {
           tableId: checkoutTableId,
           isWhiteBillCheckout: true,
@@ -1249,20 +1198,7 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
           whiteBillRemark
         }
       })
-    );
-    if (checkoutTableId) {
-      await dispatch(
-        updateRestaurantTableStatus({
-          id: checkoutTableId,
-          payload: {
-            status: 'Cleaning',
-            guestsCurrent: 0,
-            runningBill: 0,
-            startedAt: null
-          }
-        })
-      );
-    }
+    ).unwrap();
   };
 
   // NC (Non-Chargeable) bill checkout (2026-07-10) — mirrors generateWhiteBillCheckout exactly:
@@ -1274,6 +1210,7 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
     await dispatch(
       checkoutRestaurantOrder({
         orderId: currentOrder?.id,
+        closesTableId: checkoutTableId,
         payload: {
           tableId: checkoutTableId,
           isNonChargeable: true,
@@ -1281,20 +1218,7 @@ export default function useRestaurantFloor({ autoSelectOccupied = false, autoSel
           ncReason
         }
       })
-    );
-    if (checkoutTableId) {
-      await dispatch(
-        updateRestaurantTableStatus({
-          id: checkoutTableId,
-          payload: {
-            status: 'Cleaning',
-            guestsCurrent: 0,
-            runningBill: 0,
-            startedAt: null
-          }
-        })
-      );
-    }
+    ).unwrap();
   };
 
   const markTableAvailable = async (tableId) => {

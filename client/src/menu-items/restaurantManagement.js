@@ -39,10 +39,14 @@ import {
   IconCake,
   IconBell,
   IconTruckDelivery,
-  IconPrinter
+  IconPrinter,
+  IconQrcode,
+  IconDeviceMobile
 } from '@tabler/icons-react';
 
 const icons = {
+  IconQrcode,
+  IconDeviceMobile,
   IconTruckDelivery,
   IconClipboardList,
   IconChefHat,
@@ -93,6 +97,50 @@ const restaurantManagement = {
   color: '#4ade80',
   icon: icons.IconChefHat,
   children: [
+    // ── Set up, in the order it is done: tables, then the menu, their QR codes and the printers.
+    {
+      id: 'table-page',
+      title: 'Table',
+      type: 'item',
+      url: '/table',
+      permissionKey: 'table',
+      moduleKey: 'restaurant',
+      icon: icons.IconLayoutGrid,
+      breadcrumbs: false
+    },
+    {
+      id: 'menu-page',
+      title: 'Menu Item',
+      type: 'item',
+      url: '/menu',
+      permissionKey: 'menu-management',
+      moduleKey: ['restaurant', 'takeaway'],
+      icon: icons.IconSalad,
+      breadcrumbs: false
+    },
+    {
+      id: 'qr-setup-page',
+      title: 'Table QR & NFC',
+      type: 'item',
+      url: '/qr-setup',
+      permissionKey: 'qr-ordering',
+      moduleKey: 'restaurant',
+      tenantFlag: 'qrOrderingEnabled',
+      icon: icons.IconQrcode,
+      breadcrumbs: false
+    },
+    {
+      // Kitchen grouping and, with the Print Agent, the printers. Same access as the Menu Item page.
+      id: 'print-stations-page',
+      title: 'Print Stations',
+      type: 'item',
+      url: '/print-stations',
+      permissionKey: 'menu-management',
+      moduleKey: ['restaurant', 'takeaway'],
+      icon: icons.IconPrinter,
+      breadcrumbs: false
+    },
+    // ── Taking an order and cooking it.
     {
       id: 'pos-page',
       title: 'POS',
@@ -112,6 +160,17 @@ const restaurantManagement = {
       permissionKey: 'order',
       moduleKey: 'takeaway',
       icon: icons.IconShoppingBag,
+      breadcrumbs: false
+    },
+    {
+      id: 'qr-orders-page',
+      title: 'QR Orders',
+      type: 'item',
+      url: '/qr-orders',
+      permissionKey: 'qr-orders',
+      moduleKey: 'restaurant',
+      tenantFlag: 'qrOrderingEnabled',
+      icon: icons.IconDeviceMobile,
       breadcrumbs: false
     },
     {
@@ -140,38 +199,21 @@ const restaurantManagement = {
       icon: icons.IconChefHat,
       breadcrumbs: false
     },
-    {
-      id: 'table-page',
-      title: 'Table',
-      type: 'item',
-      url: '/table',
-      permissionKey: 'table',
-      moduleKey: 'restaurant',
-      icon: icons.IconLayoutGrid,
-      breadcrumbs: false
-    },
-    {
-      // moduleKey: 'kitchen' (2026-09-10, agent.md) — same tenant-level disable switch as the
-      // Kitchen page above; grouped together since the client's ask named them as a pair.
-      id: 'order-page',
-      title: 'Order',
-      type: 'item',
-      url: '/order',
-      permissionKey: 'order',
-      moduleKey: 'kitchen',
-      icon: icons.IconClipboardList,
-      breadcrumbs: false
-    },
-    {
-      id: 'menu-page',
-      title: 'Menu Item',
-      type: 'item',
-      url: '/menu',
-      permissionKey: 'menu-management',
-      moduleKey: ['restaurant', 'takeaway'],
-      icon: icons.IconSalad,
-      breadcrumbs: false
-    },
+    // Order tab hidden for now (2026-12-08): the Kitchen screen is enough. The page and its
+    // /order route are kept; remove these comment marks to bring the tab back.
+    // {
+    //   // moduleKey: 'kitchen' (2026-09-10, agent.md) — same tenant-level disable switch as the
+    //   // Kitchen page above; grouped together since the client's ask named them as a pair.
+    //   id: 'order-page',
+    //   title: 'Order',
+    //   type: 'item',
+    //   url: '/order',
+    //   permissionKey: 'order',
+    //   moduleKey: 'kitchen',
+    //   icon: icons.IconClipboardList,
+    //   breadcrumbs: false
+    // },
+    // ── Stock.
     {
       id: 'inventory-page',
       title: 'Inventory',
@@ -215,6 +257,7 @@ const restaurantManagement = {
       icon: icons.IconBread,
       breadcrumbs: false
     },
+    // ── Offers and customers.
     {
       // Super Admin per-tenant switch (Tenant.happyHourEnabled) — absent unless turned on.
       id: 'happy-hour-page',
@@ -239,6 +282,7 @@ const restaurantManagement = {
       icon: icons.IconCake,
       breadcrumbs: false
     },
+    // ── Masters, staff and settings.
     {
       id: 'restaurant-master',
       title: 'Master',
@@ -350,17 +394,7 @@ const restaurantManagement = {
       icon: icons.IconBell,
       breadcrumbs: false
     },
-    {
-      // Kitchen grouping and, with the Print Agent, the printers. Same access as the Menu Item page.
-      id: 'print-stations-page',
-      title: 'Print Stations',
-      type: 'item',
-      url: '/print-stations',
-      permissionKey: 'menu-management',
-      moduleKey: ['restaurant', 'takeaway'],
-      icon: icons.IconPrinter,
-      breadcrumbs: false
-    },
+    // ── Reports.
     {
       id: 'restaurant-report',
       title: 'Restaurant Report',
@@ -378,12 +412,43 @@ const restaurantManagement = {
           breadcrumbs: false
         },
         {
+          // Bar tickets, for a company with separate KOT / BOT switched on.
+          id: 'bot-register',
+          title: 'BOT Register',
+          type: 'item',
+          url: '/report/bot-register',
+          permissionKey: 'restaurant-report',
+          tenantFlag: 'botEnabled',
+          icon: icons.IconGlassCocktail,
+          breadcrumbs: false
+        },
+        {
           id: 'billing-register',
-          title: 'Billing Register',
+          title: 'All Billing Register',
           type: 'item',
           url: '/report/billing-register',
           permissionKey: 'restaurant-report',
           icon: icons.IconFileInvoice,
+          breadcrumbs: false
+        },
+        {
+          id: 'food-billing-register',
+          title: 'Food Billing Register',
+          type: 'item',
+          url: '/report/food-billing-register',
+          permissionKey: 'restaurant-report',
+          tenantFlag: 'separateBarBillEnabled',
+          icon: icons.IconFileInvoice,
+          breadcrumbs: false
+        },
+        {
+          id: 'liquor-billing-register',
+          title: 'Liquor Billing Register',
+          type: 'item',
+          url: '/report/liquor-billing-register',
+          permissionKey: 'restaurant-report',
+          tenantFlag: 'separateBarBillEnabled',
+          icon: icons.IconGlassCocktail,
           breadcrumbs: false
         },
         {
@@ -399,7 +464,7 @@ const restaurantManagement = {
         },
         {
           id: 'cancel-kot',
-          title: 'Cancel KOT Report',
+          title: 'Cancel Order Report',
           type: 'item',
           url: '/report/cancel-kot',
           permissionKey: 'restaurant-report',
@@ -462,6 +527,38 @@ const restaurantManagement = {
         //   icon: icons.IconChartBar,
         //   breadcrumbs: false
         // },
+        {
+          id: 'restaurant-day-end',
+          title: 'Day End Report',
+          type: 'item',
+          url: '/report/day-end',
+          permissionKey: 'restaurant-report',
+          icon: icons.IconClipboardList,
+          breadcrumbs: false
+        },
+        {
+          id: 'restaurant-gst-reports',
+          title: 'GST Reports',
+          type: 'collapse',
+          icon: icons.IconReceiptTax,
+          tenantFlag: 'gstRegistered',
+          children: [
+            ['b2b', 'B2B Invoices'],
+            ['b2c', 'B2C Invoices'],
+            ['nil', 'Nil Rated Invoices'],
+            ['hsn', 'HSN/SAC Summary'],
+            ['docs', 'Document Summary']
+          ].map(([tab, title]) => ({
+            id: `restaurant-gst-${tab}`,
+            title,
+            type: 'item',
+            url: `/report/gst/${tab}`,
+            permissionKey: 'restaurant-report',
+            tenantFlag: 'gstRegistered',
+            icon: icons.IconReceiptTax,
+            breadcrumbs: false
+          }))
+        },
         {
           id: 'gst-wise-guest',
           title: 'Gst Wise Guest',
@@ -530,15 +627,6 @@ const restaurantManagement = {
           url: '/report/food-sale',
           permissionKey: 'restaurant-report',
           icon: icons.IconSalad,
-          breadcrumbs: false
-        },
-        {
-          id: 'bakery-sale',
-          title: 'Bakery Sale',
-          type: 'item',
-          url: '/report/bakery-sale',
-          permissionKey: 'restaurant-report',
-          icon: icons.IconBread,
           breadcrumbs: false
         },
         {
@@ -648,7 +736,7 @@ const restaurantManagement = {
         {
           id: 'modified-kot-report',
           tenantFlag: 'modifiedKotReportEnabled',
-          title: 'Modified KOT Report',
+          title: 'Modified Orders Report',
           type: 'item',
           url: '/report/modified-kot-report',
           permissionKey: 'restaurant-report',

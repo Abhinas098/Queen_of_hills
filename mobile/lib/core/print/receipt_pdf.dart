@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'compact_kot.dart';
 import 'receipt_builder.dart';
+import 'receipt_template.dart';
 
 /// Web thermal header: the company logo is drawn when Print Logo is on (printConfig.printLogoEnabled),
 /// on every receipt type including KOT. '' = no logo.
@@ -127,9 +128,12 @@ Future<Uint8List> buildReceiptsPdf(List<Map<String, dynamic>> configs,
             marginTop: 2 * PdfPageFormat.mm,
             marginBottom: 2 * PdfPageFormat.mm),
         build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, mainAxisSize: pw.MainAxisSize.min, children: [
-          // Web: logo at most 140 x 48 px (105 x 36 pt), centered.
+          // Web receiptLogo.js: small 96 x 32 px, medium 140 x 48 px, large 72 px high and paper wide.
           if (logo != null && !isCompactKot(config)) ...[
-            pw.Center(child: pw.SizedBox(width: 105, height: 36, child: pw.Image(logo, fit: pw.BoxFit.contain))),
+            pw.Center(child: pw.SizedBox(
+                width: const {'small': 72.0, 'large': 76 * PdfPageFormat.mm}[logoSizeMark(restaurant)] ?? 105,
+                height: const {'small': 24.0, 'large': 54.0}[logoSizeMark(restaurant)] ?? 36,
+                child: pw.Image(logo, fit: pw.BoxFit.contain))),
             pw.SizedBox(height: 3),
           ],
           ...lines,

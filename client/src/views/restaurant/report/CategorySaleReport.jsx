@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 
-import BakeryDiningRoundedIcon from '@mui/icons-material/BakeryDiningRounded';
 import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
 import CurrencyRupeeRoundedIcon from '@mui/icons-material/CurrencyRupeeRounded';
@@ -123,11 +122,6 @@ const CATEGORY_META = {
     label: 'Food Sale Report',
     icon: <RestaurantRoundedIcon sx={{ fontSize: 26, color: '#fff' }} />,
     subtitle: 'Item-level sales, dishes, quantities & revenue breakdown for food items',
-  },
-  bakery: {
-    label: 'Bakery Sale Report',
-    icon: <BakeryDiningRoundedIcon sx={{ fontSize: 26, color: '#fff' }} />,
-    subtitle: 'Item-level sales, baked goods, quantities & revenue breakdown',
   },
   bar: {
     label: 'Bar Sale Report',

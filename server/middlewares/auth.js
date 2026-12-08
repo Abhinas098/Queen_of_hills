@@ -20,7 +20,15 @@ const isAuth = catchAsync(async (req, res, next) => {
     }
 
     const BlackListModel = req.tenantDB ? req.tenantDB.model("Blacklists") : BlackList;
-    const blacklistedToken = await BlackListModel.findOne({ token });
+    // The user is looked up alongside the blacklist: both are needed on every request.
+    const blacklistLookup = BlackListModel.findOne({ token }).select("_id").lean().exec();
+    let userLookup = null;
+    if (token && req.tenantDB) {
+      const early = jwt.decode(token);
+      if (early?.id) userLookup = req.tenantDB.model("Users").findById(early.id).select("-password").exec();
+      userLookup?.catch(() => {}); // awaited below, after the token is verified
+    }
+    const blacklistedToken = await blacklistLookup;
     if (blacklistedToken) {
       return next(new ErrorHandler("Invalid Token: Please re-login", 401));
     }
@@ -46,8 +54,14 @@ const isAuth = catchAsync(async (req, res, next) => {
       } catch (_) { /* fall through to default DB */ }
     }
 
+    // A token is good only for the restaurant it was issued for. Without this, naming another restaurant
+    // in X-Tenant-ID would look this user id up there, and copied databases share user ids.
+    if (req.tenant?.tenantId && decoded.tenantId !== req.tenant.tenantId) {
+      return next(new ErrorHandler("Unauthorised: Please re-login", 401));
+    }
+
     const UserModel = req.tenantDB ? req.tenantDB.model("Users") : User;
-    req.user = await UserModel.findById(decoded.id).select("-password");
+    req.user = await (userLookup || UserModel.findById(decoded.id).select("-password"));
     if (!req.user) {
       return next(new ErrorHandler("Unauthorised: User not found", 401));
     }

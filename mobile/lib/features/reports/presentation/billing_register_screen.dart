@@ -31,8 +31,8 @@ import '../data/billing_export.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../shared/widgets/app_sheet.dart';
 
-/// Billing Register: date + method filters, settle pending (BTC), edit,
-/// void (bill-cancel-access), mark reprint.
+/// Billing Register: date + method filters, settle pending (BTC), edit, mark reprint. A bill cannot
+/// be voided or deleted from the phone.
 class BillingRegisterScreen extends ConsumerStatefulWidget {
   const BillingRegisterScreen({super.key});
 
@@ -725,7 +725,6 @@ class BillCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final rules = BillRules(tx, user);
-    final canVoid = user != null && rules.canVoid;
     final pending = tx.pending && !tx.isWhiteBill;
     // Settle = PATCH /pos/transactions/:id/settle — server checkAccess 'restaurant-billing-settlement'.
     final canSettle = rules.canSettle;
@@ -824,7 +823,7 @@ class BillCard extends ConsumerWidget {
               // Thermal / A4 toggle (+ best-effort markTransactionFinalPrinted). Row-level send
               // (web BillingRegister, 2026-11-16): Email has no tenant switch (always offered);
               // WhatsApp needs whatsappBillEnabled (server enforces it too). A white bill has no
-              // priced bill to send. Void (destructive) sits apart at the end.
+              // priced bill to send.
               CardActionBar(
                 actions: [
                   if (canSettle)
@@ -866,13 +865,6 @@ class BillCard extends ConsumerWidget {
                         icon: Icons.block_rounded,
                         onPressed: () => _einvoice(context, ref, cancel: true)),
                 ],
-                trailing: canVoid
-                    ? CardAction(
-                        label: 'Void',
-                        icon: Icons.delete_outline_rounded,
-                        tone: CardActionTone.danger,
-                        onPressed: () => _void(context, ref))
-                    : null,
               ),
             ]),
       ),
@@ -1504,56 +1496,6 @@ class BillCard extends ConsumerWidget {
         };
         await printReceiptWithFeedback(context, ref, config, okMessage: 'Settled receipt sent to printer');
       }
-    } catch (e) {
-      if (context.mounted) showAppSnack(context, errorMessage(e), error: true);
-    }
-  }
-
-  Future<void> _void(BuildContext context, WidgetRef ref) async {
-    final c = TextEditingController();
-    String? error;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setD) => AlertDialog(
-          title: const Text('Void bill?'),
-          content: TextField(
-              controller: c,
-              autofocus: true,
-              onChanged: (_) {
-                if (error != null) setD(() => error = null);
-              },
-              decoration: InputDecoration(
-                  labelText: 'Reason (mandatory) *', errorText: error)),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Back')),
-            FilledButton(
-                style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.error),
-                onPressed: () {
-                  if (c.text.trim().isEmpty) {
-                    setD(() => error = 'Please enter a reason');
-                    return;
-                  }
-                  Navigator.of(ctx).pop(true);
-                },
-                child: const Text('Void bill')),
-          ],
-        ),
-      ),
-    );
-    if (ok != true) return;
-    try {
-      await ref
-          .read(restaurantRepoProvider)
-          .voidBill(tx.id, c.text.trim());
-      try {
-        await ref.read(restaurantRepoProvider).markFinalPrinted(tx.id);
-      } catch (_) {}
-      onChanged();
-      if (context.mounted) showAppSnack(context, 'Bill voided');
     } catch (e) {
       if (context.mounted) showAppSnack(context, errorMessage(e), error: true);
     }

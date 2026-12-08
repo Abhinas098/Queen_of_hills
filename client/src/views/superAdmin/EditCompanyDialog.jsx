@@ -268,6 +268,10 @@ const FEAT_CATS = [
       { name: 'paxMandatoryOnKotEnabled', icon: '👥', title: 'Pax Mandatory on KOT',            desc: 'Require staff to enter dine-in Pax before Send KOT',                   default: false },
       { name: 'dineInBarMenuEnabled',     icon: '🍺', title: 'Bar Menu in Dine-in',             desc: 'Show Bar-category items on regular Dine-in tables too',                 default: false },
       { name: 'barItemsHiddenFromKdsEnabled', icon: '🚱', title: 'No Bar Items on KDS', desc: 'The Kitchen screen leaves out bar-category items. KOT printing is not changed', default: false },
+      { name: 'botEnabled', icon: '🍹', title: 'BOT (Bar Order Ticket)', desc: 'Drinks get their own numbered ticket and register, separate from the KOT', default: false },
+      { name: 'qrOrderingEnabled', icon: '📱', title: 'QR & NFC Ordering', desc: 'Customers order from their table on their own phone; set up in Restaurant Management → Table QR & NFC', default: false },
+      { name: 'billVerifyEnabled', icon: '✅', title: 'Verify Bill', desc: 'Adds a Verify button to the Billing Register that clears a bill (company admin only)', default: false },
+      { name: 'separateBarBillEnabled', icon: '🧾', title: 'Separate Bar Bill', desc: 'A table with food and liquor gets two bills: a food bill and a bar bill', default: false },
       { name: 'barDineInMenuEnabled',     icon: '🍽️', title: 'Dine-in Menu in Bar',            desc: 'Show Dining-category items on Bar tables too',                          default: true  },
       { name: 'takeawayBarMenuEnabled',   icon: '🍺', title: 'Bar Menu in Take Away/Delivery',  desc: 'Show Bar-category items on the Take Away/Delivery counter too',         default: false },
       { name: 'itemUomEnabled',           icon: '⚖️', title: 'Item UOM',                        desc: 'Sell menu items by unit — e.g. ML pegs for bar, GM/KG for sweets',    default: false },
@@ -317,7 +321,7 @@ const FEAT_CATS = [
       { name: 'onlineOrdersEnabled', icon: '🛵', title: 'Online Orders', desc: 'Ringing alert, Online Orders page and report; Zomato / Swiggy through Dyno APIs', default: false },
       { name: 'happyHourEnabled', icon: '🍹', title: 'Happy Hour', desc: 'Show the Happy Hour menu under Restaurant Management', default: false, hasExtra: true },
       { name: 'discountReportEnabled', icon: '🏷️', title: 'Discount Report', desc: 'Show the Discount Report under Restaurant Report', default: false },
-      { name: 'modifiedKotReportEnabled', icon: '📝', title: 'Modified KOT Report', desc: 'Show the Modified KOT Report under Restaurant Report', default: false, hasExtra: true },
+      { name: 'modifiedKotReportEnabled', icon: '📝', title: 'Modified Orders Report', desc: 'Show the Modified Orders Report under Restaurant Report', default: false, hasExtra: true },
       { name: 'discountReasonMandatory',    icon: '📝', title: 'Discount Reason Mandatory',     desc: 'Require Guest Name, Phone & Reason on any discounted bill',             default: false },
       { name: 'billDiscountEditEnabled', icon: '🏷️', title: 'Bill Discount Edit', desc: 'Change the discount of a saved bill from the Billing Register', default: false },
       { name: 'enforceCompanyMaster',       icon: '🏢', title: 'Enforce Company Master',        desc: 'Lock Company Name to search-and-select from Company Master — no free typing',  default: false },
@@ -365,6 +369,10 @@ const FEAT_CATS = [
 
 // The switches listed under the "Error & Pub" filter.
 const ERROR_FEATURES = [
+  'botEnabled',
+  'qrOrderingEnabled',
+  'billVerifyEnabled',
+  'separateBarBillEnabled',
   'barItemsHiddenFromKdsEnabled',
   'comboEnabled',
   'printAgentEnabled',
@@ -908,6 +916,10 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
       allItemSalesReportEnabled: company.allItemSalesReportEnabled ?? false,
       compactKotEnabled: company.compactKotEnabled ?? false,
       compactKotDaySerialEnabled: company.compactKotDaySerialEnabled ?? false,
+      botEnabled: company.botEnabled ?? false,
+      qrOrderingEnabled: company.qrOrderingEnabled ?? false,
+      billVerifyEnabled: company.billVerifyEnabled ?? false,
+      separateBarBillEnabled: company.separateBarBillEnabled ?? false,
       // Data Backup self-serve download (2026-11-13) — independent per-tenant switch.
       dataBackupEnabled: company.dataBackupEnabled ?? false,
       // Data Restore (2026-11-13) — separate switch, off by default, see tenantModel.js comment.
@@ -1008,7 +1020,7 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
       banquetPrefix: company.numberingConfig?.banquetPrefix || 'BQT',
       // "full" ("26-27") or "short" ("26") — one shared setting for all 5 document types
       // (brain.md §28.6).
-      fyFormat: company.numberingConfig?.fyFormat === 'short' ? 'short' : 'full',
+      fyFormat: company.numberingConfig?.fyFormat === 'short' ? 'short' : company.numberingConfig?.fyFormat === 'none' ? 'none' : 'full',
       // Separate Bar Bill sequence (2026-08-01, brain.md §28.12) — opt-in, off for every tenant
       // that hasn't explicitly turned it on (matches the schema default).
       separateBarBillSequence: company.numberingConfig?.separateBarBillSequence === true,
@@ -1189,6 +1201,10 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
         allItemSalesReportEnabled: form.allItemSalesReportEnabled,
         compactKotEnabled: form.compactKotEnabled,
         compactKotDaySerialEnabled: form.compactKotDaySerialEnabled,
+        botEnabled: form.botEnabled,
+        qrOrderingEnabled: form.qrOrderingEnabled,
+        billVerifyEnabled: form.billVerifyEnabled,
+        separateBarBillEnabled: form.separateBarBillEnabled,
         dataBackupEnabled: form.dataBackupEnabled,
         dataRestoreEnabled: form.dataRestoreEnabled,
         kitchenEnabled: form.kitchenEnabled,
@@ -1252,7 +1268,7 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
           otherServicesPrefix: form.otherServicesPrefix.trim() || 'SVC',
           bookingPrefix: form.bookingPrefix.trim() || 'BK',
           banquetPrefix: form.banquetPrefix.trim() || 'BQT',
-          fyFormat: form.fyFormat === 'short' ? 'short' : 'full',
+          fyFormat: form.fyFormat === 'short' ? 'short' : form.fyFormat === 'none' ? 'none' : 'full',
           separateBarBillSequence: form.separateBarBillSequence,
           barBillPrefix: form.barBillPrefix.trim() || 'BAR',
         },
@@ -1705,9 +1721,10 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
                           hasn't been populated yet (e.g. right as the dialog opens, before the
                           company-load effect runs), even though the underlying saved value is correct.
                           This guarantees a valid selection shows on every render, no timing dependency. */}
-                      <Select fullWidth size="small" name="fyFormat" value={form.fyFormat === 'short' ? 'short' : 'full'} onChange={handleChange} sx={{ bgcolor: '#fff', borderRadius: 2 }}>
+                      <Select fullWidth size="small" name="fyFormat" value={form.fyFormat === 'short' ? 'short' : form.fyFormat === 'none' ? 'none' : 'full'} onChange={handleChange} sx={{ bgcolor: '#fff', borderRadius: 2 }}>
                         <MenuItem value="full">Full — 26-27</MenuItem>
                         <MenuItem value="short">Short — 26</MenuItem>
+                        <MenuItem value="none">None</MenuItem>
                       </Select>
                     </Stack>
                   </Grid>

@@ -13,7 +13,6 @@ import '../../../core/utils/memo.dart';
 import '../../../shared/widgets/fields.dart';
 import '../../../shared/widgets/filter_sheet.dart';
 import '../../../shared/widgets/adaptive_layout.dart';
-import '../../../shared/widgets/chips.dart';
 import '../../../shared/widgets/mobile_ui.dart';
 import '../../../shared/widgets/states.dart';
 import '../../auth/auth_state.dart';
@@ -26,13 +25,15 @@ import '../../tables/combo_kot.dart';
 import '../../../shared/widgets/app_sheet.dart';
 
 /// Kitchen Display — same rules as the web (Kitchen.jsx / CookingStationCard / EditTicketDialog),
-/// laid out as a phone app rather than a web grid:
-///  * a segmented status control with live counts, quiet zone chips, "mark all ready" strip;
-///  * one card per KOT with a status rail, big table name, live timer, a prepared-progress bar,
-///    tick-circle items (struck through once prepared / cancelled) and ONE large action button;
-///  * swipe → to advance (Dish Ready → Serve Table), swipe ← to dismiss, ⋮ for everything else;
-///  * a cooking ticket whose items are all prepared moves to Ready by itself (web effect);
-///  * phones get a single column showing every item; a tablet / rotated phone gets a grid.
+/// laid out for a phone:
+///  * a segmented status control with live counts, search and filters;
+///  * two ticket cards per row (one on a very narrow phone, more on a tablet), one height per row;
+///  * a card: prepared progress, status-coloured head (table, live timer, KOT number), the first
+///    [_cardItems] tick items and "+N more" (opens the ticket), ONE action button and ⋮;
+///  * a cooking ticket whose items are all prepared moves to Ready by itself (web effect).
+
+/// Lines a card lists before "+N more".
+const _cardItems = 3;
 
 Color _statusColor(String st) => st == 'ready'
     ? AppColors.success
@@ -100,10 +101,11 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   List<KitchenTicket> _kds() {
     final tickets = ref.read(kitchenProvider).tickets;
     final hideBar = ref.read(currentUserProvider)?.printConfig['barItemsHiddenFromKdsEnabled'] == true;
+    final botOn = ref.read(currentUserProvider)?.printConfig['botEnabled'] == true;
     final menuCategory = hideBar ? ref.read(menuCategoryByIdProvider) : const <String, String>{};
     final orders = hideBar ? ref.read(floorProvider).orders : const [];
-    return _kdsMemo([tickets, hideBar, menuCategory, orders, _now], () {
-      var list = tickets;
+    return _kdsMemo([tickets, botOn, hideBar, menuCategory, orders, _now], () {
+      var list = botOn ? withoutBotItems(tickets) : tickets;
       if (hideBar) {
         // An Open Item has its category only on the order line.
         final open = <String, String>{
@@ -232,27 +234,28 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
     return Scaffold(
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
-        title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(children: [
-                const Text('Kitchen',
-                    style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3)),
-                const SizedBox(width: 8),
-                const _LiveDot(),
-              ]),
-              Text(
-                  '${count('cooking')} cooking · ${count('ready')} ready · ${count('served')} served',
-                  style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.slate)),
-            ]),
+        title: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Kitchen', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+          // A narrow phone has no room for the marker beside the buttons.
+          if (MediaQuery.sizeOf(context).width >= 380) const Padding(padding: EdgeInsets.only(left: 8), child: _LiveDot()),
+        ]),
         actions: [
+          // A waiter has no Mark All Ready (web onMarkAllReady undefined for a waiter).
+          if (visibleCooking > 0 && !_isWaiter)
+            TextScaleCap(
+              max: 1.1,
+              child: FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.successSoft,
+                    foregroundColor: AppColors.successDark,
+                    visualDensity: VisualDensity.compact,
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 10)),
+                icon: const Icon(Icons.done_all_rounded, size: 17),
+                label: const Text('All ready'),
+                onPressed: () => _markAllReady(visibleCooking),
+              ),
+            ),
           if (NotificationBell.shownFor(ref)) const NotificationBell(),
           IconButton(
               tooltip: 'Refresh',
@@ -282,46 +285,6 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               return 'Show $n ticket${n == 1 ? '' : 's'}';
             },
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            // A waiter has no Mark All Ready (web onMarkAllReady undefined for a waiter).
-            child: visibleCooking == 0 || _isWaiter
-                ? const SizedBox(width: double.infinity)
-                : TextScaleCap(child: Container(
-                    margin: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-                    padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.lineSoft),
-                    ),
-                    child: Row(children: [
-                      const _PulseDot(color: AppColors.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text('$visibleCooking cooking now',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.bodySm.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
-                      ),
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                            foregroundColor: AppColors.slate, visualDensity: VisualDensity.compact),
-                        icon: const Icon(Icons.done_all_rounded, size: 18),
-                        label: const Text('Mark all ready'),
-                        onPressed: () async {
-                          try {
-                            await ref.read(kitchenProvider.notifier).markAllReady();
-                            if (context.mounted) showAppSnack(context, 'Cooking tickets marked ready');
-                          } catch (e) {
-                            if (context.mounted) showAppSnack(context, errorMessage(e), error: true);
-                          }
-                        },
-                      ),
-                    ]),
-                  )),
-          ),
           Expanded(
             child: k.loading && k.tickets.isEmpty
                 ? const ListSkeleton()
@@ -335,37 +298,28 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
                         : RefreshIndicator(
                             onRefresh: () => ref.read(kitchenProvider.notifier).load(),
                             child: LayoutBuilder(builder: (_, box) {
-                              // Tablet / rotated phone → grid of fixed-height cards; phone portrait →
-                              // one card per row listing every item.
-                              if (box.maxWidth >= 560) {
-                                return GridView.builder(
-                                  padding: EdgeInsets.fromLTRB(16, 6, 16, dockClearance(context)),
-                                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                                    maxCrossAxisExtent: 400,
-                                    mainAxisExtent: 322,
-                                    mainAxisSpacing: 12,
-                                    crossAxisSpacing: 12,
+                              // One column on a very narrow phone, two on a phone, more on a tablet.
+                              final w = box.maxWidth;
+                              final cols = w < 340 ? 1 : (w < 560 ? 2 : (w / 240).floor().clamp(3, 6));
+                              // Rows keep the ticket order; the cards of a row share one height.
+                              return ListView.builder(
+                                padding: EdgeInsets.fromLTRB(12, 8, 12, dockClearance(context)),
+                                itemCount: (list.length / cols).ceil(),
+                                itemBuilder: (_, row) => Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: IntrinsicHeight(
+                                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                      for (var c = 0; c < cols; c++) ...[
+                                        if (c > 0) const SizedBox(width: 10),
+                                        Expanded(
+                                          child: row * cols + c >= list.length
+                                              ? const SizedBox.shrink()
+                                              : _card(list[row * cols + c], manual),
+                                        ),
+                                      ],
+                                    ]),
                                   ),
-                                  itemCount: list.length,
-                                  itemBuilder: (_, i) => TextScaleCap(
-                                      max: 1.25,
-                                      child: ValueListenableBuilder<DateTime>(
-                                          valueListenable: _clock,
-                                          builder: (_, now, _) => _TicketCard(
-                                              ticket: list[i], now: now, manual: manual, fixed: true, index: i))),
-                                );
-                              }
-                              return ListView.separated(
-                                padding: EdgeInsets.fromLTRB(16, 6, 16, dockClearance(context)),
-                                itemCount: list.length,
-                                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                                itemBuilder: (_, i) => TextScaleCap(
-                                  key: ValueKey(list[i].id),
-                                  max: 1.25,
-                                  child: ValueListenableBuilder<DateTime>(
-                                      valueListenable: _clock,
-                                      builder: (_, now, _) => _TicketCard(
-                                          ticket: list[i], now: now, manual: manual, fixed: false, index: i))),
+                                ),
                               );
                             }),
                           ),
@@ -374,6 +328,28 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
       ),
     );
   }
+
+  /// Asked first: the button sits in the header, where it is easy to touch by mistake.
+  Future<void> _markAllReady(int cooking) async {
+    final ok = await confirmDialog(context,
+        title: 'Mark all ready?',
+        message: '$cooking cooking ticket${cooking == 1 ? '' : 's'} will be marked ready.',
+        confirmLabel: 'Mark ready');
+    if (!ok) return;
+    try {
+      await ref.read(kitchenProvider.notifier).markAllReady();
+      if (mounted) showAppSnack(context, 'Cooking tickets marked ready');
+    } catch (e) {
+      if (mounted) showAppSnack(context, errorMessage(e), error: true);
+    }
+  }
+
+  Widget _card(KitchenTicket t, Set<String> manual) => TextScaleCap(
+        key: ValueKey(t.id),
+        max: 1.15,
+        child: ValueListenableBuilder<DateTime>(
+            valueListenable: _clock, builder: (_, now, _) => _TicketCard(ticket: t, now: now, manual: manual)),
+      );
 }
 
 /// Small green "LIVE" marker beside the title.
@@ -479,71 +455,65 @@ class _ItemTile extends StatelessWidget {
     final textColor = cancelled ? AppColors.error : (done ? AppColors.muted : AppColors.ink);
     final note = cancelled ? 'Cancelled' : (done ? 'Prepared' : prepTagLabel(item));
     final noteColor = cancelled ? AppColors.error : (done ? AppColors.success : AppColors.muted);
-    final box = roomy ? 26.0 : 22.0;
+    final name = Text.rich(
+      TextSpan(children: [
+        TextSpan(
+            text: '${_qty(item.quantity)}×  ',
+            style: TextStyle(fontWeight: FontWeight.w800, color: done || cancelled ? textColor : AppColors.slate)),
+        TextSpan(text: item.name),
+      ]),
+      maxLines: roomy ? 3 : 2,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: roomy ? 16 : 13.5,
+        fontWeight: FontWeight.w600,
+        height: 1.2,
+        color: textColor,
+        decoration: done || cancelled ? TextDecoration.lineThrough : null,
+        decorationColor: textColor,
+      ),
+    );
+    final box = roomy ? 26.0 : 17.0;
+    final tick = Container(
+      width: box,
+      height: box,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done || cancelled ? ring : Colors.transparent,
+        border: Border.all(color: ring, width: roomy ? 1.8 : 1.5),
+      ),
+      child: done || cancelled
+          ? Icon(done ? Icons.check_rounded : Icons.close_rounded, size: box - (roomy ? 8 : 6), color: Colors.white)
+          : null,
+    );
     return Opacity(
       // Prepared / cancelled lines step back so the remaining work pops.
       opacity: done || cancelled ? 0.62 : 1,
       child: InkWell(
-      borderRadius: BorderRadius.circular(10),
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: roomy ? 10 : 6, horizontal: 2),
-        child: Row(children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutBack,
-            width: box,
-            height: box,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: done || cancelled ? ring : Colors.transparent,
-              border: Border.all(color: ring, width: 1.8),
+        borderRadius: BorderRadius.circular(8),
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: roomy ? 10 : 6, horizontal: 2),
+          child: Row(crossAxisAlignment: roomy ? CrossAxisAlignment.center : CrossAxisAlignment.start, children: [
+            tick,
+            SizedBox(width: roomy ? 12 : 7),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                name,
+                if (caption != null)
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(caption!, style: AppText.caption)),
+                if (!roomy && cancelled)
+                  const Text('Cancelled', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.error)),
+              ]),
             ),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 180),
-              child: done
-                  ? Icon(Icons.check_rounded, key: const ValueKey('c'), size: box - 8, color: Colors.white)
-                  : cancelled
-                      ? Icon(Icons.close_rounded, key: const ValueKey('x'), size: box - 8, color: Colors.white)
-                      : const SizedBox.shrink(key: ValueKey('n')),
-            ),
-          ),
-          SizedBox(width: roomy ? 12 : 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text.rich(
-                TextSpan(children: [
-                  TextSpan(
-                      text: '${_qty(item.quantity)}×  ',
-                      style: TextStyle(fontWeight: FontWeight.w800, color: done || cancelled ? textColor : AppColors.slate)),
-                  TextSpan(text: item.name),
-                ]),
-                maxLines: roomy ? 3 : 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: roomy ? 16 : 14.5,
-                  fontWeight: FontWeight.w600,
-                  height: 1.2,
-                  color: textColor,
-                  decoration: done || cancelled ? TextDecoration.lineThrough : null,
-                  decorationColor: textColor,
-                ),
-              ),
-              if (caption != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(caption!, style: AppText.caption),
-                ),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          Text(note,
-              style: TextStyle(
-                  fontSize: roomy ? 12 : 11.5,
-                  fontWeight: done || cancelled ? FontWeight.w700 : FontWeight.w600,
-                  color: noteColor)),
-        ]),
-      ),
+            if (roomy) ...[
+              const SizedBox(width: 8),
+              Text(note,
+                  style: TextStyle(
+                      fontSize: 12, fontWeight: done || cancelled ? FontWeight.w700 : FontWeight.w600, color: noteColor)),
+            ],
+          ]),
+        ),
       ),
     );
   }
@@ -582,16 +552,7 @@ class _TicketCard extends ConsumerWidget {
   final KitchenTicket ticket;
   final DateTime now;
   final Set<String> manual;
-
-  /// Grid mode: fixed height, first 3 items + "+N more". Otherwise every item is listed.
-  final bool fixed;
-  final int index;
-  const _TicketCard(
-      {required this.ticket,
-      required this.now,
-      required this.manual,
-      required this.fixed,
-      this.index = 0});
+  const _TicketCard({required this.ticket, required this.now, required this.manual});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -609,23 +570,17 @@ class _TicketCard extends ConsumerWidget {
     final canDismiss = !serveOnly && (user == null || user.superAdmin || user.role.toLowerCase() == 'manager');
 
     final tableLabel = ticket.tableName.isNotEmpty ? ticket.tableName : (ticket.tableCode.isNotEmpty ? ticket.tableCode : 'KOT');
-    // Table + order on ONE line ("T1 · IN1/0001"); the quiet line below carries type · zone · items.
-    final titleLine = ticket.ticketNo.isNotEmpty ? '$tableLabel · ${ticket.ticketNo}' : tableLabel;
     final meta = [
       orderTypeLabel(ticket.orderType),
       if (ticket.area.isNotEmpty) ticket.area,
     ].join(' · ');
     final elapsed = elapsedSeconds(ticket.sentAt, now);
-    // KDS urgency — a cooking ticket waiting 15+ min goes red everywhere
-    // on the card (wash, border, status, timer, progress) so it can't be missed.
+    // KDS urgency — a cooking ticket waiting 15+ min gets a red head, border and timer.
     final urgent = cooking && elapsed >= 900;
 
     final active = ticket.items.where((i) => !i.cancelled).toList();
     final preparedCount = active.where((i) => itemPrepared(ticket, i, now, manual)).length;
     final progress = active.isEmpty ? 1.0 : preparedCount / active.length;
-    // A waiter cannot open the edit view, so every item is listed on the card (web serveOnly).
-    final shown = fixed && !serveOnly ? ticket.items.take(3).toList() : ticket.items;
-    final more = fixed && !serveOnly ? ticket.items.length - shown.length : 0;
     final nextStatus = cooking ? (serveOnly ? null : 'ready') : (ready && !noServe ? 'served' : null);
     // A served card stays 10 s, then leaves the KDS (web leavesAt countdown).
     final leavesIn = served
@@ -633,12 +588,12 @@ class _TicketCard extends ConsumerWidget {
         : 0;
 
     final menu = SizedBox(
-      width: 32,
-      height: 32,
+      width: 28,
+      height: 28,
       child: PopupMenuButton<String>(
         tooltip: 'More',
         padding: EdgeInsets.zero,
-        icon: const Icon(Icons.more_vert_rounded, size: 20, color: AppColors.muted),
+        icon: const Icon(Icons.more_vert_rounded, size: 18, color: AppColors.slate),
         onSelected: (v) {
           switch (v) {
             case 'details':
@@ -676,264 +631,164 @@ class _TicketCard extends ConsumerWidget {
       ),
     );
 
-    // Card language: a faint wash of the ticket status (white only once served),
-    // one soft border, comfortable — not large — rhythm.
-    final Color wash;
-    final Color washLine;
-    if (urgent) {
-      wash = AppColors.errorSoft;
-      washLine = AppColors.error.withValues(alpha: 0.55);
-    } else if (cooking) {
-      wash = AppColors.primaryFaint;
-      washLine = AppColors.primary.withValues(alpha: 0.30);
-    } else if (ready) {
-      wash = AppColors.successSoft;
-      washLine = AppColors.success.withValues(alpha: 0.30);
-    } else {
-      wash = Colors.white;
-      washLine = AppColors.lineSoft;
-    }
-    Widget content = Column(
-      mainAxisSize: fixed ? MainAxisSize.max : MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // header — tap for details. Table + order own line one; line two is
-        // a quiet type · zone · items row with the live timer parked right.
-        InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () => _openDetails(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Table + order on one line, ⋯ on the right.
-              SizedBox(
-                height: 30,
-                child: Row(children: [
-                  Expanded(
-                    child: Text(titleLine,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            height: 1.15,
-                            letterSpacing: -0.3,
-                            color: AppColors.ink)),
-                  ),
-                  menu,
+    // White card; only the head carries the status colour.
+    final accent = served ? AppColors.faint : (urgent ? AppColors.error : (ready ? AppColors.success : AppColors.primary));
+    final headColor = urgent
+        ? AppColors.errorSoft
+        : (cooking ? AppColors.primaryFaint : (ready ? AppColors.successSoft : AppColors.canvasDeep));
+    final timerColor = urgent ? AppColors.errorDark : AppColors.slate;
+
+    final head = InkWell(
+      onTap: () => _openDetails(context),
+      child: Container(
+        color: headColor,
+        padding: const EdgeInsets.fromLTRB(10, 6, 4, 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(
+              child: Text(tableLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -0.3, color: AppColors.ink)),
+            ),
+            menu,
+          ]),
+          Padding(
+            padding: const EdgeInsets.only(right: 6),
+            child: Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(served ? Icons.done_all_rounded : Icons.timer_outlined, size: 13, color: timerColor),
+                  const SizedBox(width: 3),
+                  Text(formatElapsed(elapsed),
+                      maxLines: 1,
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: timerColor,
+                          fontFeatures: const [FontFeature.tabularFigures()])),
                 ]),
               ),
-              // Status pill + live timer + item count on one quiet row.
-              Row(children: [
-                StatusTag.kot(st),
-                const SizedBox(width: 10),
-                // Live timer — the number a kitchen watches. Plain text; it only turns red when late.
-                Icon(served ? Icons.done_all_rounded : Icons.timer_outlined,
-                    size: 15, color: urgent ? AppColors.errorDark : AppColors.muted),
-                const SizedBox(width: 4),
-                Text(formatElapsed(elapsed),
-                    maxLines: 1,
-                    style: TextStyle(
-                        fontSize: 13.5,
-                        height: 1.0,
-                        fontWeight: FontWeight.w800,
-                        color: urgent ? AppColors.errorDark : (served ? AppColors.muted : AppColors.slate),
-                        fontFeatures: const [FontFeature.tabularFigures()])),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                      [meta, '${active.length} item${active.length == 1 ? '' : 's'}']
-                          .where((s) => s.isNotEmpty)
-                          .join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption),
-                ),
-              ]),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        // prepared progress — speaks the ticket status colour.
-        TweenAnimationBuilder<double>(
-          tween: Tween(end: progress),
-          duration: const Duration(milliseconds: 400),
-          curve: Curves.easeOutCubic,
-          builder: (_, v, _) => ClipRRect(
-            borderRadius: BorderRadius.circular(99),
-            child: LinearProgressIndicator(
-              value: v,
-              minHeight: 5,
-              backgroundColor: AppColors.lineSoft,
-              valueColor: AlwaysStoppedAnimation(
-                  served ? AppColors.faint : (urgent ? AppColors.error : (ready ? AppColors.success : AppColors.primary))),
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-        // items
-        if (fixed)
-          Expanded(
-            child: ClipRect(
-              child: SingleChildScrollView(
-                physics: const NeverScrollableScrollPhysics(),
-                child: _items(context, ref, shown, more),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(ticket.ticketNo,
+                    maxLines: 1, textAlign: TextAlign.end, overflow: TextOverflow.ellipsis, style: AppText.caption),
               ),
-            ),
-          )
-        else
-          _items(context, ref, shown, more),
-      ],
-    );
-
-    // The next step is ONE big button inside the card: ember "Dish Ready" while
-    // cooking, green "Serve Table" once ready. A served ticket just says so.
-    final Widget footer = served
-        ? Container(
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.canvasDeep,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.done_all_rounded, size: 18, color: AppColors.muted),
-              const SizedBox(width: 7),
-              Text('Served  ·  $preparedCount/${active.length}${leavesIn > 0 ? '  ·  ${leavesIn}s' : ''}',
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.muted)),
             ]),
-          )
-        : (cooking
-            ? GradientButton(
-                height: 48,
-                tone: ActionTone.ember,
-                icon: Icons.local_fire_department_rounded,
-                label: 'Dish Ready  ·  $preparedCount/${active.length}',
-                onPressed: nextStatus == null ? null : () => _set(context, ref, nextStatus),
-              )
-            : GradientButton(
-                height: 48,
-                tone: ActionTone.success,
-                icon: Icons.room_service_rounded,
-                label: 'Serve Table',
-                onPressed: nextStatus == null ? null : () => _set(context, ref, nextStatus),
-              ));
-
-    Widget card = Container(
-      decoration: BoxDecoration(
-        // Status wash card. Colour still means something: peach = cooking, green = ready,
-        // grey = served — and a LATE ticket goes red all over so it can't be missed down the pass.
-        color: wash,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: washLine, width: urgent ? 1.4 : 1),
-        boxShadow: [
-          BoxShadow(color: AppColors.shadow.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4)),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        mainAxisSize: fixed ? MainAxisSize.max : MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (fixed)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-                child: content,
-              ),
-            )
-          else
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-              child: content,
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: footer,
           ),
-        ],
+          const SizedBox(height: 3),
+          Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption),
+        ]),
       ),
     );
 
-    if (!fixed) {
-      // swipe → advances, ← dismisses (when allowed); the button and ⋮ menu do the same.
-      final dir = served || nextStatus == null
-          ? (canDismiss ? DismissDirection.endToStart : DismissDirection.none)
-          : (canDismiss ? DismissDirection.horizontal : DismissDirection.startToEnd);
-      card = Dismissible(
-        key: ValueKey('swipe-${ticket.id}'),
-        direction: dir,
-        background: _SwipeBg(
-            color: AppColors.ink,
-            icon: cooking ? Icons.local_fire_department_rounded : Icons.room_service_rounded,
-            label: cooking ? 'Dish Ready' : 'Serve Table',
-            alignment: Alignment.centerLeft),
-        secondaryBackground: const _SwipeBg(
-            color: AppColors.error, icon: Icons.delete_outline_rounded, label: 'Dismiss', alignment: Alignment.centerRight),
-        confirmDismiss: (d) async {
-          if (d == DismissDirection.startToEnd) {
-            if (nextStatus != null) {
-              HapticFeedback.mediumImpact();
-              await _set(context, ref, nextStatus);
-            }
-          } else {
-            await _dismiss(context, ref);
-          }
-          return false;
-        },
-        child: card,
-      );
-    }
-
-    // gentle entrance for the first few cards
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 300 + (index.clamp(0, 6) * 55)),
-      curve: Curves.easeOutCubic,
-      builder: (_, v, child) => Opacity(
-        opacity: v,
-        child: Transform.translate(offset: Offset(0, (1 - v) * 12), child: child),
+    // The next step is ONE button: "Dish Ready" while cooking, green "Serve Table" once ready.
+    final label = served
+        ? 'Served${leavesIn > 0 ? ' · ${leavesIn}s' : ''}'
+        : (cooking ? 'Dish Ready · $preparedCount/${active.length}' : 'Serve Table');
+    final footer = SizedBox(
+      height: 38,
+      width: double.infinity,
+      child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: ready ? AppColors.success : AppColors.primary,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          minimumSize: const Size(0, 38),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+        onPressed: served || nextStatus == null
+            ? null
+            : () {
+                HapticFeedback.mediumImpact();
+                _set(context, ref, nextStatus);
+              },
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+        ),
       ),
-      child: Opacity(opacity: served ? 0.8 : 1, child: card),
+    );
+
+    return Opacity(
+      opacity: served ? 0.75 : 1,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: urgent ? AppColors.error : AppColors.lineSoft, width: urgent ? 1.4 : 1),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          LinearProgressIndicator(
+              value: progress, minHeight: 4, backgroundColor: accent.withValues(alpha: 0.18), valueColor: AlwaysStoppedAnimation(accent)),
+          head,
+          Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 0), child: _items(context, ref)),
+          if (ticket.items.length > _cardItems) _more(context),
+          // Keeps the buttons of a row level when one ticket has fewer items.
+          const Spacer(),
+          Padding(padding: const EdgeInsets.fromLTRB(8, 6, 8, 8), child: footer),
+        ]),
+      ),
     );
   }
 
-  Widget _items(BuildContext context, WidgetRef ref, List<KotItem> shown, int more) => Column(children: [
-        for (var i = 0; i < shown.length; i++) ...[
-          if (i > 0)
-            const Divider(
-                height: 1, indent: 32, color: AppColors.lineSoft),
+  /// "+N more" opens the whole ticket. A cancelled line out of sight is called out, so it is not cooked.
+  Widget _more(BuildContext context) {
+    final hidden = ticket.items.skip(_cardItems).toList();
+    final cancelled = hidden.where((i) => i.cancelled).length;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),
+      child: Material(
+        color: cancelled > 0 ? AppColors.errorSoft : AppColors.canvas,
+        borderRadius: BorderRadius.circular(8),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8),
+          onTap: () => _openDetails(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Flexible(
+                child: Text('+${hidden.length} more${cancelled > 0 ? ' · $cancelled cancelled' : ''}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: cancelled > 0 ? AppColors.errorDark : AppColors.slate)),
+              ),
+              Icon(Icons.expand_more_rounded, size: 17, color: cancelled > 0 ? AppColors.errorDark : AppColors.slate),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _items(BuildContext context, WidgetRef ref) => Column(mainAxisSize: MainAxisSize.min, children: [
+        for (final it in ticket.items.take(_cardItems)) ...[
           _ItemTile(
-            item: shown[i],
-            prepared: itemPrepared(ticket, shown[i], now, manual),
-            onTap: shown[i].cancelled || normalizeRole(ref.read(currentUserProvider)?.role ?? '') == 'waiter'
+            item: it,
+            prepared: itemPrepared(ticket, it, now, manual),
+            onTap: it.cancelled || normalizeRole(ref.read(currentUserProvider)?.role ?? '') == 'waiter'
                 ? null
-                : () => _toggle(ref, shown[i]),
+                : () => _toggle(ref, it),
           ),
           // Combo (Tenant.comboEnabled): the parts to cook, under the combo (web comboTexts).
           if (ref.read(currentUserProvider)?.printConfig['comboEnabled'] == true)
             () {
-              final t = comboText(shown[i].itemId, ref.read(menuByIdProvider));
+              final t = comboText(it.itemId, ref.read(menuByIdProvider));
               return t.isEmpty
                   ? const SizedBox.shrink()
                   : Padding(
-                      padding: const EdgeInsets.only(left: 32, bottom: 4),
+                      padding: const EdgeInsets.only(left: 26, bottom: 4),
                       child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text('+ $t', style: AppText.caption.copyWith(fontWeight: FontWeight.w700))),
                     );
             }(),
         ],
-        if (more > 0)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton(
-              style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 4)),
-              onPressed: () => _openDetails(context),
-              child: Text('+$more more item${more == 1 ? '' : 's'}'),
-            ),
-          ),
       ]);
 
   /// Tap an item = mark it done / not done (local; prepared-by-time items cannot be un-done).
@@ -976,26 +831,6 @@ class _TicketCard extends ConsumerWidget {
       if (context.mounted) showAppSnack(context, errorMessage(e), error: true);
     }
   }
-}
-
-class _SwipeBg extends StatelessWidget {
-  final Color color;
-  final IconData icon;
-  final String label;
-  final Alignment alignment;
-  const _SwipeBg({required this.color, required this.icon, required this.label, required this.alignment});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        alignment: alignment,
-        padding: const EdgeInsets.symmetric(horizontal: 22),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(20)),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, color: Colors.white, size: 26),
-          const SizedBox(height: 2),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
-        ]),
-      );
 }
 
 /// Ticket details (web EditTicketDialog) as a phone bottom sheet: big table + timer, status,
@@ -1111,7 +946,9 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                       : (itemPrepared(t, t.items[i], _now, manual)
                           ? 'Prepared'
                           : 'Est. ${prepTagLabel(t.items[i])} · tap when done'),
-                  onTap: t.items[i].cancelled ? null : () => _toggle(t, t.items[i]),
+                  onTap: t.items[i].cancelled || normalizeRole(ref.read(currentUserProvider)?.role ?? '') == 'waiter'
+                      ? null
+                      : () => _toggle(t, t.items[i]),
                 ),
               ],
             ]),

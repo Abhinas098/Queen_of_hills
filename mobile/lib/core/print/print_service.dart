@@ -11,8 +11,8 @@ import '../network/api_exception.dart';
 import 'agent/agent_blocks.dart';
 import 'agent/print_agent_api.dart';
 import 'agent/print_plan.dart';
-import 'compact_kot.dart';
 import 'notice_slip.dart';
+import 'receipt_template.dart';
 
 /// Message of a [PrintResult] that means "no counter printer takes this". It is not an error: the
 /// receipt screen opens normally so the person can use the phone's print screen.
@@ -84,6 +84,9 @@ class PrintService {
 
   bool get agentEnabled => _api != null && _printConfig['printAgentEnabled'] == true;
 
+  static const _noCounter =
+      'No counter computer is connected to the Print Agent. Connect one on the website under Print Stations.';
+
   String get _choiceKey => 'serveops.printCounter.$_tenantId';
 
   Future<String> chosenCounter() async => (await SharedPreferences.getInstance()).getString(_choiceKey) ?? '';
@@ -120,11 +123,18 @@ class PrintService {
   Future<PrintResult> print(Map<String, dynamic> config) async {
     final t = await _target();
     final counter = t.counter;
-    if (counter == null) return PrintResult(false, t.problem);
+    // With the switch on, say why it is not going to the counter: on a phone the print screen
+    // alone rarely reaches a receipt printer, so a silent fallback looks like "printing is broken".
+    if (counter == null) return PrintResult(false, t.problem, note: agentEnabled && t.problem == noPrinterSet ? _noCounter : '');
     final plan = planReceipt(config, counter, t.overview.stations);
-    if (plan.jobs.isEmpty && plan.skipped.isEmpty) return const PrintResult(false, noPrinterSet);
+    final missing = plan.unrouted.isEmpty
+        ? ''
+        : 'Counter "${counter.name}" has no printer set for ${plan.unrouted.join(', ')}. '
+            'Set it on the website under Print Stations.';
+    if (plan.jobs.isEmpty && plan.skipped.isEmpty) return PrintResult(false, noPrinterSet, note: missing);
     final skipped = plan.skipped.isEmpty ? '' : 'Not printed (set to "Do not print"): ${plan.skipped.join(', ')}';
-    if (plan.jobs.isEmpty) return PrintResult(true, skipped, note: skipped, rest: plan.leftover);
+    final note = [skipped, missing].where((s) => s.isNotEmpty).join('\n');
+    if (plan.jobs.isEmpty) return PrintResult(true, skipped, note: note, rest: plan.leftover);
 
     final attempt = _attempts[config] ??= <String, _Sent>{};
     final outcome = await _send(counter, [
@@ -138,7 +148,7 @@ class PrintService {
     ], attempt);
     if (outcome.unsent.isEmpty) {
       _attempts[config] = null;
-      return PrintResult(true, '', note: skipped, rest: plan.leftover);
+      return PrintResult(true, '', note: note, rest: plan.leftover);
     }
     return PrintResult(false, outcome.message,
         maybePrinted: outcome.maybePrinted,
@@ -175,14 +185,9 @@ class PrintService {
         maybePrinted: outcome.maybePrinted, rest: plan.leftover);
   }
 
-  /// The compact KOT goes as a picture of its layout, as the website sends it; everything else as text.
-  Future<List<Block>> _blocksFor(Map<String, dynamic> config) async {
-    if (isCompactKot(config)) {
-      final picture = await compactKotPictureBlocks(config, restaurant: _printConfig);
-      if (picture != null) return picture;
-    }
-    return receiptBlocks(config, restaurant: _printConfig, serverUrl: ServerEndpoint.current);
-  }
+  /// The receipt's blocks, with a Small or Large logo redrawn to that size.
+  Future<List<Block>> _blocksFor(Map<String, dynamic> config) =>
+      fitLogos(receiptBlocks(config, restaurant: _printConfig, serverUrl: ServerEndpoint.current));
 
   /// A cancel or transfer slip goes where the item's own kitchen ticket went.
   Future<SlipResult> printSlips(List<NoticeSlip> slips) async {

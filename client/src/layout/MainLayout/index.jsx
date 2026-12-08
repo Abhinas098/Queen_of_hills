@@ -14,6 +14,8 @@ import Box from '@mui/material/Box';
 import Footer from './Footer';
 import StaleDataAlert from './StaleDataAlert';
 import OnlineOrderAlert from './OnlineOrderAlert';
+import QrOrderAlert from './QrOrderAlert';
+import FoodReadyAlert from './FoodReadyAlert';
 import PrintAgentStatus from '../../views/restaurant/printing/PrintAgentStatus';
 import Header from './Header';
 import Sidebar from './Sidebar';
@@ -116,6 +118,10 @@ export default function MainLayout() {
     <Box sx={{ display: 'flex' }}>
       {/* New online orders: rings and asks Accept / Reject above every page */}
       <OnlineOrderAlert />
+
+      {/* Orders customers placed from a table QR code or NFC tag */}
+      <QrOrderAlert />
+      <FoodReadyAlert />
 
       {/* Print Agent: this device's printers, and how each print went */}
       <PrintAgentStatus />

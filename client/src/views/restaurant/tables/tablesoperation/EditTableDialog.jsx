@@ -16,6 +16,8 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
 import Grid from '@mui/system/Grid';
 
+import TableWaiterPicker from '../components/TableWaiterPicker';
+
 export default function EditTableDialog({ open, form, conflict, isValid, onClose, onFieldChange, onSave }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
@@ -113,6 +115,13 @@ export default function EditTableDialog({ open, form, conflict, isValid, onClose
                   sx={{ '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: 2 } }}
                 />
               </Stack>
+            </Grid>
+            <Grid size={12}>
+              <TableWaiterPicker
+                active={open}
+                value={form.assignedWaiters || []}
+                onChange={(ids) => onFieldChange('assignedWaiters')({ target: { value: ids } })}
+              />
             </Grid>
             <Grid size={12}>
               <Stack spacing={0.75}>

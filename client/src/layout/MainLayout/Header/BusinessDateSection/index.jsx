@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -13,9 +13,6 @@ import Popper from '@mui/material/Popper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 
 // project imports
 import Transitions from '../../../../ui-component/extended/Transitions';
@@ -26,6 +23,9 @@ import { openSnackbar } from '../../../../store/slices/snackbar';
 
 // assets
 import EventAvailableRoundedIcon from '@mui/icons-material/EventAvailableRounded';
+
+const loadPicker = () => import('./BusinessDatePicker');
+const BusinessDatePicker = lazy(loadPicker);
 
 // Business Date (2026-08-11) — shared operating-day chip. Read-only for everyone; only a Super
 // Admin can click it, and only to correct it to exactly yesterday (2026-10-30, agent.md —
@@ -88,6 +88,7 @@ export default function BusinessDateSection() {
         icon={<EventAvailableRoundedIcon sx={{ fontSize: 18 }} />}
         label={downSM ? dayjs(businessDate).format('DD MMM') : `Business Date: ${dayjs(businessDate).format('DD MMM YYYY')}`}
         onClick={canAdvance ? handleToggle : undefined}
+        onPointerEnter={canAdvance ? loadPicker : undefined}
         clickable={canAdvance}
         size="small"
         sx={{
@@ -123,16 +124,10 @@ export default function BusinessDateSection() {
                       already been closed via Day End. Affects new bills across Hotel, Restaurant,
                       and Banquet.
                     </Typography>
-                    <LocalizationProvider dateAdapter={AdapterDayjs}>
-                      <DatePicker
-                        label="New Business Date"
-                        value={pickerValue}
-                        onChange={(value) => setPickerValue(value)}
-                        minDate={yesterday}
-                        maxDate={yesterday}
-                        slotProps={{ textField: { fullWidth: true, size: 'small' } }}
-                      />
-                    </LocalizationProvider>
+                    {/* The placeholder is the field's height, so nothing jumps when it arrives. */}
+                    <Suspense fallback={<Box sx={{ height: 40 }} />}>
+                      <BusinessDatePicker value={pickerValue} onChange={(value) => setPickerValue(value)} day={yesterday} />
+                    </Suspense>
                     <Button
                       variant="contained"
                       size="small"
