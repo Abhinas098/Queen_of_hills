@@ -38,10 +38,10 @@ void main() {
     });
 
     test('production accepts https only; dev also accepts a LAN http server', () {
-      expect(ServerEndpoint.validate('https://errorpub.tallyaddons.in', flavor: AppFlavor.prod), isNull);
+      expect(ServerEndpoint.validate('https://restrohub.tallyaddons.in', flavor: AppFlavor.prod), isNull);
       expect(ServerEndpoint.validate('http://192.168.1.5:5000', flavor: AppFlavor.prod), isNotNull);
       expect(ServerEndpoint.validate('http://192.168.1.5:5000', flavor: AppFlavor.dev), isNull);
-      expect(ServerEndpoint.validate('errorpub.tallyaddons.in', flavor: AppFlavor.prod), isNotNull);
+      expect(ServerEndpoint.validate('restrohub.tallyaddons.in', flavor: AppFlavor.prod), isNotNull);
       expect(ServerEndpoint.validate('https://x.in/?a=1', flavor: AppFlavor.prod), isNotNull);
       expect(ServerEndpoint.validate('ftp://x.in', flavor: AppFlavor.dev), isNotNull);
     });

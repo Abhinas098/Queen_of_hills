@@ -3806,6 +3806,8 @@
  "Rejected / Cancelled": "প্রত্যাখ্যাত / বাতিল",
  "Rejected by {0}": "{0} দ্বারা প্রত্যাখ্যাত",
  "Rejected · not answered · cancelled": "প্রত্যাখ্যাত · উত্তর নেই · বাতিল",
+ "Reload": "আবার লোড করুন",
+ "Reload the page to continue.": "চালিয়ে যেতে পৃষ্ঠাটি আবার লোড করুন।",
  "Remaining": "বাকি",
  "Remaining to allocate": "ভাগ করা বাকি",
  "Remaining {0}": "বাকি {0}",

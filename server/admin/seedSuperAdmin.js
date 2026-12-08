@@ -17,6 +17,12 @@ async function ensureSuperAdmin() {
   const existing = await SuperAdmin.findOne({ email });
   if (existing) return existing;
 
+  // The fallback password is written in the source code: never create it on a live server.
+  if (process.env.NODE_ENV === "production" && !process.env.SUPER_ADMIN_PASSWORD) {
+    console.warn(`[SuperAdmin] SUPER_ADMIN_PASSWORD is not set: not creating ${email}`);
+    return null;
+  }
+
   const admin = new SuperAdmin({ name, email, password });
   await admin.save();
   console.log(`[SuperAdmin] Created: ${email}`);

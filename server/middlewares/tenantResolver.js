@@ -118,10 +118,10 @@ function invalidateTenantCache(identifier) {
 }
 
 async function tenantResolver(req, res, next) {
-  // On the main domain, skip subdomain extraction (subdomain = "res" is not a tenant).
+  // On the main domain, skip subdomain extraction (subdomain = "restrohub" is not a tenant).
   // X-Tenant-ID header and JWT-based resolution still run so authenticated users
   // get their correct tenant DB on every request after login.
-  // MAIN_DOMAIN may list several main domains, comma-separated (e.g. res.tallyaddons.in,errorpub.tallyaddons.in).
+  // MAIN_DOMAIN may list several main domains, comma-separated (e.g. restrohub.tallyaddons.in,second.example.in).
   const mainDomains = (process.env.MAIN_DOMAIN || "").split(",").map((d) => d.trim().toLowerCase()).filter(Boolean);
   const isMainDomain = mainDomains.includes(String(req.hostname || "").toLowerCase());
 
@@ -129,7 +129,7 @@ async function tenantResolver(req, res, next) {
   let identifier = req.headers["x-tenant-id"];
 
   // Priority 2: Subdomain — e.g. "teesta.tallyaddons.in" → identifier = "teesta"
-  // Skipped on the main domain to avoid extracting a non-tenant segment like "res".
+  // Skipped on the main domain to avoid extracting a non-tenant segment like "restrohub".
   if (!identifier && !isMainDomain) {
     const host = req.hostname || "";
     const parts = host.split(".");

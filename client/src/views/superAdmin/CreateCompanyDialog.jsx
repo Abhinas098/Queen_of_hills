@@ -277,7 +277,7 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
       await axios.post('/api/v1/super-admin/companies', {
         name: form.name.trim(),
         tenantId: form.tenantId.trim(),
-        domain: form.domain.trim() || `${form.tenantId}.res.tallyaddons.in`,
+        domain: form.domain.trim() || `${form.tenantId}.restrohub.tallyaddons.in`,
         plan: form.plan,
         contact: {
           email: form.contactEmail || undefined,
@@ -473,7 +473,7 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
               name="domain"
               value={form.domain}
               onChange={handleChange}
-              placeholder={`${form.tenantId || 'tenant'}.res.tallyaddons.in`}
+              placeholder={`${form.tenantId || 'tenant'}.restrohub.tallyaddons.in`}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>

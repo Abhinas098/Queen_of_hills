@@ -152,7 +152,7 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
               keyboardType: TextInputType.url,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: InputDecoration(hintText: tr('https://errorpub.tallyaddons.in')),
+              decoration: InputDecoration(hintText: tr('https://restrohub.tallyaddons.in')),
               onChanged: (_) => setState(() => _status = null),
             ),
             if (_status != null) ...[

@@ -34,6 +34,16 @@ import '@fontsource/poppins/700.css';
 
 // ==============================|| REACT DOM RENDER ||============================== //
 
+// A tab opened before the last deploy can ask for a page file that is gone: load the new version,
+// at most once a minute so a broken server cannot cause a reload loop.
+window.addEventListener('vite:preloadError', (event) => {
+  const last = Number(sessionStorage.getItem('serveops_reloaded_at')) || 0;
+  if (Date.now() - last < 60000) return;
+  event.preventDefault();
+  sessionStorage.setItem('serveops_reloaded_at', String(Date.now()));
+  window.location.reload();
+});
+
 const container = document.getElementById('root');
 const root = createRoot(container);
 root.render(

@@ -38,7 +38,7 @@ app.use(express.json({ limit: "25mb" }));
 app.use(express.urlencoded({ extended: false }));
 // The Dyno webhook URL carries its secret in the path, so it is masked before any request is logged.
 morgan.token("url", (req) => redactHookUrl(req.originalUrl || req.url));
-app.use(morgan("dev"));
+app.use(morgan(process.env.NODE_ENV === "production" ? "tiny" : "dev"));
 app.use(cookieParser());
 app.use(
   helmet({
@@ -85,10 +85,8 @@ const allowedOrigins = [
   "http://localhost:5000",
   "http://localhost:5006",
   "http://localhost:5173",
-  "https://res.tallyaddons.in",
-  "http://res.tallyaddons.in",
-  "https://errorpub.tallyaddons.in",
-  "http://errorpub.tallyaddons.in",
+  "https://restrohub.tallyaddons.in",
+  "http://restrohub.tallyaddons.in",
   // Extra exact origins for this machine (comma-separated), e.g. a LAN address for testing.
   ...(process.env.EXTRA_ALLOWED_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean),
 ];

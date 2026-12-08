@@ -55,7 +55,9 @@ const PLAN_MODULES = {
 async function provisionClient(config) {
   const { tenantId, name, domain, plan, contact, branding, printConfig, defaultUser, gstRegistered, vatRegistered, advanceGstAdjustEnabled, itemUomEnabled, restaurantInventoryEnabled, barInventoryEnabled, kitchenInventoryEnabled, puffInventoryEnabled, inventoryTransferEnabled, portionControlEnabled, restaurantInventoryLedgerEnabled, kitchenEnabled, whiteBillEnabled, additionalGuestNamesOnBillEnabled, ncEnabled, kotShortNameEnabled, eventEnabled, onAccountEnabled, hideHsnOnBillEnabled, wbtdclBillFormatEnabled, paymentQrEnabled, paymentUpiId, reviewQrEnabled, reviewQrLinkEnabled, reviewQrLink, staffDiscountEnabled, staffDiscountPercent, discountReasonMandatory, modifiedBillsReportEnabled, billRemarkPopupEnabled, discountReportEnabled, comboEnabled, printAgentEnabled, onlineOrdersEnabled, billDiscountEditEnabled, barItemsHiddenFromKdsEnabled, sectionBillEnabled, billCopyMarkEnabled, barSubCategoryEnabled, menuExcelImportEnabled, compactBillHeaderEnabled, allItemSalesReportEnabled, compactKotEnabled, compactKotDaySerialEnabled, botEnabled, qrOrderingEnabled, billVerifyEnabled, separateBarBillEnabled, birthdayOfferEnabled, happyHourEnabled, happyHourGraceEnabled, happyHourGraceMinutes, happyHourRuleOrderTimeEnabled, happyHourRuleOpenTableEnabled, happyHourRuleBillTimeEnabled, modifiedKotReportEnabled, kotRemarkPopupEnabled, enforceCompanyMaster, cardUpiDetailsMandatory, paxMandatoryOnKotEnabled, copyKotEnabled, dineInBarMenuEnabled, barDineInMenuEnabled, takeawayBarMenuEnabled, guestDeclarationEnabled, itemCodeEnabled, serviceChargeEnabled, serviceChargePercent, numberingConfig, gstLookupConfig, einvoiceConfig, groupId } = config;
 
-  const dbName  = `serveops_${tenantId.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
+  // A deployment that shares its Mongo host with another one needs its own prefix, or the same
+  // tenant ID on both would open the same database.
+  const dbName  = `${process.env.TENANT_DB_PREFIX || "serveops_"}${tenantId.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
   const modules = PLAN_MODULES[plan] || PLAN_MODULES.restaurant;
 
   await connectAdminDB();

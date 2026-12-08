@@ -1,17 +1,20 @@
 module.exports = {
     apps: [
         {
-            name: 'Restaurant Management Software',
+            name: 'restrohub',
+            cwd: __dirname,
             script: 'server.js',
             instances: 1,
-            exec_mode: "fork",
+            exec_mode: 'fork',
             watch: false,
-            ignore_watch: ["node_modules", "logs", ".git", "uploads"],
             env: {
-                NODE_ENV: "production"
+                NODE_ENV: 'production'
             },
-            max_memory_restart: "600M"
+            max_memory_restart: '600M',
+            time: true,
+            kill_timeout: 8000,
+            // Waits longer between restarts while something stays broken (database down).
+            exp_backoff_restart_delay: 200
         }
     ]
 };
-

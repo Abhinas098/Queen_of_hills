@@ -157,7 +157,7 @@ const createCompany = catchAsync(async (req, res, next) => {
   const company = await provisionClient({
     tenantId: tenantId.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
     name,
-    domain: domain || `${tenantId}.res.tallyaddons.in`,
+    domain: domain || `${tenantId}.restrohub.tallyaddons.in`,
     plan,
     contact: contact || {},
     branding: branding || {},

@@ -18,8 +18,9 @@ const connectDB = async () => {
     });
     console.log("MongoDB connected successfully");
   } catch (error) {
-    console.log("MongoDB connection failed:", error);
-    //throw error;
+    // Without the database every request would fail: stop, and let PM2 start the server again.
+    console.error("MongoDB connection failed:", error.message);
+    throw error;
   }
 };
 

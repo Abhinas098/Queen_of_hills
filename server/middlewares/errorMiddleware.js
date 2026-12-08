@@ -21,6 +21,11 @@ module.exports = (err, req, res, next) => {
     err = new ErrorHandler(err.message, 400);
   }
 
+  // A bug or a database failure: its own text names fields and hosts, so it stays in the log above.
+  if (process.env.NODE_ENV === "production" && err.statusCode === 500 && /^(TypeError|ReferenceError|RangeError|Mongow*)$/.test(err.name)) {
+    err = new ErrorHandler("Something went wrong. Please try again.", 500);
+  }
+
   res.status(err.statusCode).json({
     status: err.statusCode,
     success: false,

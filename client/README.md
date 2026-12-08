@@ -27,7 +27,7 @@ Copy `.env.example` to `.env` and set:
 ```env
 # Point to your backend
 VITE_APP_API_URL=http://localhost:5000        # local dev
-# VITE_APP_API_URL=https://res.tallyaddons.in  # production
+# VITE_APP_API_URL=https://restrohub.tallyaddons.in  # production
 VITE_APP_BASE_NAME=/
 ```
 

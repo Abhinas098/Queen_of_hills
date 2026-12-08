@@ -26,7 +26,7 @@ class AppConfig {
 
   /// Live server for production builds. A phone can be moved to another server without a new
   /// build: hidden Server Settings, or `serverUrl` in the release manifest (core/config/server_endpoint.dart).
-  static const prodDefaultUrl = 'https://errorpub.tallyaddons.in';
+  static const prodDefaultUrl = 'https://restrohub.tallyaddons.in';
 
   /// Production builds talk to the API over HTTPS only: an `API_URL` override that is not
   /// `https://` is ignored (auth tokens and business data must never cross the internet in

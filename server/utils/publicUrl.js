@@ -1,10 +1,10 @@
 // The public address of this server, as an outside program (Dyno) must call it.
 //
-//  - PUBLIC_API_URL in server/.env wins (e.g. https://errorpub.tallyaddons.in).
+//  - PUBLIC_API_URL in server/.env wins (e.g. https://restrohub.tallyaddons.in).
 //  - In production without it, the main domain is used.
 //  - In development it is the address the request came to (http://localhost:5000), which is fine for testing
 //    on one PC but is NOT something Dyno can use from another PC; `ready` says so.
-const MAIN_DOMAIN_URL = "https://errorpub.tallyaddons.in";
+const MAIN_DOMAIN_URL = "https://restrohub.tallyaddons.in";
 
 const clean = (value) => String(value || "").trim().replace(/\/+$/, "");
 

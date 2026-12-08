@@ -25,6 +25,44 @@ const MULTI_TENANT = process.env.MULTI_TENANT === "true";
 
 const server = http.createServer(app);
 
+function startBackgroundJobs() {
+  // Booking Channel Sync (WBTDCL etc.) — sweeps every tenant with an enabled channel, regardless
+  // of MULTI_TENANT mode; it no-ops entirely when no tenant has one configured.
+  require("./utils/bookingChannelSync").startScheduler();
+
+  // WhatsApp auto-send cron — runs every minute, fires for tenants whose autoSendTime matches IST now.
+  require("./jobs/whatsappCron").startWhatsappCron();
+  // Birthday and anniversary greetings, for properties with that feature turned on.
+  require("./jobs/specialGreetingCron").startSpecialGreetingCron();
+  // In-app notification sweep: new KOTs, low-stock reorder alerts and upcoming table bookings.
+  // Reads existing collections only; writes solely to the tenant's notification collections.
+  require("./jobs/notificationCron").startNotificationCron();
+}
+
+// PM2 restart / stop: finish the requests in hand, then close the database. Open live-update
+// streams never end by themselves, so the exit is forced after a few seconds.
+let stopping = false;
+function shutdown(signal, code = 0) {
+  if (stopping) return;
+  stopping = true;
+  console.log(`[server] ${signal}: shutting down`);
+  setTimeout(() => process.exit(code), 5000).unref();
+  server.close(async () => {
+    await require("mongoose").disconnect().catch(() => {});
+    process.exit(code);
+  });
+  server.closeIdleConnections();
+}
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+// A forgotten .catch() is logged and the server keeps serving. A thrown error nothing caught leaves
+// the process in an unknown state, so it restarts.
+process.on("unhandledRejection", (reason) => console.error("[server] Unhandled rejection:", reason));
+process.on("uncaughtException", (err) => {
+  console.error("[server] Uncaught exception:", err);
+  shutdown("uncaughtException", 1);
+});
+
 async function startServer() {
   try {
     const { connectAdminDB } = require("./config/adminDb");
@@ -40,17 +78,10 @@ async function startServer() {
       require("./utils/cloudSync").startScheduler();
     }
 
-    // Booking Channel Sync (WBTDCL etc.) — sweeps every tenant with an enabled channel, regardless
-    // of MULTI_TENANT mode; it no-ops entirely when no tenant has one configured.
-    require("./utils/bookingChannelSync").startScheduler();
-
-    // WhatsApp auto-send cron — runs every minute, fires for tenants whose autoSendTime matches IST now.
-    require("./jobs/whatsappCron").startWhatsappCron();
-    // Birthday and anniversary greetings, for properties with that feature turned on.
-    require("./jobs/specialGreetingCron").startSpecialGreetingCron();
-    // In-app notification sweep: new KOTs, low-stock reorder alerts and upcoming table bookings.
-    // Reads existing collections only; writes solely to the tenant's notification collections.
-    require("./jobs/notificationCron").startNotificationCron();
+    // BACKGROUND_JOBS=false: for a second server on the same database, so that reports, greetings
+    // and channel polls are not sent twice.
+    if (process.env.BACKGROUND_JOBS === "false") console.log("[jobs] Background jobs are off (BACKGROUND_JOBS=false)");
+    else startBackgroundJobs();
 
     server.listen(PORT, HOST, () => {
       console.log(`Server Running on http://${HOST}:${PORT}`);

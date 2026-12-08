@@ -2,6 +2,9 @@
 
 ---
 
+> **This repository deploys to restrohub.tallyaddons.in:** follow [devops/restrohub-deploy.md](../devops/restrohub-deploy.md).
+> The sections below describe the other ServeOps deployments on the same VPS.
+
 ## Production Deploy (res.tallyaddons.in — PM2 id 0)
 
 ⚠️ Server must be on `main` branch. Run Step 0 only once if it was ever on `staging`.

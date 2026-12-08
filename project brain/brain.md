@@ -23851,3 +23851,32 @@ Notes: `.claude/session-notes/2026-12-08-table-speed-and-waiters.md`.
 - Phone: screens import `core/i18n/material.dart` (translating `Text`); String labels use `tr()`.
 - Printed bills, KOTs, their previews and legal text stay English. Server error messages are not translated.
 - Matching rules are written twice (`translate.js`, `i18n.dart`); change both. Details: `.claude/session-notes/2026-12-08-i18n-translation.md`.
+
+## §282. RestroHub hosting at restrohub.tallyaddons.in (2026-12-09)
+
+- This repository (`Abhinas098/Queen_of_hills`, branch `main`) deploys as PM2 app `restrohub`, port 5010, on the
+  shared VPS. Steps: `devops/restrohub-deploy.md`; nginx: `devops/nginx/restrohub.conf`; env keys: `server/.env.example`.
+- The domain replaces `res.` / `errorpub.tallyaddons.in` in server CORS, `utils/publicUrl.js`, the default tenant
+  domain (superAdminController, CreateCompanyDialog) and the phone app's `prodDefaultUrl`. Older sections of this
+  file and `devops/devops.md` still describe the other deployments.
+- New env `TENANT_DB_PREFIX` (default `serveops_`): prefix of a new tenant's database name. A deployment sharing
+  a Mongo host with another needs its own, or equal tenant IDs would open the same database.
+- `client/vite.config.mjs`: `base` falls back to `/` when `VITE_APP_BASE_NAME` is unset (a server has no `client/.env`).
+- Leave `VITE_APP_API_URL` empty on the server; API paths already carry `/api/v1`.
+- Not retargeted: `mobile/tool/release_errorpub.ps1` and `mobile/RELEASE_ERRORPUB.md` (errorpub only; the script
+  now stops because `app_config.dart` no longer points there).
+
+### §282 addendum: same database, and production hardening (2026-12-09)
+
+- restrohub uses the SAME database as the existing deployment (user's decision). `.env` values for Mongo, admin DB,
+  JWT and Tally come from the current server; `TENANT_DB_PREFIX` stays empty.
+- `BACKGROUND_JOBS=false` turns off all schedulers on a second server sharing the database (the WhatsApp/email cron
+  has no cross-server lock). Live events are in-process, so one restaurant's devices should use one domain.
+- Uploads are on disk: point `UPLOADS_DIR` at the existing folder or copy it.
+- `server.js`: graceful SIGINT/SIGTERM, unhandledRejection logged, uncaughtException restarts. `config/db.js` now
+  throws, so a start without the database exits and PM2 retries with backoff.
+- Production only: short request log; bug and Mongo error texts are not sent to the client; no super admin is
+  seeded without `SUPER_ADMIN_PASSWORD`.
+- Client: `vite:preloadError` reloads once a minute at most; `routes/RouteError.jsx` replaces the router error screen.
+- Dependencies patched within the same major versions. Remaining audit entries need major downgrades or sit in
+  unused template packages (firebase, cognito) and in exceljs's own dependencies.

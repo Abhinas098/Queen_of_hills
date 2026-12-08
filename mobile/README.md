@@ -23,7 +23,7 @@ flutter run --dart-define=API_URL=http://10.0.2.2:5000
 # flutter run --dart-define=API_URL=http://192.168.1.50:5000   # physical device
 
 # Prod
-flutter run --dart-define=FLAVOR=prod --dart-define=API_URL=https://res.tallyaddons.in
+flutter run --dart-define=FLAVOR=prod --dart-define=API_URL=https://restrohub.tallyaddons.in
 ```
 
 | Define     | Default (dev)        | Purpose                              |

@@ -12,7 +12,7 @@ void main() {
   group('AppConfig.prodBaseUrl (HTTPS-only production API)', () {
     test('no override → live HTTPS server', () {
       expect(AppConfig.prodBaseUrl(''), AppConfig.prodDefaultUrl);
-      expect(AppConfig.prodDefaultUrl, 'https://errorpub.tallyaddons.in');
+      expect(AppConfig.prodDefaultUrl, 'https://restrohub.tallyaddons.in');
       expect(AppConfig.prodDefaultUrl.startsWith('https://'), isTrue);
     });
     test('https override is honoured', () {

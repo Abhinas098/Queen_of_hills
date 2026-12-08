@@ -17,7 +17,8 @@ function lanAddress() {
 export default defineConfig(({ mode }) => {
     // depending on your application, base can also be "/"
     const env = loadEnv(mode, process.cwd(), '');
-    const API_URL = `${env.VITE_APP_BASE_NAME}`;
+    // client/.env is not in git, so a build on a server has no VITE_APP_BASE_NAME.
+    const API_URL = env.VITE_APP_BASE_NAME || '/';
     const PORT = 3000;
     const IP = lanAddress();
 

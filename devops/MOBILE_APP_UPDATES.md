@@ -23,7 +23,7 @@ This guide covers the Android app installed directly from an APK, before it is o
    ```
    Options: `-MinBuild 4` forces older builds to update. `-SkipBuild` rewrites only `release.json`, for example to change the notes.
 3. Upload both files from `mobile/build/mobile-update/` to `server/mobile-updates/` on the VPS. **Upload the APK first and `release.json` last.**
-4. Check the result: `https://errorpub.tallyaddons.in/api/v1/mobile-app/release?platform=android&build=1` should show the new version with `"updateAvailable": true`.
+4. Check the result: `https://restrohub.tallyaddons.in/api/v1/mobile-app/release?platform=android&build=1` should show the new version with `"updateAvailable": true`.
 5. Keep `mobile/build/symbols/` for that release, because you need it to decode crash stack traces. Don't commit it.
 
 To withdraw a release, put back the previous `release.json`. Phones that already updated keep the new build.
@@ -34,7 +34,7 @@ Builds before 1.0.2 (build 3) have no update checker. Install 1.0.2 on each phon
 
 ## Changing the server later
 
-The app's default server is set in `mobile/lib/core/config/app_config.dart` (`prodDefaultUrl`, currently `https://errorpub.tallyaddons.in`). There are three ways to move phones to a new server. Use them in this order:
+The app's default server is set in `mobile/lib/core/config/app_config.dart` (`prodDefaultUrl`, currently `https://restrohub.tallyaddons.in`). There are three ways to move phones to a new server. Use them in this order:
 
 1. **Push the move from the current server (recommended).** Set up the new server first and confirm `https://new-server/ping` works. Then publish a `release.json` on the **old** server that includes:
    ```json
