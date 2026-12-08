@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -178,7 +178,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                   controller: q,
                   autofocus: true,
                   onChanged: (_) => setS(() {}),
-                  decoration: const InputDecoration(hintText: 'Search items', prefixIcon: Icon(Icons.search_rounded)),
+                  decoration: InputDecoration(hintText: tr('Search items'), prefixIcon: Icon(Icons.search_rounded)),
                 ),
               ),
               Expanded(
@@ -273,7 +273,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
           controller: _percent,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (_) => setState(() => _f.percent = _percent.text),
-          decoration: const InputDecoration(labelText: 'Discount %', suffixText: '%'),
+          decoration: InputDecoration(labelText: tr('Discount %'), suffixText: '%'),
         ),
         const SizedBox(height: 10),
         const Text('Categories', style: AppText.label),
@@ -323,11 +323,11 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                 controller: _priceFor(k),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 onChanged: (v) => setState(() => _f.specialPrices[k] = v),
-                decoration: const InputDecoration(labelText: 'Special ₹', isDense: true),
+                decoration: InputDecoration(labelText: tr('Special ₹'), isDense: true),
               ),
             ),
             IconButton(
-              tooltip: 'Remove',
+              tooltip: tr('Remove'),
               icon: const Icon(Icons.close_rounded, size: 18),
               onPressed: () => setState(() {
                 _f.variantKeys.remove(k);
@@ -351,7 +351,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                 const Spacer(),
                 if (_f.buyGroups.length > 1)
                   IconButton(
-                    tooltip: 'Remove group',
+                    tooltip: tr('Remove group'),
                     icon: const Icon(Icons.close_rounded, size: 18),
                     onPressed: () => setState(() => _f.buyGroups.removeAt(i)),
                   ),
@@ -452,7 +452,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                           TextField(
                             controller: _name,
                             onChanged: (_) => setState(() {}),
-                            decoration: const InputDecoration(labelText: 'Offer name *'),
+                            decoration: InputDecoration(labelText: tr('Offer name *')),
                           ),
                           const SizedBox(height: 10),
                           Row(children: [
@@ -491,7 +491,7 @@ class _OfferFormState extends ConsumerState<_OfferForm> {
                                   ),
                                 ),
                                 IconButton(
-                                  tooltip: 'Remove slot',
+                                  tooltip: tr('Remove slot'),
                                   onPressed: _f.slots.length <= 1 ? null : () => setState(() => _f.slots.removeAt(i)),
                                   icon: const Icon(Icons.close_rounded, size: 18),
                                 ),

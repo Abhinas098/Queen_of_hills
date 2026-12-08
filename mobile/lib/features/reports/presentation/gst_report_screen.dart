@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -264,9 +264,9 @@ class _RestaurantGstScreenState extends ConsumerState<RestaurantGstScreen> {
     final vchTypes = [for (final v in (data?['vchTypes'] as List? ?? const [])) '$v'];
     return Scaffold(
       appBar: AppBar(title: const Text('Restaurant GST Report'), actions: [
-        IconButton(tooltip: 'Refresh', onPressed: () => _load(fresh: true), icon: const Icon(Icons.refresh_rounded)),
+        IconButton(tooltip: tr('Refresh'), onPressed: () => _load(fresh: true), icon: const Icon(Icons.refresh_rounded)),
         if (_tab != 'b2bv')
-          IconButton(tooltip: 'Export', onPressed: data == null || _loading ? null : _export, icon: const Icon(Icons.ios_share_rounded)),
+          IconButton(tooltip: tr('Export'), onPressed: data == null || _loading ? null : _export, icon: const Icon(Icons.ios_share_rounded)),
       ]),
       body: RefreshIndicator(
         onRefresh: () => _load(fresh: true),

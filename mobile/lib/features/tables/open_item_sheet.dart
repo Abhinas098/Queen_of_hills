@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/naming.dart';
 import '../../core/theme/app_text.dart';
@@ -41,26 +41,26 @@ void showOpenItemSheet(BuildContext context, WidgetRef ref, {required String ord
             TextField(
                 controller: name,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Item Name *', hintText: 'e.g. Chicken Sizzler')),
+                decoration: InputDecoration(labelText: tr('Item Name *'), hintText: tr('e.g. Chicken Sizzler'))),
             const SizedBox(height: 10),
             Row(children: [
               Expanded(
                   child: TextField(
                       controller: rate,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Rate *', hintText: '0.00'))),
+                      decoration: InputDecoration(labelText: tr('Rate *'), hintText: '0.00'))),
               const SizedBox(width: 10),
               Expanded(
                   child: TextField(
                       controller: qty,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Quantity *'))),
+                      decoration: InputDecoration(labelText: tr('Quantity *')))),
             ]),
             if (stations.isNotEmpty) ...[
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 initialValue: station,
-                decoration: const InputDecoration(labelText: 'Print Station', helperText: 'Which kitchen/bar printer this item goes to'),
+                decoration: InputDecoration(labelText: tr('Print Station'), helperText: tr('Which kitchen/bar printer this item goes to')),
                 items: [
                   const DropdownMenuItem(value: '', child: Text('Default printer')),
                   for (final s in stations) DropdownMenuItem(value: s.id, child: Text(s.name)),

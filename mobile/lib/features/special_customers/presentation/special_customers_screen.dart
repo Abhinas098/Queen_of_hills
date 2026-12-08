@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -176,9 +176,9 @@ class _SpecialCustomersScreenState extends ConsumerState<SpecialCustomersScreen>
       appBar: AppBar(
         title: const Text('Special Customers'),
         actions: [
-          IconButton(tooltip: 'Export', icon: const Icon(Icons.file_download_outlined), onPressed: _export),
+          IconButton(tooltip: tr('Export'), icon: const Icon(Icons.file_download_outlined), onPressed: _export),
           IconButton(
-            tooltip: 'Offer Settings',
+            tooltip: tr('Offer Settings'),
             icon: const Icon(Icons.tune_rounded),
             onPressed: () => showAppSheet<void>(
               context: context,
@@ -399,7 +399,7 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
       initialDate: cur == null ? now : DateTime(2000, cur['month']!, cur['day']!),
       firstDate: DateTime(1900),
       lastDate: DateTime(now.year + 1, 12, 31),
-      helpText: 'Pick the day and month (the year is not saved)',
+      helpText: tr('Pick the day and month (the year is not saved)'),
     );
     if (d == null) return;
     setState(() => birthday ? _birthday = {'day': d.day, 'month': d.month} : _anniversary = {'day': d.day, 'month': d.month});
@@ -459,7 +459,7 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
           ),
           if (value != null)
             IconButton(
-              tooltip: 'Remove',
+              tooltip: tr('Remove'),
               icon: const Icon(Icons.close_rounded, size: 18),
               onPressed: () => setState(() => birthday ? _birthday = null : _anniversary = null),
             ),
@@ -473,12 +473,12 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(widget.customer == null ? 'Add Customer' : 'Edit Customer', style: AppText.h2),
             const SizedBox(height: 12),
-            TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name *')),
+            TextField(controller: _name, decoration: InputDecoration(labelText: tr('Name *'))),
             const SizedBox(height: 10),
             TextField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone *', hintText: '10 digits')),
+                decoration: InputDecoration(labelText: tr('Phone *'), hintText: tr('10 digits'))),
             const SizedBox(height: 12),
             _dateRow('Birthday', _birthday, true),
             _dateRow('Anniversary', _anniversary, false),
@@ -499,7 +499,7 @@ class _CustomerFormState extends ConsumerState<_CustomerForm> {
               TextField(
                 controller: _offerValue,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(labelText: _offerType == 'percent' ? 'Offer %' : 'Offer ₹'),
+                decoration: InputDecoration(labelText: tr(_offerType == 'percent' ? 'Offer %' : 'Offer ₹')),
               ),
             ],
             SwitchListTile(
@@ -626,7 +626,7 @@ class _SettingsSheetState extends ConsumerState<_SettingsSheet> {
         builder: (ctx, setD) => AlertDialog(
           title: const Text('Send a test greeting'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone (10 digits)')),
+            TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Phone (10 digits)'))),
             const SizedBox(height: 8),
             SegmentedButton<String>(
               showSelectedIcon: false,
@@ -681,7 +681,7 @@ class _SettingsSheetState extends ConsumerState<_SettingsSheet> {
           TextField(
             controller: _c('$occ.value', r['value']),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Value'),
+            decoration: InputDecoration(labelText: tr('Value')),
           ),
           const SizedBox(height: 8),
           SegmentedButton<String>(
@@ -699,13 +699,13 @@ class _SettingsSheetState extends ConsumerState<_SettingsSheet> {
                   child: TextField(
                       controller: _c('$occ.before', r['daysBefore']),
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Days before'))),
+                      decoration: InputDecoration(labelText: tr('Days before')))),
               const SizedBox(width: 10),
               Expanded(
                   child: TextField(
                       controller: _c('$occ.after', r['daysAfter']),
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Days after'))),
+                      decoration: InputDecoration(labelText: tr('Days after')))),
             ]),
         ],
       ]),
@@ -742,24 +742,24 @@ class _SettingsSheetState extends ConsumerState<_SettingsSheet> {
                           Expanded(
                               child: TextField(
                                   controller: _c('wa.time', _wa['time'] ?? '10:00'),
-                                  decoration: const InputDecoration(labelText: 'Time (India, HH:MM)'))),
+                                  decoration: InputDecoration(labelText: tr('Time (India, HH:MM)')))),
                           const SizedBox(width: 10),
                           Expanded(
                               child: TextField(
                                   controller: _c('wa.before', _wa['daysBefore']),
                                   keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(labelText: 'Days before'))),
+                                  decoration: InputDecoration(labelText: tr('Days before')))),
                         ]),
                         const SizedBox(height: 8),
                         TextField(
                             controller: _c('wa.bmsg', _wa['birthdayMessage']),
                             maxLines: 3,
-                            decoration: const InputDecoration(labelText: 'Birthday message')),
+                            decoration: InputDecoration(labelText: tr('Birthday message'))),
                         const SizedBox(height: 8),
                         TextField(
                             controller: _c('wa.amsg', _wa['anniversaryMessage']),
                             maxLines: 3,
-                            decoration: const InputDecoration(labelText: 'Anniversary message')),
+                            decoration: InputDecoration(labelText: tr('Anniversary message'))),
                         const SizedBox(height: 4),
                         const Text('You can use {name} {property} {offer} {date} {validity}', style: AppText.caption),
                         TextButton.icon(

@@ -1,0 +1,245 @@
+# Texts that stay in English in every language: codes, tax names, brand and product names,
+# technical values, and template leftovers that are never shown. `node i18n/build.js todo` skips them.
+-Rs.
+AMT
+A4
+BTC
+CASH
+CGST
+CGST{0}
+SGST
+IGST
+VAT
+GST
+GSTIN
+KOT
+BOT
+NC
+UPI
+UTR
+HSN
+SAC
+PAN
+OTP
+SMTP
+API
+URL
+ID
+POS
+QR
+NFC
+PDF
+CSV
+Excel
+Tally
+WhatsApp
+Zomato
+Swiggy
+Pine Labs
+ServeOps
+Softynex
+Inter
+Roboto
+Poppins
+28/23 GB
+(Chinese)
+(French)
+(Romanian)
+(UK)
+© tallyaddons.in
++91 XXXXX XXXXX
+{0}?w={1}&h={2}&fit=crop&auto=format 1x, {3}?w={4}&h={5}&fit=crop&auto=format&dpr=2 2x
+^(Birthday|Anniversary) Offer$
+items | Rs
+phone|mobile|contact|gstin|pin|bill ?no|order ?no|kot ?no|invoice|receipt|reference|utr|room|table|date|time|\bid\b
+#ORD-{0}/{1}
+{0} KOT{1}
+1. Ribbon
+2. Smart Pod
+3. Seat Dots
+4. Compact
+Color Variants
+after purchasing the theme.
+. info@softynex.in, +91 90935 00450.
+Error loading {0} AuthCodeVerification
+Error loading {0} AuthForgotPassword
+Error loading {0} AuthLogin
+Error loading {0} AuthRegister
+Error loading {0} AuthResetPassword
+I belong to snackbar with id {0}
+Dismiss Programmatically
+Maximum Snackbars
+Dense margins
+Custom Component
+français
+John
+Fade
+Grow
+Grow.
+Get Extra Space
+Go Premium
+70% discount for 1 years
+HSN:
+KOT/{0}
+FORMAT
+DD MMM
+DD MMM YYYY
+e.g. 22AAAAA0000A1Z5
+guest@example.com
+Log in with Auth0
+Error loading {0}
+Rajeev Sir
+rajeev@example.com
+reports@yourhotel.com
+Română
+s
+s are
+SGST{0}
+Show snackbar
+Show Snackbar
+Simulate connection loss
+Sing up with Auth0
+Slide
+progress of theme
+ST
+This is a bottom-center message
+This is a bottom-left message
+This is a bottom-right message
+This is a top-center message
+This is a top-left message
+This is a top-right message
+This is default message.
+This is error message
+This is info message
+This is success message
+This is warning message
+waiter@restaurant.com
+We’ve sent you a code on jone.****@company.com
+x
+You only see me once
+you@example.com
+{0}_hh_{1}_{2}
+180 ml
+30 ml
+60 ml
+90 ml
+Aarav Shah
+Amit Sharma
+Amazon Pay
+BHIM UPI
+alt
+B
+Butter Naan
+Cold Coffee
+Choco chips bisc...
+AM
+1 y
+10 – 20 min
+12 min
+12 mins
+15 – 30 min
+15 d
+15 mins
+20 min +
+20m
+20m prep
+3 d
+3 m
+30 days
+30 min +
+5 y
+6 m
+7 d
+7 days
+Crispy Corn
+Dal Makhani
+data-disc="{0}"
+Fresh Lime Soda
+Garlic Naan
+Gulab Jamun
+GM
+KG
+Google Pay
+e.g. CCB
+e.g. CCSP
+e.g. RC001
+e.g. KOT-Printer-1
+e.g. 1000
+e.g. 104
+e.g. 12
+e.g. 150
+e.g. 500
+e.g. 95
+Main Hot Kitchen Station 1
+ML
+Neha Patel
+Nisha Corporate
+N C
+Nos
+Paneer Butter Masala
+Paneer Tikka
+Paytm
+PCS
+PhonePe
+PIN
+Priya Singh
+Ravi Kumar
+RC001
+Pestry
+pestry (staff)
+Rs {0}
+SO/{0}/{1}
+ServeOps Restaurant v1.0.0 • Softynex
+SOFTYNEX · SERVEOPS
+Suresh Rao
+T
+T1
+T2
+T3
+T4
+T5
+T6
+T7
+T8
+Tandoori Mushroom
+Veg Biryani
+Veg Hakka Noodles
+VAT (10%)
+°C
+180 ML
+30 ML
+60 ML
+90 ML
+ADR
+An
+BL
+{0} BL
+{0} ML
+HO Adv
+HO ADV
+IGST: {0}
+KOT / BOT
+KOT:
+customer@example.com
+QR, GooglePay, PhonePe
+RevPAR
+SGST: {0}
+^GST \(([\d.]+)%\)
+Bearer {0}
+EMP001
+CGST {0}
+CGST {0} + SGST {1}
+IGST {0}
+{0} kg
+{0} pcs
+{0} {1} ML
+{0} {1} the Tables screen
+Item cancelled — (.*?) ×(\d+) — (.*)
+SGST {0}
+UQC
+ServeOps Restaurant
+{0} KB
+{0} MB
+Bengali
+Hindi
+EN

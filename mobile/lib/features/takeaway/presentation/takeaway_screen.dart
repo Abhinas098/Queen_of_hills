@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -329,13 +329,13 @@ class _TakeawayScreenState extends ConsumerState<TakeawayScreen> {
           // so the button only shows where it can actually open.
           if (!_isRoom && canOpen(ref, '/takeaway-pending'))
             IconButton(
-              tooltip: 'Pending orders (KOT sent, not billed)',
+              tooltip: tr('Pending orders (KOT sent, not billed)'),
               icon: const Icon(Icons.pending_actions_rounded),
               onPressed: () => context.push('/takeaway-pending'),
             ),
           if (canOpen(ref, '/takeaway'))
             IconButton(
-              tooltip: 'Bills',
+              tooltip: tr('Bills'),
               icon: const Icon(Icons.receipt_long_rounded),
               onPressed: () => context.push('/takeaway'),
             ),
@@ -376,7 +376,7 @@ class _TakeawayScreenState extends ConsumerState<TakeawayScreen> {
               setState(() {});
             },
             trailing: IconButton.outlined(
-              tooltip: catSearch ? 'Category search on' : 'Category search off',
+              tooltip: tr(catSearch ? 'Category search on' : 'Category search off'),
               isSelected: catSearch,
               onPressed: () => ref.read(categorySearchProvider.notifier).toggle(),
               icon: Icon(catSearch ? Icons.manage_search_rounded : Icons.category_outlined),
@@ -421,8 +421,8 @@ class _TakeawayScreenState extends ConsumerState<TakeawayScreen> {
                             controller: _name,
                             textCapitalization:
                                 TextCapitalization.words,
-                            decoration: const InputDecoration(
-                                hintText: 'Name',
+                            decoration: InputDecoration(
+                                hintText: tr('Name'),
                                 contentPadding:
                                     EdgeInsets.symmetric(
                                         horizontal: 12,
@@ -432,8 +432,8 @@ class _TakeawayScreenState extends ConsumerState<TakeawayScreen> {
                         child: TextField(
                             controller: _phone,
                             keyboardType: TextInputType.phone,
-                            decoration: const InputDecoration(
-                                hintText: 'Phone',
+                            decoration: InputDecoration(
+                                hintText: tr('Phone'),
                                 contentPadding:
                                     EdgeInsets.symmetric(
                                         horizontal: 12,
@@ -445,8 +445,8 @@ class _TakeawayScreenState extends ConsumerState<TakeawayScreen> {
                         controller: _address,
                         textCapitalization: TextCapitalization.sentences,
                         maxLines: 2,
-                        decoration: const InputDecoration(
-                            hintText: 'Delivery address — house, street, landmark…',
+                        decoration: InputDecoration(
+                            hintText: tr('Delivery address — house, street, landmark…'),
                             contentPadding: EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 11))),
                   ],
@@ -785,12 +785,12 @@ class _OpenLine extends ConsumerWidget {
             ]),
           ),
           IconButton(
-              tooltip: 'Less',
+              tooltip: tr('Less'),
               onPressed: () => ref.read(cartProvider.notifier).dec(line.key),
               icon: const Icon(Icons.remove_circle_outline_rounded)),
           Text(numQty(line.qty), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           IconButton(
-              tooltip: 'More',
+              tooltip: tr('More'),
               onPressed: () => ref.read(cartProvider.notifier).setQty(line.key, line.qty + 1),
               icon: const Icon(Icons.add_circle_outline_rounded)),
         ]),

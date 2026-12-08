@@ -1,6 +1,6 @@
 import '../../../shared/widgets/adaptive_layout.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -245,7 +245,7 @@ class DashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(right: 12),
             // Tap the avatar → Profile (details + Sign out).
             child: Tooltip(
-              message: 'Profile',
+              message: tr('Profile'),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: () => context.push('/profile'),
@@ -331,7 +331,7 @@ class DashboardScreen extends ConsumerWidget {
         const SizedBox(width: 10),
         // Same white card as the search / filter buttons; the edge + icon tint when a custom range is on.
         PopupMenuButton<_DashRange>(
-            tooltip: 'Custom date range',
+            tooltip: tr('Custom date range'),
             position: PopupMenuPosition.under,
             onSelected: (v) {
               HapticFeedback.selectionClick();
@@ -887,10 +887,10 @@ class DashboardScreen extends ConsumerWidget {
           child: Column(children: [
             const Text('CANCELLATIONS & VOID AUDIT', style: AppText.title),
             TabBar(isScrollable: true, tabAlignment: TabAlignment.center, tabs: [
-              Tab(text: 'Cancelled Bills (${bills.length})'),
-              Tab(text: 'KOTs (${kots.length})'),
-              Tab(text: 'Items (${items.length})'),
-              Tab(text: 'NC (${nc.length})'),
+              Tab(text: tr('Cancelled Bills (${bills.length})')),
+              Tab(text: tr('KOTs (${kots.length})')),
+              Tab(text: tr('Items (${items.length})')),
+              Tab(text: tr('NC (${nc.length})')),
             ]),
             Expanded(
               child: TabBarView(children: [

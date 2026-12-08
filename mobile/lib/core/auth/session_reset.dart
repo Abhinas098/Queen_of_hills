@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
+import '../i18n/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Sign-out = throw away EVERY bit of in-memory state (security, 2026-11-27).

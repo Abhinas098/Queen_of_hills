@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/config/server_endpoint.dart';
@@ -30,7 +30,7 @@ Future<bool> openServerSettings(BuildContext context) async {
             obscureText: true,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
-            decoration: const InputDecoration(hintText: 'PIN'),
+            decoration: InputDecoration(hintText: tr('PIN')),
             onSubmitted: (_) => Navigator.pop(ctx, ctrl.text == serverSettingsPin),
           ),
         ],
@@ -152,7 +152,7 @@ class _ServerSettingsScreenState extends State<ServerSettingsScreen> {
               keyboardType: TextInputType.url,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(hintText: 'https://errorpub.tallyaddons.in'),
+              decoration: InputDecoration(hintText: tr('https://errorpub.tallyaddons.in')),
               onChanged: (_) => setState(() => _status = null),
             ),
             if (_status != null) ...[

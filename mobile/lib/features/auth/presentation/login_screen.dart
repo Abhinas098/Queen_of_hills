@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
+import '../../../core/i18n/language_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
@@ -151,6 +152,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             _masthead(),
                             const SizedBox(height: 26),
                             _card(expiredNotice),
+                            const SizedBox(height: 16),
+                            const LanguagePicker(),
                             const Spacer(),
                             const SizedBox(height: 18),
                             Row(
@@ -338,12 +341,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               textInputAction: TextInputAction.next,
               onFieldSubmitted: (_) => _passFocus.requestFocus(),
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              decoration: const InputDecoration(
-                hintText: 'you@restaurant.in  ·  phone works too',
+              decoration: InputDecoration(
+                hintText: tr('you@restaurant.in  ·  phone works too'),
                 prefixIcon: Icon(Icons.alternate_email_rounded, size: 19),
               ),
               validator: (v) => (v == null || v.trim().length < 3)
-                  ? 'Enter your login ID'
+                  ? tr('Enter your login ID')
                   : null,
             ),
             const SizedBox(height: 14),
@@ -380,7 +383,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 ),
               ),
               validator: (v) =>
-                  (v == null || v.length < 4) ? 'Enter your password' : null,
+                  (v == null || v.length < 4) ? tr('Enter your password') : null,
             ),
             const SizedBox(height: 10),
             Row(
@@ -518,15 +521,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               TextSpan(
                 style: AppText.caption.copyWith(fontSize: 11.5, height: 1.45),
                 children: [
-                  const TextSpan(text: 'By signing in you agree to the '),
+                  TextSpan(text: tr('By signing in you agree to the ')),
                   TextSpan(
-                      text: 'Terms & Conditions',
+                      text: tr('Terms & Conditions'),
                       style: const TextStyle(
                           color: AppColors.primaryDeep, fontWeight: FontWeight.w700),
                       recognizer: _termsTap),
-                  const TextSpan(text: ' and '),
+                  TextSpan(text: tr(' and ')),
                   TextSpan(
-                      text: 'Privacy Policy',
+                      text: tr('Privacy Policy'),
                       style: const TextStyle(
                           color: AppColors.primaryDeep, fontWeight: FontWeight.w700),
                       recognizer: _privacyTap),

@@ -1,0 +1,139 @@
+Voucher {0} | वाउचर {0} | ভাউচার {0}
+Voucher Count | वाउचर संख्या | ভাউচারের সংখ্যা
+Waiting ({0}) | प्रतीक्षा में ({0}) | অপেক্ষমাণ ({0})
+Wants the bill | बिल चाहिए | বিল চাইছেন
+Wastage & other | बर्बादी और अन्य | অপচয় ও অন্যান্য
+WhatsApp greetings | WhatsApp शुभकामनाएँ | WhatsApp শুভেচ্ছা
+WhatsApp greetings on | WhatsApp शुभकामनाएँ चालू | WhatsApp শুভেচ্ছা চালু
+Where it applies | कहाँ लागू होता है | কোথায় প্রযোজ্য
+WHITE BILL — price-less bill, no payment collected | व्हाइट बिल — बिना क़ीमत का बिल, कोई भुगतान नहीं लिया गया | হোয়াইট বিল — দামহীন বিল, কোনো পেমেন্ট নেওয়া হয়নি
+Who used it | किसने इस्तेमाल किया | কে ব্যবহার করেছেন
+Why can it not be taken? | यह क्यों नहीं लिया जा सकता? | কেন এটি নেওয়া যাবে না?
+Yes, I rejected it | हाँ, मैंने अस्वीकार कर दिया | হ্যাঁ, আমি প্রত্যাখ্যান করেছি
+You are offline — changes cannot be saved until the connection returns. | आप ऑफ़लाइन हैं — कनेक्शन लौटने तक बदलाव सेव नहीं हो सकते। | আপনি অফলাইনে — সংযোগ না ফেরা পর্যন্ত পরিবর্তন সেভ করা যাবে না।
+You can print it from the Billing register. | आप इसे बिलिंग रजिस्टर से प्रिंट कर सकते हैं। | বিলিং রেজিস্টার থেকে এটি প্রিন্ট করতে পারেন।
+You can use {name} {property} {offer} {date} {validity} | आप {name} {property} {offer} {date} {validity} का उपयोग कर सकते हैं | আপনি {name} {property} {offer} {date} {validity} ব্যবহার করতে পারেন
+Zomato / Swiggy | Zomato / Swiggy | Zomato / Swiggy
+'To' date must be after 'From' date | 'तक' तारीख़ 'से' तारीख़ के बाद होनी चाहिए | 'পর্যন্ত' তারিখ 'থেকে' তারিখের পরে হতে হবে
+A number above 0, in the unit. | 0 से ज़्यादा संख्या, इकाई में। | 0-এর বেশি সংখ্যা, এককে।
+A unit of measure, at most 30 characters. Use KG, GM, L, ML or PCS where they apply. | माप इकाई, अधिकतम 30 अक्षर। जहाँ लागू हो KG, GM, L, ML या PCS का उपयोग करें। | পরিমাপের একক, সর্বোচ্চ ৩০ অক্ষর। যেখানে প্রযোজ্য KG, GM, L, ML বা PCS ব্যবহার করুন।
+Add many {0} from an Excel sheet | Excel शीट से कई {0} जोड़ें | Excel শিট থেকে অনেক {0} যোগ করুন
+Add many companies from an Excel sheet | Excel शीट से कई कंपनियाँ जोड़ें | Excel শিট থেকে অনেক কোম্পানি যোগ করুন
+Add many stock items from an Excel sheet | Excel शीट से कई स्टॉक आइटम जोड़ें | Excel শিট থেকে অনেক স্টক আইটেম যোগ করুন
+Add Receipt Notes from an Excel sheet | Excel शीट से रसीद नोट जोड़ें | Excel শিট থেকে রসিদ নোট যোগ করুন
+added, | जोड़े गए, | যোগ হয়েছে,
+Against Ref | संदर्भ के विरुद्ध | রেফারেন্সের বিপরীতে
+All Modules | सभी मॉड्यूल | সব মডিউল
+are added as soon as you choose it. | चुनते ही जोड़ दिए जाते हैं। | বেছে নিলেই যোগ হয়ে যায়।
+Avg Cancelled Amount | औसत रद्द राशि | গড় বাতিল পরিমাণ
+Backup | बैकअप | ব্যাকআপ
+Backup Benefits | बैकअप के फ़ायदे | ব্যাকআপের সুবিধা
+Backup Date | बैकअप तारीख़ | ব্যাকআপের তারিখ
+Backup downloaded | बैकअप डाउनलोड हुआ | ব্যাকআপ ডাউনলোড হয়েছে
+Backup failed. Please try again. | बैकअप नहीं हो सका। कृपया फिर से कोशिश करें। | ব্যাকআপ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।
+Backup File * | बैकअप फ़ाइल * | ব্যাকআপ ফাইল *
+Bill Number | बिल नंबर | বিল নম্বর
+Cancelled Bills Cross-Module Report | रद्द बिल क्रॉस-मॉड्यूल रिपोर्ट | বাতিল বিল ক্রস-মডিউল রিপোর্ট
+Card No/UPI Details | कार्ड नं./UPI विवरण | কার্ড নং/UPI বিবরণ
+Choose .sobak backup file | .sobak बैकअप फ़ाइल चुनें | .sobak ব্যাকআপ ফাইল বেছে নিন
+Choose Excel File | Excel फ़ाइल चुनें | Excel ফাইল বেছে নিন
+Column missing: {0}. Use the demo sheet. | कॉलम नहीं है: {0}। डेमो शीट का उपयोग करें। | কলাম নেই: {0}। ডেমো শিট ব্যবহার করুন।
+Combined Receipt Voucher export (Restaurant + Hotel + Other Services + Banquet) — one row per payment leg actually collected, dated by when the money actually came in. | संयुक्त रसीद वाउचर एक्सपोर्ट (रेस्टोरेंट + होटल + अन्य सेवाएँ + बैंक्वेट) — असल में वसूले गए हर भुगतान हिस्से की एक पंक्ति, उस तारीख़ से जब पैसा असल में आया। | সম্মিলিত রসিদ ভাউচার এক্সপোর্ট (রেস্টুরেন্ট + হোটেল + অন্যান্য পরিষেবা + ব্যাঙ্কোয়েট) — আসলে আদায় হওয়া প্রতিটি পেমেন্ট অংশের এক সারি, টাকা আসলে যেদিন এসেছে সেই তারিখে।
+Confirm Restore | रीस्टोर की पुष्टि करें | রিস্টোর নিশ্চিত করুন
+Could not import the file | फ़ाइल इम्पोर्ट नहीं हो सकी | ফাইল ইমপোর্ট করা যায়নি
+Could not remove this entry | यह प्रविष्टि हटाई नहीं जा सकी | এই এন্ট্রি সরানো যায়নি
+Create Backup | बैकअप बनाएं | ব্যাকআপ তৈরি করুন
+Cross-module audit across Restaurant, Hotel & Banquet — track cancelled bills, reasons & staff authorization | रेस्टोरेंट, होटल और बैंक्वेट में क्रॉस-मॉड्यूल ऑडिट — रद्द बिल, कारण और स्टाफ़ अनुमति देखें | রেস্টুরেন্ট, হোটেল ও ব্যাঙ্কোয়েট জুড়ে ক্রস-মডিউল অডিট — বাতিল বিল, কারণ ও কর্মীর অনুমোদন দেখুন
+Date Range: {0}{1} · {2} cancelled bill{3} | तारीख़ सीमा: {0}{1} · {2} रद्द बिल | তারিখের পরিসর: {0}{1} · {2}টি বাতিল বিল
+Download again | फिर से डाउनलोड करें | আবার ডাউনলোড করুন
+Download an encrypted backup of your company's own data for a chosen date range. | चुनी गई तारीख़ सीमा के लिए अपनी कंपनी के डेटा का एन्क्रिप्टेड बैकअप डाउनलोड करें। | বেছে নেওয়া তারিখের পরিসরের জন্য আপনার কোম্পানির ডেটার এনক্রিপ্টেড ব্যাকআপ ডাউনলোড করুন।
+Download Backup | बैकअप डाउनलोड करें | ব্যাকআপ ডাউনলোড করুন
+Download failed. Please try again. | डाउनलोड नहीं हो सका। कृपया फिर से कोशिश करें। | ডাউনলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।
+Download the demo sheet, fill it, then choose the file. The | डेमो शीट डाउनलोड करें, भरें, फिर फ़ाइल चुनें। | ডেমো শিট ডাউনলোড করে পূরণ করুন, তারপর ফাইল বেছে নিন।
+Every backup is encrypted and can only be opened on this system — never readable on another machine. | हर बैकअप एन्क्रिप्टेड है और केवल इसी सिस्टम पर खुल सकता है — किसी और मशीन पर कभी नहीं पढ़ा जा सकता। | প্রতিটি ব্যাকআপ এনক্রিপ্টেড এবং শুধু এই সিস্টেমেই খোলা যায় — অন্য কোনো মেশিনে কখনও পড়া যায় না।
+Failed to generate report | रिपोर्ट नहीं बन सकी | রিপোর্ট তৈরি করা যায়নি
+File | फ़ाइल | ফাইল
+File Name | फ़ाइल का नाम | ফাইলের নাম
+File Size | फ़ाइल का आकार | ফাইলের আকার
+For example 2026-12-01 or 01/12/2026. The same on every row of an invoice. | जैसे 2026-12-01 या 01/12/2026। एक इनवॉइस की हर पंक्ति में एक जैसा। | যেমন 2026-12-01 বা 01/12/2026। একটি ইনভয়েসের প্রতিটি সারিতে একই।
+From Date * | शुरुआती तारीख़ * | শুরুর তারিখ *
+from Recent Backups? This only clears the history entry — it does not affect any copy you've already downloaded. | हाल के बैकअप से हटाएं? इससे केवल इतिहास की प्रविष्टि हटती है — पहले डाउनलोड की गई किसी कॉपी पर असर नहीं पड़ता। | সাম্প্রতিক ব্যাকআপ থেকে সরাবেন? এতে শুধু ইতিহাসের এন্ট্রি মোছে — আগে ডাউনলোড করা কোনো কপিতে প্রভাব পড়ে না।
+From the Unit Master, for example KG, GM, L, ML, PCS. | इकाई मास्टर से, जैसे KG, GM, L, ML, PCS। | একক মাস্টার থেকে, যেমন KG, GM, L, ML, PCS।
+Full name of the company. Each company once. | कंपनी का पूरा नाम। हर कंपनी एक बार। | কোম্পানির পুরো নাম। প্রতিটি কোম্পানি একবার।
+gross total | सकल कुल | গ্রস মোট
+Import Companies | कंपनियाँ इम्पोर्ट करें | কোম্পানি ইমপোর্ট করুন
+Import Item Types | आइटम प्रकार इम्पोर्ट करें | আইটেমের ধরন ইমপোর্ট করুন
+Import Locations | स्थान इम्पोर्ट करें | লোকেশন ইমপোর্ট করুন
+Import Purchases | ख़रीद इम्पोर्ट करें | কেনা ইমপোর্ট করুন
+Import Stock Items | स्टॉक आइटम इम्पोर्ट करें | স্টক আইটেম ইমপোর্ট করুন
+Import Units | इकाइयाँ इम्पोर्ट करें | একক ইমপোর্ট করুন
+Importing… | इम्पोर्ट हो रहा है… | ইমপোর্ট হচ্ছে…
+Interstate | अंतरराज्यीय | আন্তঃরাজ্য
+invocie total | इनवॉइस कुल | ইনভয়েসের মোট
+Invoice No | इनवॉइस नं. | ইনভয়েস নং
+Item Amount | आइटम राशि | আইটেমের পরিমাণ
+Item name. Better written as in the Stock Item Master. | आइटम का नाम। बेहतर है स्टॉक आइटम मास्टर जैसा लिखें। | আইটেমের নাম। স্টক আইটেম মাস্টারের মতো লেখা ভালো।
+Item Rate per | आइटम दर प्रति | আইটেমের দাম প্রতি
+item types | आइटम प्रकार | আইটেমের ধরন
+Keep your data safe and secure — download encrypted backups for your records. | अपना डेटा सुरक्षित रखें — अपने रिकॉर्ड के लिए एन्क्रिप्टेड बैकअप डाउनलोड करें। | আপনার ডেটা নিরাপদ রাখুন — রেকর্ডের জন্য এনক্রিপ্টেড ব্যাকআপ ডাউনলোড করুন।
+Last backup: {0} | आख़िरी बैकअप: {0} | শেষ ব্যাকআপ: {0}
+Line-item Sales Voucher export (Restaurant + Hotel Room + Hotel Other Services + Banquet), matching the Tally import template. | लाइन-आइटम बिक्री वाउचर एक्सपोर्ट (रेस्टोरेंट + होटल कमरा + होटल अन्य सेवाएँ + बैंक्वेट), Tally इम्पोर्ट टेम्पलेट के अनुसार। | লাইন-আইটেম বিক্রয় ভাউচার এক্সপোর্ট (রেস্টুরেন্ট + হোটেল রুম + হোটেলের অন্যান্য পরিষেবা + ব্যাঙ্কোয়েট), Tally ইমপোর্ট টেমপ্লেট অনুযায়ী।
+Loading cancelled bills... | रद्द बिल लोड हो रहे हैं... | বাতিল বিল লোড হচ্ছে...
+Module Filter | मॉड्यूल फ़िल्टर | মডিউল ফিল্টার
+Modules Impacted | प्रभावित मॉड्यूल | প্রভাবিত মডিউল
+Name of a Store location or section, for example Main Store, Cold Room. | स्टोर स्थान या सेक्शन का नाम, जैसे मुख्य स्टोर, कोल्ड रूम। | স্টোর লোকেশন বা সেকশনের নাম, যেমন প্রধান স্টোর, কোল্ড রুম।
+Name of an item type, for example Meat, Dairy, Vegetable. | आइटम प्रकार का नाम, जैसे मांस, डेयरी, सब्ज़ी। | আইটেমের ধরনের নাম, যেমন মাংস, ডেয়ারি, সবজি।
+Name of the raw material. Each item once. | कच्चे माल का नाम। हर आइटम एक बार। | কাঁচামালের নাম। প্রতিটি আইটেম একবার।
+Narration | विवरण | বিবরণ
+No backups taken yet | अभी कोई बैकअप नहीं लिया गया | এখনও কোনো ব্যাকআপ নেওয়া হয়নি
+No backups yet | अभी कोई बैकअप नहीं | এখনও কোনো ব্যাকআপ নেই
+No bills have been cancelled in any module. | किसी भी मॉड्यूल में कोई बिल रद्द नहीं हुआ है। | কোনো মডিউলে কোনো বিল বাতিল হয়নি।
+No Report Data | कोई रिपोर्ट डेटा नहीं | কোনো রিপোর্ট ডেটা নেই
+Optional. A company with the same GST number is not added again. | वैकल्पिक। उसी GST नंबर वाली कंपनी दोबारा नहीं जोड़ी जाती। | ঐচ্ছিক। একই GST নম্বরের কোম্পানি আবার যোগ হয় না।
+Optional. A number, in the unit above. Empty means no threshold. | वैकल्पिक। ऊपर की इकाई में संख्या। ख़ाली का मतलब कोई सीमा नहीं। | ঐচ্ছিক। উপরের এককে সংখ্যা। খালি মানে কোনো সীমা নেই।
+Optional. An Item Type from the Item Type Master. | वैकल्पिक। आइटम प्रकार मास्टर से एक आइटम प्रकार। | ঐচ্ছিক। আইটেম টাইপ মাস্টার থেকে একটি আইটেমের ধরন।
+Optional. Discount amount on this line. | वैकल्पिक। इस लाइन पर छूट राशि। | ঐচ্ছিক। এই লাইনে ছাড়ের পরিমাণ।
+Optional. For example 19. | वैकल्पिक। जैसे 19। | ঐচ্ছিক। যেমন 19।
+Optional. For example 5, 12, 18. Empty means 0. | वैकल्पिक। जैसे 5, 12, 18। ख़ाली का मतलब 0। | ঐচ্ছিক। যেমন 5, 12, 18। খালি মানে 0।
+Optional. Must be a unit from the Unit Master, for example KG, GM, L, ML, PCS. | वैकल्पिक। इकाई मास्टर की इकाई होनी चाहिए, जैसे KG, GM, L, ML, PCS। | ঐচ্ছিক। একক মাস্টারের একক হতে হবে, যেমন KG, GM, L, ML, PCS।
+Optional. Must be an Item Type from the Item Type Master, for example Meat. | वैकल्पिक। आइटम प्रकार मास्टर का आइटम प्रकार होना चाहिए, जैसे मांस। | ঐচ্ছিক। আইটেম টাইপ মাস্টারের আইটেমের ধরন হতে হবে, যেমন মাংস।
+Optional. Supplier address. | वैकल्पिक। सप्लायर का पता। | ঐচ্ছিক। সরবরাহকারীর ঠিকানা।
+Optional. Supplier GST number. | वैकल्पिक। सप्लायर का GST नंबर। | ঐচ্ছিক। সরবরাহকারীর GST নম্বর।
+Optional. yes or no. Empty means no. | वैकल्पिक। yes या no। ख़ाली का मतलब no। | ঐচ্ছিক। yes বা no। খালি মানে no।
+Pick a date range and click Generate Report | तारीख़ सीमा चुनें और "रिपोर्ट बनाएं" पर क्लिक करें | তারিখের পরিসর বেছে "রিপোর্ট তৈরি করুন"-এ ক্লিক করুন
+Preparing... | तैयार हो रहा है... | তৈরি হচ্ছে...
+Price for one unit, without GST. | एक इकाई की क़ीमत, GST के बिना। | এক এককের দাম, GST ছাড়া।
+Receipt Date | रसीद तारीख़ | রসিদের তারিখ
+Recent Backups | हाल के बैकअप | সাম্প্রতিক ব্যাকআপ
+Remove from history | इतिहास से हटाएं | ইতিহাস থেকে সরান
+Remove from History | इतिहास से हटाएं | ইতিহাস থেকে সরান
+Restore complete — {0} records replaced for {1} to {2} | रीस्टोर पूरा — {1} से {2} के लिए {0} रिकॉर्ड बदले गए | রিস্টোর সম্পূর্ণ — {1} থেকে {2}-এর জন্য {0}টি রেকর্ড বদলানো হয়েছে
+Restore failed. Please try again. | रीस्टोर नहीं हो सका। कृपया फिर से कोशिश करें। | রিস্টোর ব্যর্থ হয়েছে। আবার চেষ্টা করুন।
+Restoring... | रीस्टोर हो रहा है... | রিস্টোর হচ্ছে...
+Search by Bill No, Guest, Reference, Staff... | बिल नं., मेहमान, संदर्भ, स्टाफ़ से खोजें... | বিল নং, অতিথি, রেফারেন্স, কর্মী দিয়ে খুঁজুন...
+Select the date range and click Download Backup. Leave both dates blank to back up everything. | तारीख़ सीमा चुनें और "बैकअप डाउनलोड करें" पर क्लिक करें। सब कुछ बैकअप करने के लिए दोनों तारीख़ें ख़ाली छोड़ें। | তারিখের পরিসর বেছে "ব্যাকআপ ডাউনলোড করুন"-এ ক্লিক করুন। সবকিছুর ব্যাকআপ নিতে দুটি তারিখই ফাঁকা রাখুন।
+skipped (already there), | छोड़े गए (पहले से मौजूद), | বাদ দেওয়া হয়েছে (আগে থেকে আছে),
+Supplier - Address | सप्लायर - पता | সরবরাহকারী - ঠিকানা
+Supplier - GST Number | सप्लायर - GST नंबर | সরবরাহকারী - GST নম্বর
+Supplier - Name | सप्लायर - नाम | সরবরাহকারী - নাম
+Supplier - Pincode | सप्लायर - पिनकोड | সরবরাহকারী - পিনকোড
+Supplier invoice number. An invoice already in Receipt Notes is skipped. | सप्लायर इनवॉइस नंबर। रसीद नोट में पहले से मौजूद इनवॉइस छोड़ दिया जाता है। | সরবরাহকারীর ইনভয়েস নম্বর। রসিদ নোটে আগে থেকে থাকা ইনভয়েস বাদ দেওয়া হয়।
+Supplier name. Rows with the same Party and Invoice No are one Receipt Note. | सप्लायर का नाम। एक ही पार्टी और इनवॉइस नं. वाली पंक्तियाँ एक रसीद नोट होती हैं। | সরবরাহকারীর নাম। একই পার্টি ও ইনভয়েস নং-এর সারিগুলি একটি রসিদ নোট।
+The "{0}" sheet has no company rows. | "{0}" शीट में कोई कंपनी पंक्ति नहीं है। | "{0}" শিটে কোনো কোম্পানির সারি নেই।
+The "{0}" sheet has no purchase rows. | "{0}" शीट में कोई ख़रीद पंक्ति नहीं है। | "{0}" শিটে কোনো কেনার সারি নেই।
+The "{0}" sheet has no rows. | "{0}" शीट में कोई पंक्ति नहीं है। | "{0}" শিটে কোনো সারি নেই।
+The Store location that receives it, from the Location Master. | इसे पाने वाला स्टोर स्थान, स्थान मास्टर से। | যে স্টোর লোকেশন এটি পায়, লোকেশন মাস্টার থেকে।
+This replaces data only for the exact From/To range below — every other date is left untouched. The dates must match the backup file's own range exactly. | यह केवल नीचे दी गई सटीक से/तक सीमा का डेटा बदलता है — बाकी हर तारीख़ वैसी ही रहती है। तारीख़ें बैकअप फ़ाइल की अपनी सीमा से बिल्कुल मेल खानी चाहिए। | এটি শুধু নিচের নির্দিষ্ট থেকে/পর্যন্ত পরিসরের ডেটা বদলায় — অন্য সব তারিখ একই থাকে। তারিখগুলি ব্যাকআপ ফাইলের নিজস্ব পরিসরের সাথে হুবহু মিলতে হবে।
+This will delete and replace data from | यह इस तारीख़ से डेटा हटाकर बदल देगा | এটি এই তারিখ থেকে ডেটা মুছে বদলে দেবে
+To Date * | अंतिम तारीख़ * | শেষ তারিখ *
+Total Cancelled Bills | कुल रद्द बिल | মোট বাতিল বিল
+Total Cancelled Value | कुल रद्द मूल्य | মোট বাতিল মূল্য
+Try adjusting your date range, module filter or search query. | तारीख़ सीमा, मॉड्यूल फ़िल्टर या खोज बदलकर देखें। | তারিখের পরিসর, মডিউল ফিল্টার বা অনুসন্ধান বদলে দেখুন।
+Type of Supply | आपूर्ति का प्रकार | সরবরাহের ধরন
+Update existing from the sheet (empty cells change nothing) | शीट से मौजूदा अपडेट करें (ख़ाली सेल कुछ नहीं बदलते) | শিট থেকে বর্তমানগুলি আপডেট করুন (ফাঁকা ঘর কিছু বদলায় না)
+updated, | अपडेट हुए, | আপডেট হয়েছে,
+with a mistake. | गलती के साथ। | ভুলসহ।
+with the uploaded backup. Data outside this range is not affected. This cannot be undone. | अपलोड किए गए बैकअप से। इस सीमा के बाहर का डेटा प्रभावित नहीं होता। इसे पलटा नहीं जा सकता। | আপলোড করা ব্যাকআপ দিয়ে। এই পরিসরের বাইরের ডেটায় প্রভাব পড়ে না। এটি ফেরানো যাবে না।
+yes for IGST, no (or empty) for CGST + SGST. The same on every row of an invoice. | IGST के लिए yes, CGST + SGST के लिए no (या ख़ाली)। एक इनवॉइस की हर पंक्ति में एक जैसा। | IGST-এর জন্য yes, CGST + SGST-এর জন্য no (বা খালি)। একটি ইনভয়েসের প্রতিটি সারিতে একই।
+Yes, Restore | हाँ, रीस्टोर करें | হ্যাঁ, রিস্টোর করুন
+Your data is safe! | आपका डेटा सुरक्षित है! | আপনার ডেটা নিরাপদ!

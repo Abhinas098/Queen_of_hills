@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text.dart';
@@ -61,7 +61,7 @@ class SearchField extends StatelessWidget {
             textInputAction: TextInputAction.search,
             style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             decoration: InputDecoration(
-              hintText: hint,
+              hintText: tr(hint),
               prefixIcon:
                   const Icon(Icons.search_rounded, color: AppColors.muted, size: 20),
               suffixIcon: controller.text.isNotEmpty
@@ -272,7 +272,7 @@ class _ToastState extends State<_Toast> with SingleTickerProviderStateMixin {
                 else
                   IconButton(
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Dismiss',
+                      tooltip: tr('Dismiss'),
                       onPressed: _close,
                       icon: const Icon(Icons.close_rounded, size: 18, color: Colors.white54)),
               ]),

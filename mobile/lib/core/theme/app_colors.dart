@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../i18n/material.dart';
 
 // ServeOps — warm bistro paper, not cold SaaS grey.
 // Ember orange stays the brand; everything around it went warm and edible:

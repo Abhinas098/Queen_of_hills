@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'core/i18n/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
@@ -32,6 +33,10 @@ class ServeOpsApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'ServeOps Restaurant',
+      // Date pickers, copy/paste menus and other built-in Flutter texts follow the chosen language.
+      locale: Locale(I18n.language),
+      supportedLocales: [for (final l in I18n.languages) Locale(l.code)],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: router,

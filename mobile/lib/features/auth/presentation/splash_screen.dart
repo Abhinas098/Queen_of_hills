@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import '../../../core/theme/app_colors.dart';
 
 /// Session gate: shown while the token is restoring. The router holds here

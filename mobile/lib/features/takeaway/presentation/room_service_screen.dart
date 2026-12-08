@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/permissions.dart';
@@ -104,8 +104,8 @@ class _RoomServiceScreenState extends ConsumerState<RoomServiceScreen> {
             TextField(
               controller: search,
               onChanged: (_) => setS(() {}),
-              decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded), hintText: 'Search by room no. or guest name…'),
+              decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.search_rounded), hintText: tr('Search by room no. or guest name…')),
             ),
             const SizedBox(height: 8),
             if (list.isEmpty)
@@ -144,8 +144,8 @@ class _RoomServiceScreenState extends ConsumerState<RoomServiceScreen> {
         content: TextField(
             controller: c,
             autofocus: true,
-            decoration: const InputDecoration(
-                labelText: 'Reason for Cancellation *', hintText: 'e.g. Guest changed mind…')),
+            decoration: InputDecoration(
+                labelText: tr('Reason for Cancellation *'), hintText: tr('e.g. Guest changed mind…'))),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Back')),
           FilledButton(
@@ -295,7 +295,7 @@ class _RoomServiceScreenState extends ConsumerState<RoomServiceScreen> {
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         title: const Text('Room Service'),
-        actions: [IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
+        actions: [IconButton(tooltip: tr('Refresh'), icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _newOrder,

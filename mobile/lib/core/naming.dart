@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'i18n/material.dart';
 
 /// Web terminology — the ONE place visible words and status styles live.
 /// Source of truth: the web Restaurant module (see restaurant-doc/07-web-naming-and-workflow.md).

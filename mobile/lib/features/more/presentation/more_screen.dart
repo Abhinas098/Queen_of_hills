@@ -1,5 +1,5 @@
 import '../../../shared/widgets/adaptive_layout.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -299,7 +299,7 @@ class MoreScreen extends ConsumerWidget {
           child: IconButton(
             icon: const Icon(Icons.logout_rounded,
                 color: Colors.white, size: 19),
-            tooltip: 'Sign out',
+            tooltip: tr('Sign out'),
             onPressed: () async {
               await ref.read(authStateProvider.notifier).logout();
             },

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -80,11 +80,11 @@ class _BillSectionsScreenState extends ConsumerState<BillSectionsScreen> {
               Row(children: [
                 Expanded(
                     flex: 3,
-                    child: TextField(controller: name, decoration: const InputDecoration(labelText: 'Section name * (e.g. Drinks)'))),
+                    child: TextField(controller: name, decoration: InputDecoration(labelText: tr('Section name * (e.g. Drinks)')))),
                 const SizedBox(width: 10),
                 Expanded(
                     child: TextField(
-                        controller: order, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Order'))),
+                        controller: order, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Order')))),
               ]),
               const SizedBox(height: 12),
               const Text('Categories in this section', style: AppText.label),

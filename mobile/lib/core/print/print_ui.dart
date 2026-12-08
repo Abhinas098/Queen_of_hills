@@ -1,6 +1,6 @@
 import 'package:serveops_restaurant/core/config/server_endpoint.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import '../i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
@@ -236,7 +236,7 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.topLeft,
-                child: Text(text,
+                child: Text.untranslated(text,
                     softWrap: false,
                     style: const TextStyle(
                         fontFamily: 'monospace', fontSize: 12.5, height: 1.4, fontWeight: FontWeight.w700, color: AppColors.ink)),
@@ -268,14 +268,14 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
             // Thermal only: straight to the counter's printer (the Print Agent).
             if (widget.sendToPrinter != null && !_a4)
               IconButton(
-                tooltip: 'Send to thermal printer',
+                tooltip: tr('Send to thermal printer'),
                 onPressed: _retrying ? null : _retry,
                 icon: _retrying
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                     : const Icon(Icons.local_printshop_rounded),
               ),
             IconButton(
-              tooltip: 'Copy',
+              tooltip: tr('Copy'),
               icon: const Icon(Icons.copy_rounded),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: _text));
@@ -283,7 +283,7 @@ class _ReceiptSheetState extends State<_ReceiptSheet> {
               },
             ),
             IconButton(
-                tooltip: 'Close',
+                tooltip: tr('Close'),
                 icon: const Icon(Icons.close_rounded),
                 onPressed: () => Navigator.of(ctx).pop()),
           ]),

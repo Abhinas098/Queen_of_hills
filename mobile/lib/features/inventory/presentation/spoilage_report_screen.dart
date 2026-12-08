@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -124,7 +124,7 @@ class _SpoilageReportScreenState extends ConsumerState<SpoilageReportScreen> {
         actions: [
           if (reportSendEnabled(pc))
             IconButton(
-                tooltip: 'Send report',
+                tooltip: tr('Send report'),
                 icon: const Icon(Icons.send_rounded),
                 onPressed: list.isEmpty
                     ? null
@@ -137,7 +137,7 @@ class _SpoilageReportScreenState extends ConsumerState<SpoilageReportScreen> {
                             rows: _tableRows(),
                             totals: _totals()))),
           IconButton(
-              tooltip: 'Export CSV',
+              tooltip: tr('Export CSV'),
               icon: const Icon(Icons.download_rounded),
               onPressed: list.isEmpty
                   ? null

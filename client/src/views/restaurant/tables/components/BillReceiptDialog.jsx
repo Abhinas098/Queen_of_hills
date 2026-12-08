@@ -639,6 +639,8 @@ export default function BillReceiptDialog({
         )}
         <Box
           id="bill-receipt-paper"
+          // The preview matches the paper, which prints in English.
+          translate="no"
           sx={{ display: isKotPrint && (ticketed || printConfig?.compactKotEnabled) ? 'none' : 'block', bgcolor: '#FFFFFF', border: '1px solid rgba(148,163,184,0.18)', borderRadius: 3, p: 3, fontFamily: '"Courier New", Courier, monospace' }}
         >
           <Stack alignItems="center" spacing={0.5} sx={{ mb: 2 }}>

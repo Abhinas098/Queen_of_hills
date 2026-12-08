@@ -13,6 +13,7 @@ import logoMark from '../../../assets/images/serveops-mark.svg';
 import heroPhoto from '../../../assets/images/auth/login-hero.png';
 
 import useAuth from '../../../hooks/useAuth';
+import { LanguageSwitcher } from '../../../i18n';
 import { APP_AUTH } from 'config';
 
 // assets
@@ -384,6 +385,8 @@ export default function Login() {
           />
 
           {!isLoggedIn && <ViewOnlyAlert />}
+
+          <LanguageSwitcher variant="chips" sx={{ mb: 2.5, pr: { sm: 8 } }} />
 
           <Link to="#" aria-label="logo" style={{ textDecoration: 'none' }}>
             <Box sx={{ mb: 3, display: { xs: 'flex', md: 'none' }, justifyContent: 'center' }}>

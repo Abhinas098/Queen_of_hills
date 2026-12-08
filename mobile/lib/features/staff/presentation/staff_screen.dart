@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/permissions.dart';
 import '../../../core/data/restaurant_repository.dart';
@@ -226,13 +226,13 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                      tooltip: 'Edit ${s.name}',
+                                      tooltip: tr('Edit ${s.name}'),
                                       icon: const Icon(
                                           Icons.edit_outlined),
                                       onPressed: () => _editor(
                                           context, ref, s)),
                                   IconButton(
-                                      tooltip: 'Delete ${s.name}',
+                                      tooltip: tr('Delete ${s.name}'),
                                       icon: const Icon(
                                           Icons
                                               .delete_outline_rounded,
@@ -363,14 +363,14 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                 TextField(
                     controller: empId,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                        hintText: 'e.g. EMP-001',
-                        helperText: 'Auto-generated or custom ID')),
+                    decoration: InputDecoration(
+                        hintText: tr('e.g. EMP-001'),
+                        helperText: tr('Auto-generated or custom ID'))),
                 lbl('Full Name *'),
                 TextField(
                     controller: name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(hintText: 'Enter full name')),
+                    decoration: InputDecoration(hintText: tr('Enter full name'))),
                 lbl('Designation / Role *'),
                 // Watched, so designations that arrive after the sheet opens still appear.
                 Consumer(builder: (_, sheetRef, _) {
@@ -391,26 +391,26 @@ class _StaffScreenState extends ConsumerState<StaffScreen> {
                 TextField(
                     controller: dept,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(hintText: 'e.g. Kitchen')),
+                    decoration: InputDecoration(hintText: tr('e.g. Kitchen'))),
                 lbl('Email Address *'),
                 TextField(
                     controller: email,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(hintText: 'name@example.com')),
+                    decoration: InputDecoration(hintText: tr('name@example.com'))),
                 lbl('Phone Number *'),
                 TextField(
                     controller: phone,
                     keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(hintText: '10-digit mobile number')),
+                    decoration: InputDecoration(hintText: tr('10-digit mobile number'))),
                 lbl(s == null ? 'Login Password *' : 'Login Password (leave blank to keep)'),
                 TextField(
                     controller: password,
                     obscureText: !showPw,
                     maxLength: 20, // web: password max length 20 (02/11/2026)
                     decoration: InputDecoration(
-                        hintText: 'Create secure login password',
+                        hintText: tr('Create secure login password'),
                         helperText:
-                            'Staff uses this email and password for POS terminal login',
+                            tr('Staff uses this email and password for POS terminal login'),
                         suffixIcon: IconButton(
                           icon: Icon(showPw
                               ? Icons.visibility_off_outlined

@@ -1,5 +1,6 @@
 import 'package:serveops_restaurant/core/config/server_endpoint.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
+import '../../../core/i18n/language_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/auth/permissions.dart';
@@ -121,6 +122,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: AppText.caption),
             ),
           ),
+          const SizedBox(height: 16),
+          const Text('LANGUAGE', style: AppText.label),
+          const SizedBox(height: 8),
+          const Align(alignment: Alignment.centerLeft, child: LanguagePicker()),
           // Absent (not "—") when the account has no business date to show.
           if (_bizDate != null) ...[
             const SizedBox(height: 16),
@@ -523,9 +528,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               TextField(
                   controller: apiKeyC,
-                  decoration: const InputDecoration(
-                      labelText: 'WhatsApp API key',
-                      hintText: 'Leave blank to skip WhatsApp sending')),
+                  decoration: InputDecoration(
+                      labelText: tr('WhatsApp API key'),
+                      hintText: tr('Leave blank to skip WhatsApp sending'))),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
@@ -547,8 +552,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 6),
               TextField(
                   controller: smtpHostC,
-                  decoration: const InputDecoration(
-                      labelText: 'SMTP host', hintText: 'mail.example.com')),
+                  decoration: InputDecoration(
+                      labelText: tr('SMTP host'), hintText: tr('mail.example.com'))),
               const SizedBox(height: 8),
               Row(children: [
                 Expanded(
@@ -556,19 +561,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         controller: smtpPortC,
                         keyboardType: TextInputType.number,
                         decoration:
-                            const InputDecoration(labelText: 'SMTP port'))),
+                            InputDecoration(labelText: tr('SMTP port')))),
                 const SizedBox(width: 10),
                 Expanded(
                     child: TextField(
                         controller: smtpUserC,
-                        decoration: const InputDecoration(
-                            labelText: 'SMTP email / user'))),
+                        decoration: InputDecoration(
+                            labelText: tr('SMTP email / user')))),
               ]),
               const SizedBox(height: 8),
               TextField(
                   controller: smtpPassC,
                   obscureText: true,
-                  decoration: const InputDecoration(labelText: 'SMTP password')),
+                  decoration: InputDecoration(labelText: tr('SMTP password'))),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton(
@@ -630,18 +635,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const SizedBox(height: 8),
               TextField(
                   controller: nameC,
-                  decoration: const InputDecoration(labelText: 'Name')),
+                  decoration: InputDecoration(labelText: tr('Name'))),
               const SizedBox(height: 8),
               TextField(
                   controller: phoneC,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                      labelText: 'Phone (with country code)', hintText: '+919876543210')),
+                  decoration: InputDecoration(
+                      labelText: tr('Phone (with country code)'), hintText: '+919876543210')),
               const SizedBox(height: 8),
               TextField(
                   controller: emailC,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email (optional)')),
+                  decoration: InputDecoration(labelText: tr('Email (optional)'))),
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
@@ -660,8 +665,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (pdfOn)
                 TextField(
                     controller: pdfTime,
-                    decoration: const InputDecoration(
-                        labelText: 'Send time (HH:mm)', hintText: '22:00')),
+                    decoration: InputDecoration(
+                        labelText: tr('Send time (HH:mm)'), hintText: '22:00')),
               SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Excel / CSV detail'),
@@ -670,8 +675,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (excelOn)
                 TextField(
                     controller: excelTime,
-                    decoration: const InputDecoration(
-                        labelText: 'Send time (HH:mm)', hintText: '22:30')),
+                    decoration: InputDecoration(
+                        labelText: tr('Send time (HH:mm)'), hintText: '22:30')),
               const SizedBox(height: 14),
               FilledButton(
                   onPressed: saveSchedule,

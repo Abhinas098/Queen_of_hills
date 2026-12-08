@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +37,7 @@ class NotificationBell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unread = ref.watch(notificationProvider.select((s) => s.unread));
     return IconButton(
-      tooltip: 'Notifications',
+      tooltip: tr('Notifications'),
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text(unreadLabel(unread)),
@@ -150,7 +150,7 @@ class _NotificationSheetState extends ConsumerState<NotificationSheet> {
                           style: AppText.caption.copyWith(color: AppColors.errorDark)),
                     ),
                   IconButton(
-                    tooltip: 'Mark all as read',
+                    tooltip: tr('Mark all as read'),
                     icon: const Icon(Icons.done_all_rounded),
                     onPressed: state.unread > 0
                         ? () => ref.read(notificationProvider.notifier).markAllRead()

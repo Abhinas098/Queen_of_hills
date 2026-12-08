@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/data/restaurant_repository.dart';
@@ -77,7 +77,7 @@ class _TakeawayBillsScreenState extends ConsumerState<TakeawayBillsScreen> {
         title: const Text(L.takeAway),
         actions: [
           IconButton(
-              tooltip: 'Refresh',
+              tooltip: tr('Refresh'),
               icon: const Icon(Icons.refresh_rounded),
               onPressed: _loading ? null : _load),
         ],

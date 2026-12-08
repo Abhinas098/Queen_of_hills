@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/restaurant_repository.dart';
 import '../../../core/network/api_exception.dart';
@@ -208,7 +208,7 @@ class _CashRegisterSheetState extends ConsumerState<CashRegisterSheet> {
                   ])),
               const SizedBox(width: 6),
               IconButton.filled(
-                  tooltip: 'Add paid-out entry',
+                  tooltip: tr('Add paid-out entry'),
                   onPressed: _busy ? null : _addPaidOut,
                   icon: const Icon(Icons.add_rounded)),
             ]),

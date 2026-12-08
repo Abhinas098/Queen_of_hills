@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../i18n/material.dart';
 import 'app_colors.dart';
 
 /// Editorial type scale — tight headings, calm body, tabular figures.

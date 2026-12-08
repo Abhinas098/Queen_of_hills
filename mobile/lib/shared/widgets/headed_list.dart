@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 
 /// A scrolling page made of a few fixed widgets around a long list. The rows are built only as they
 /// scroll into view, so a page with thousands of entries opens as quickly as one with ten.

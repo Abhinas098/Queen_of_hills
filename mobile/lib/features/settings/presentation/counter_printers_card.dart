@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/permissions.dart';
@@ -94,7 +94,7 @@ class _CounterPrintersCardState extends ConsumerState<CounterPrintersCard> {
               'Restaurant Management → Print Stations.',
               style: AppText.caption),
           trailing: IconButton(
-            tooltip: 'Refresh printers',
+            tooltip: tr('Refresh printers'),
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
           ),

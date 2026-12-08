@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
+import '../../../core/i18n/language_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -86,6 +87,14 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ]),
           ),
+
+          // ── language ──
+          const SizedBox(height: 20),
+          const Padding(
+            padding: EdgeInsets.only(left: 2, bottom: 9),
+            child: Text('LANGUAGE', style: AppText.label),
+          ),
+          const Align(alignment: Alignment.centerLeft, child: LanguagePicker()),
 
           // ── details ──
           if (rows.isNotEmpty) ...[

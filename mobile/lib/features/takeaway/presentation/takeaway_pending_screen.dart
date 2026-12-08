@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/permissions.dart';
@@ -93,8 +93,8 @@ class _TakeawayPendingScreenState extends ConsumerState<TakeawayPendingScreen> {
         content: TextField(
             controller: c,
             autofocus: true,
-            decoration: const InputDecoration(
-                labelText: 'Reason for Cancellation *', hintText: 'e.g. Customer changed mind…')),
+            decoration: InputDecoration(
+                labelText: tr('Reason for Cancellation *'), hintText: tr('e.g. Customer changed mind…'))),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Back')),
           FilledButton(
@@ -216,7 +216,7 @@ class _TakeawayPendingScreenState extends ConsumerState<TakeawayPendingScreen> {
       backgroundColor: AppColors.canvas,
       appBar: AppBar(
         title: const Text('Pending Take Away'),
-        actions: [IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
+        actions: [IconButton(tooltip: tr('Refresh'), icon: const Icon(Icons.refresh_rounded), onPressed: _load)],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

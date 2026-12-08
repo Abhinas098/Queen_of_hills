@@ -4,7 +4,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -103,7 +103,7 @@ abstract class _ReportState<W extends ConsumerStatefulWidget> extends ConsumerSt
     final format = DateFormat('dd/MM/yyyy');
     return Scaffold(
       appBar: AppBar(title: Text(title), actions: [
-        IconButton(tooltip: 'Export', onPressed: loading || data == null ? null : onExport, icon: const Icon(Icons.ios_share_rounded)),
+        IconButton(tooltip: tr('Export'), onPressed: loading || data == null ? null : onExport, icon: const Icon(Icons.ios_share_rounded)),
       ]),
       body: RefreshIndicator(
         onRefresh: load,
@@ -582,7 +582,7 @@ class ItemWiseSalesScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Item Wise Sales'), actions: [
         IconButton(
-            tooltip: 'Export',
+            tooltip: tr('Export'),
             onPressed: () => shareCsv(context, 'item-wise-sales', rows.isEmpty ? '' : reportCsv(rows, _cols, {'amount': total})),
             icon: const Icon(Icons.ios_share_rounded)),
       ]),

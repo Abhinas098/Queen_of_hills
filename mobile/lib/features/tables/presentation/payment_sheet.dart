@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import '../bill_part.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/widgets/cheque_photo_field.dart';
@@ -1308,7 +1308,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               onChanged: (_) {
                 if (error != null) setD(() => error = null);
               },
-              decoration: InputDecoration(hintText: hint, errorText: error)),
+              decoration: InputDecoration(hintText: tr(hint), errorText: tr(error))),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text(L.cancel)),
             FilledButton(
@@ -1756,8 +1756,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                           lastDate: DateTime(now.year + 1));
                       if (d != null) setState(() => _payDate.text = dayStr(d));
                     },
-                    decoration: const InputDecoration(
-                        labelText: 'Payment Date',
+                    decoration: InputDecoration(
+                        labelText: tr('Payment Date'),
                         suffixIcon: Icon(Icons.calendar_today_rounded, size: 18)),
                   ),
                 ),
@@ -1962,7 +1962,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                       width: 120,
                       child: TextField(
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: const InputDecoration(labelText: 'Disc %', isDense: true),
+                        decoration: InputDecoration(labelText: tr('Disc %'), isDense: true),
                         controller: _itemController(i),
                         onChanged: (v) => _setItemDisc(i, v),
                       ),
@@ -2000,7 +2000,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               child: TextField(
                 controller: _overallValue,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Discount value'),
+                decoration: InputDecoration(labelText: tr('Discount value')),
               ),
             ),
             const SizedBox(width: 8),
@@ -2118,7 +2118,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
         TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: _detailsRequired ? 'Customer Name *' : 'Customer Name', hintText: 'Enter customer name')),
+            decoration: InputDecoration(labelText: tr(_detailsRequired ? 'Customer Name *' : 'Customer Name'), hintText: tr('Enter customer name'))),
         const SizedBox(height: 10),
         TextField(
             controller: _phone,
@@ -2129,7 +2129,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               _scheduleBalanceLookup();
               _scheduleSpecialLookup();
             },
-            decoration: InputDecoration(labelText: _detailsRequired ? 'Phone Number *' : 'Phone Number', hintText: '+91 XXXXX XXXXX')),
+            decoration: InputDecoration(labelText: tr(_detailsRequired ? 'Phone Number *' : 'Phone Number'), hintText: tr('+91 XXXXX XXXXX'))),
         if (_pc['birthdayOfferEnabled'] == true) _specialBanner(),
         if (_hasAnyDiscount) ...[
           const SizedBox(height: 10),
@@ -2138,8 +2138,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               onChanged: (_) => _saveDiscountDraft(),
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                  labelText: _cfg.discountReasonMandatory ? L.reasonForDiscount : 'Reason for Discount (Optional)',
-                  hintText: 'e.g. Regular guest, loyalty offer, complaint waiver…')),
+                  labelText: tr(_cfg.discountReasonMandatory ? L.reasonForDiscount : 'Reason for Discount (Optional)'),
+                  hintText: tr('e.g. Regular guest, loyalty offer, complaint waiver…'))),
         ],
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
@@ -2157,8 +2157,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                 setState(() {});
               },
               decoration: InputDecoration(
-                  labelText: 'Company Name *',
-                  hintText: _enforceCompanyMaster ? 'Search Company Master' : 'Legal entity name')),
+                  labelText: tr('Company Name *'),
+                  hintText: tr(_enforceCompanyMaster ? 'Search Company Master' : 'Legal entity name'))),
           // Company Master suggestions (web CompanyAutocompleteField): picking one fills GSTIN /
           // state / state code / PIN like the web onSelectCompany.
           if (_companies.isNotEmpty && _company.text.trim().isNotEmpty)
@@ -2201,7 +2201,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               child: TextField(
                   controller: _gstin,
                   textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(labelText: 'GSTIN *', hintText: '22AAAAA0000A1Z5')),
+                  decoration: InputDecoration(labelText: tr('GSTIN *'), hintText: tr('22AAAAA0000A1Z5'))),
             ),
             const SizedBox(width: 8),
             Padding(
@@ -2214,18 +2214,18 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             ),
           ]),
           const SizedBox(height: 10),
-          TextField(controller: _address, decoration: const InputDecoration(labelText: 'Address')),
+          TextField(controller: _address, decoration: InputDecoration(labelText: tr('Address'))),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(flex: 3, child: TextField(controller: _state, decoration: const InputDecoration(labelText: 'State'))),
+            Expanded(flex: 3, child: TextField(controller: _state, decoration: InputDecoration(labelText: tr('State')))),
             const SizedBox(width: 8),
-            Expanded(flex: 2, child: TextField(controller: _stateCode, decoration: const InputDecoration(labelText: 'State Code'))),
+            Expanded(flex: 2, child: TextField(controller: _stateCode, decoration: InputDecoration(labelText: tr('State Code')))),
           ]),
           const SizedBox(height: 10),
           TextField(
               controller: _pincode,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'PIN Code')),
+              decoration: InputDecoration(labelText: tr('PIN Code'))),
         ],
         const SizedBox(height: 16),
         Row(children: [
@@ -2495,9 +2495,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             keyboardType: TextInputType.emailAddress,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-                labelText: 'Guest email',
-                hintText: 'guest@example.com',
-                errorText: _emailController.text.trim().isEmpty ? 'Email not provided' : null),
+                labelText: tr('Guest email'),
+                hintText: tr('guest@example.com'),
+                errorText: tr(_emailController.text.trim().isEmpty ? 'Email not provided' : null)),
           ),
         ],
       ]),
@@ -2525,7 +2525,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
           content: TextField(
               controller: c,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email address')),
+              decoration: InputDecoration(labelText: tr('Email address'))),
           actions: [
             TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
@@ -2665,7 +2665,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             controller: _cashReceived,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(labelText: L.cashReceived, prefixText: '₹ '),
+            decoration: InputDecoration(labelText: tr(L.cashReceived), prefixText: '₹ '),
           ),
           Wrap(spacing: 8, children: [
             for (final amt in [100, 200, 500, 2000])
@@ -2688,19 +2688,19 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
           TextField(
               controller: _bankName,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Bank Name *')),
+              decoration: InputDecoration(labelText: tr('Bank Name *'))),
           const SizedBox(height: 10),
           TextField(
               controller: _utr,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'UTR ID *')),
+              decoration: InputDecoration(labelText: tr('UTR ID *'))),
         ];
       case 'upi':
         return [
           TextField(
               controller: _upiTxn,
               decoration: InputDecoration(
-                  labelText: _cardRefsMandatory ? 'Transaction ID *' : 'Transaction ID (optional)')),
+                  labelText: tr(_cardRefsMandatory ? 'Transaction ID *' : 'Transaction ID (optional)'))),
           const SizedBox(height: 8),
           Wrap(spacing: 8, children: [
             for (final a in ['PhonePe', 'Google Pay', 'Paytm', 'BHIM UPI', 'Amazon Pay', 'Other'])
@@ -2717,12 +2717,12 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                 child: TextField(
                     controller: _cardNo,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: _cardRefsMandatory ? 'Card No. *' : 'Card No. (optional)'))),
+                    decoration: InputDecoration(labelText: tr(_cardRefsMandatory ? 'Card No. *' : 'Card No. (optional)')))),
             const SizedBox(width: 10),
             Expanded(
                 child: TextField(
                     controller: _cardUtr,
-                    decoration: const InputDecoration(labelText: 'UTR ID (optional)'))),
+                    decoration: InputDecoration(labelText: tr('UTR ID (optional)')))),
           ]),
         ];
       case 'check':
@@ -2731,7 +2731,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               controller: _chequeNo,
               onChanged: (_) => setState(() {}),
               decoration:
-                  const InputDecoration(labelText: 'Cheque No. *')),
+                  InputDecoration(labelText: tr('Cheque No. *'))),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
@@ -2752,9 +2752,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               child: AbsorbPointer(
                 child: TextField(
                     controller: _chequeDate,
-                    decoration: const InputDecoration(
-                        labelText: 'Cheque Date *',
-                        hintText: 'YYYY-MM-DD',
+                    decoration: InputDecoration(
+                        labelText: tr('Cheque Date *'),
+                        hintText: tr('YYYY-MM-DD'),
                         suffixIcon:
                             Icon(Icons.calendar_month_rounded))),
               ),
@@ -2766,8 +2766,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                     textCapitalization:
                         TextCapitalization.words,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                        labelText: 'Bank Name *'))),
+                    decoration: InputDecoration(
+                        labelText: tr('Bank Name *')))),
           ]),
           const SizedBox(height: 10),
           ChequePhotoField(url: _chequeImg, onChanged: (u) => setState(() => _chequeImg = u)),
@@ -2805,7 +2805,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               ),
               if (!_accountBusy)
                 IconButton(
-                    tooltip: 'Refresh balance',
+                    tooltip: tr('Refresh balance'),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     onPressed: _lookupBalance),
             ]),
@@ -2815,12 +2815,12 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             controller: _onAccountTendered,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-                labelText: 'Amount Tendered Now',
+            decoration: InputDecoration(
+                labelText: tr('Amount Tendered Now'),
                 prefixText: '₹ ',
                 helperMaxLines: 3,
                 helperText:
-                    'Less than the bill draws the rest from the balance above; more than the bill deposits the extra as new credit.'),
+                    tr('Less than the bill draws the rest from the balance above; more than the bill deposits the extra as new credit.')),
           ),
           if (_accountBalance != null) ...[
             const SizedBox(height: 8),
@@ -2848,8 +2848,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
           TextField(
             controller: _roomSearch,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-                hintText: 'Search by room number or guest name…', prefixIcon: Icon(Icons.search_rounded)),
+            decoration: InputDecoration(
+                hintText: tr('Search by room number or guest name…'), prefixIcon: Icon(Icons.search_rounded)),
           ),
           if (_bookingsLoading)
             const Padding(padding: EdgeInsets.all(12), child: LinearProgressIndicator())
@@ -2947,7 +2947,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                   controller: _legs[i].amount,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => _onLegAmountChanged(i),
-                  decoration: InputDecoration(labelText: 'Amount ${i + 1}', prefixText: '₹ '),
+                  decoration: InputDecoration(labelText: tr('Amount ${i + 1}'), prefixText: '₹ '),
                 ),
               ),
               if (_legs.length > 2)
@@ -2966,14 +2966,14 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
               TextField(
                 controller: _legs[i].refA,
                 decoration: InputDecoration(
-                    labelText: _cardRefsMandatory ? 'UPI Transaction ID *' : 'UPI Transaction ID (optional)',
+                    labelText: tr(_cardRefsMandatory ? 'UPI Transaction ID *' : 'UPI Transaction ID (optional)'),
                     isDense: true),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _legs[i].refB,
-                decoration: const InputDecoration(
-                    labelText: 'Payment App (optional)', isDense: true),
+                decoration: InputDecoration(
+                    labelText: tr('Payment App (optional)'), isDense: true),
               ),
             ] else if (_legs[i].method == 'card') ...[
               const SizedBox(height: 6),
@@ -2981,26 +2981,26 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                 controller: _legs[i].refA,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                    labelText: _cardRefsMandatory ? 'Card No. *' : 'Card No. (optional)', isDense: true),
+                    labelText: tr(_cardRefsMandatory ? 'Card No. *' : 'Card No. (optional)'), isDense: true),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _legs[i].refB,
-                decoration: const InputDecoration(
-                    labelText: 'UTR ID (optional)', isDense: true),
+                decoration: InputDecoration(
+                    labelText: tr('UTR ID (optional)'), isDense: true),
               ),
             ] else if (_legs[i].method == 'banktransfer') ...[
               const SizedBox(height: 6),
               TextField(
                 controller: _legs[i].refA,
-                decoration: const InputDecoration(
-                    labelText: 'Bank Name', isDense: true),
+                decoration: InputDecoration(
+                    labelText: tr('Bank Name'), isDense: true),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: _legs[i].refB,
-                decoration: const InputDecoration(
-                    labelText: 'UTR ID', isDense: true),
+                decoration: InputDecoration(
+                    labelText: tr('UTR ID'), isDense: true),
               ),
             ],
           ]),

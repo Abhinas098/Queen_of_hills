@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -69,13 +69,13 @@ class _BarInventoryScreenState extends ConsumerState<BarInventoryScreen> with Si
         appBar: AppBar(
           title: const Text('Bar Inventory'),
           bottom: TabBar(controller: _tabs, isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
-            const Tab(icon: Icon(Icons.liquor_rounded, size: 18), text: 'Stock'),
-            if (_transferOn) const Tab(icon: Icon(Icons.move_to_inbox_rounded, size: 18), text: 'Stock Requests'),
-            const Tab(icon: Icon(Icons.wine_bar_rounded, size: 18), text: 'Bar Items'),
-            const Tab(icon: Icon(Icons.receipt_long_rounded, size: 18), text: 'Receipt Notes'),
-            const Tab(icon: Icon(Icons.delete_sweep_rounded, size: 18), text: 'Wastage'),
-            const Tab(icon: Icon(Icons.fact_check_rounded, size: 18), text: 'Physical Count'),
-            const Tab(icon: Icon(Icons.assessment_rounded, size: 18), text: 'Report'),
+            Tab(icon: Icon(Icons.liquor_rounded, size: 18), text: tr('Stock')),
+            if (_transferOn) Tab(icon: Icon(Icons.move_to_inbox_rounded, size: 18), text: tr('Stock Requests')),
+            Tab(icon: Icon(Icons.wine_bar_rounded, size: 18), text: tr('Bar Items')),
+            Tab(icon: Icon(Icons.receipt_long_rounded, size: 18), text: tr('Receipt Notes')),
+            Tab(icon: Icon(Icons.delete_sweep_rounded, size: 18), text: tr('Wastage')),
+            Tab(icon: Icon(Icons.fact_check_rounded, size: 18), text: tr('Physical Count')),
+            Tab(icon: Icon(Icons.assessment_rounded, size: 18), text: tr('Report')),
           ]),
         ),
         body: TabBarView(controller: _tabs, children: [
@@ -286,22 +286,22 @@ class _ItemsTabState extends ConsumerState<_ItemsTab> with _ListLoad {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(item == null ? 'Add Bar Item' : 'Edit Bar Item', style: AppText.h2),
               const SizedBox(height: 12),
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'Item name *')),
+              TextField(controller: name, decoration: InputDecoration(labelText: tr('Item name *'))),
               const SizedBox(height: 10),
-              TextField(controller: category, decoration: const InputDecoration(labelText: 'Category (Whisky, Rum…)')),
+              TextField(controller: category, decoration: InputDecoration(labelText: tr('Category (Whisky, Rum…)'))),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(
                     child: TextField(
                         controller: size,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Bottle size ML *'))),
+                        decoration: InputDecoration(labelText: tr('Bottle size ML *')))),
                 const SizedBox(width: 10),
                 Expanded(
                     child: TextField(
                         controller: reorder,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Low stock alert (bottles)'))),
+                        decoration: InputDecoration(labelText: tr('Low stock alert (bottles)')))),
               ]),
               const SizedBox(height: 4),
               const Text('Stock before the first receipt note goes in with Physical Count.', style: AppText.caption),
@@ -558,10 +558,10 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 20), children: [
           const Text('New Receipt Note', style: AppText.h2),
           const SizedBox(height: 12),
-          TextField(controller: _supplier, decoration: const InputDecoration(labelText: 'Supplier *')),
+          TextField(controller: _supplier, decoration: InputDecoration(labelText: tr('Supplier *'))),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: TextField(controller: _invoice, decoration: const InputDecoration(labelText: 'Invoice No.'))),
+            Expanded(child: TextField(controller: _invoice, decoration: InputDecoration(labelText: tr('Invoice No.')))),
             const SizedBox(width: 10),
             Expanded(
               child: OutlinedButton(
@@ -590,7 +590,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
                     child: DropdownButtonFormField<String>(
                       isExpanded: true,
                       initialValue: _lines[i].item,
-                      decoration: const InputDecoration(labelText: 'Item', isDense: true),
+                      decoration: InputDecoration(labelText: tr('Item'), isDense: true),
                       items: _itemChoices,
                       onChanged: (v) => setState(() {
                         final l = _lines[i];
@@ -631,7 +631,7 @@ class _ReceiptFormState extends ConsumerState<_ReceiptForm> {
         controller: c,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(labelText: label, isDense: true),
+        decoration: InputDecoration(labelText: tr(label), isDense: true),
       );
 }
 
@@ -686,7 +686,7 @@ class _EntriesTabState extends ConsumerState<_EntriesTab> with _ListLoad {
               DropdownButtonFormField<String>(
                 isExpanded: true,
                 initialValue: item,
-                decoration: const InputDecoration(labelText: 'Bar item *'),
+                decoration: InputDecoration(labelText: tr('Bar item *')),
                 items: itemChoices,
                 onChanged: (v) => setS(() => item = v),
               ),
@@ -696,7 +696,7 @@ class _EntriesTabState extends ConsumerState<_EntriesTab> with _ListLoad {
                     child: TextField(
                         controller: bottles,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'Sealed bottles'))),
+                        decoration: InputDecoration(labelText: tr('Sealed bottles')))),
                 const SizedBox(width: 10),
                 // Only sealed bottles can go back to the supplier (server).
                 if (type != 'return')
@@ -704,10 +704,10 @@ class _EntriesTabState extends ConsumerState<_EntriesTab> with _ListLoad {
                       child: TextField(
                           controller: ml,
                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          decoration: const InputDecoration(labelText: 'ML'))),
+                          decoration: InputDecoration(labelText: tr('ML')))),
               ]),
               const SizedBox(height: 10),
-              TextField(controller: reason, decoration: const InputDecoration(labelText: 'Reason *')),
+              TextField(controller: reason, decoration: InputDecoration(labelText: tr('Reason *'))),
               const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: () async {
@@ -774,7 +774,7 @@ return Opacity(
                       trailing: r['status'] == 'cancelled'
                           ? null
                           : IconButton(
-                              tooltip: 'Cancel entry',
+                              tooltip: tr('Cancel entry'),
                               icon: const Icon(Icons.undo_rounded, color: AppColors.error),
                               onPressed: () async {
                                 final ok = await confirmDialog(context,
@@ -859,14 +859,14 @@ return () {
                                   controller: b[id],
                                   keyboardType: TextInputType.number,
                                   onChanged: (_) => setS(() {}),
-                                  decoration: const InputDecoration(labelText: 'Sealed', isDense: true))),
+                                  decoration: InputDecoration(labelText: tr('Sealed'), isDense: true))),
                           const SizedBox(width: 8),
                           Expanded(
                               child: TextField(
                                   controller: m[id],
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   onChanged: (_) => setS(() {}),
-                                  decoration: const InputDecoration(labelText: 'Open ML', isDense: true))),
+                                  decoration: InputDecoration(labelText: tr('Open ML'), isDense: true))),
                           const SizedBox(width: 8),
                           SizedBox(
                             width: 90,
@@ -882,7 +882,7 @@ return () {
                     );
                   }();
 }, tail: [
-TextField(controller: note, decoration: const InputDecoration(labelText: 'Note')),
+TextField(controller: note, decoration: InputDecoration(labelText: tr('Note'))),
 if (err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err!, style: const TextStyle(color: AppColors.error))),
 const SizedBox(height: 12),
 FilledButton(
@@ -934,7 +934,7 @@ return Opacity(
                     trailing: r['status'] == 'cancelled'
                         ? null
                         : IconButton(
-                            tooltip: 'Cancel count',
+                            tooltip: tr('Cancel count'),
                             icon: const Icon(Icons.undo_rounded, color: AppColors.error),
                             onPressed: () async {
                               final ok = await confirmDialog(context,
@@ -1083,7 +1083,7 @@ return ListTile(
               onSelect: _pick,
             ),
           ),
-          IconButton(tooltip: 'Export', icon: const Icon(Icons.file_download_outlined), onPressed: _export),
+          IconButton(tooltip: tr('Export'), icon: const Icon(Icons.file_download_outlined), onPressed: _export),
         ]),
         Expanded(
           child: _loading

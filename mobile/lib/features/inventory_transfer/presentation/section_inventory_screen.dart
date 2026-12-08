@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -26,7 +26,7 @@ class SectionInventoryScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('$name Inventory'),
-          bottom: const TabBar(tabs: [Tab(text: 'Stock'), Tab(text: 'Requests')]),
+          bottom: TabBar(tabs: [Tab(text: tr('Stock')), Tab(text: tr('Requests'))]),
         ),
         body: TabBarView(children: [
           // Not kept alive: coming back to Stock reads it again, as on the web.

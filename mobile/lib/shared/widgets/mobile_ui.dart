@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -178,7 +178,7 @@ class MobileSearchBar extends StatelessWidget {
         textInputAction: TextInputAction.search,
         style: AppText.body.copyWith(fontSize: 14),
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: tr(hint),
           filled: false,
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
@@ -651,7 +651,7 @@ class SquareIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: tooltip ?? '',
+      message: tr(tooltip ?? ''),
       child: Material(
         color: fill ?? Colors.white,
         borderRadius: BorderRadius.circular(14),
@@ -725,13 +725,13 @@ class CardActions extends StatelessWidget {
       Expanded(
         child: primaryTooltip == null
             ? primary
-            : Tooltip(message: primaryTooltip!, child: primary),
+            : Tooltip(message: tr(primaryTooltip!), child: primary),
       ),
       if (secondaryIcon != null && onSecondary != null) ...[
         const SizedBox(width: 8),
         SquareIconButton(
           icon: secondaryIcon!,
-          tooltip: secondaryTooltip,
+          tooltip: tr(secondaryTooltip),
           size: 44,
           onTap: onSecondary!,
           color: tone == ActionTone.ember

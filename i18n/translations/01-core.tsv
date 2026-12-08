@@ -1,0 +1,298 @@
+# Core: login, sidebar, header, common buttons and billing words.
+# Format: English | हिन्दी | বাংলা
+— enter it above and try again. | — इसे ऊपर डालें और फिर से कोशिश करें। | — এটি উপরে লিখে আবার চেষ্টা করুন।
+— increase amount tendered or the guest/company's balance is insufficient. | — दी गई राशि बढ़ाएँ, या मेहमान/कंपनी का बैलेंस कम है। | — দেওয়া টাকার পরিমাণ বাড়ান, অথবা অতিথি/কোম্পানির ব্যালেন্স যথেষ্ট নয়।
+— paying now | — अभी भुगतान | — এখন পেমেন্ট
+— Process Payment | — भुगतान करें | — পেমেন্ট করুন
+: food is ready | : खाना तैयार है | : খাবার তৈরি
+? Flat | ? फ्लैट | ? ফ্ল্যাট
+?{0} flat off | ?{0} फ्लैट छूट | ?{0} ফ্ল্যাট ছাড়
+. Can only be corrected to yesterday ( | । केवल कल की तारीख में सुधारा जा सकता है ( | । শুধু গতকালের তারিখে সংশোধন করা যাবে (
+. Check the money in your UPI app before settling. | । सेटल करने से पहले अपने UPI ऐप में पैसा जाँच लें। | । সেটল করার আগে আপনার UPI অ্যাপে টাকা দেখে নিন।
+. It may have been accepted in their partner app. | । हो सकता है इसे उनके पार्टनर ऐप में स्वीकार कर लिया गया हो। | । হয়তো এটি তাদের পার্টনার অ্যাপে গ্রহণ করা হয়েছে।
+. The table will be cleared now and payment collected later. | । टेबल अभी खाली हो जाएगी और भुगतान बाद में लिया जाएगा। | । টেবিল এখনই খালি হবে এবং পেমেন্ট পরে নেওয়া হবে।
+· {0} days ago | · {0} दिन पहले | · {0} দিন আগে
+· in {0} days | · {0} दिन में | · {0} দিনের মধ্যে
+· Ref | · संदर्भ | · রেফ
+· Ref {0} | · संदर्भ {0} | · রেফ {0}
+· Room | · कमरा | · রুম
+· today | · आज | · আজ
+· UTR: {0} | · UTR: {0} | · UTR: {0}
+"{0}" removed from staff directory | "{0}" को स्टाफ सूची से हटा दिया गया | "{0}" স্টাফ তালিকা থেকে সরানো হয়েছে
+(adds 1 each time) | (हर बार 1 जुड़ता है) | (প্রতিবার 1 যোগ হয়)
+(bill {0}) | (बिल {0}) | (বিল {0})
+(Happy Hour) | (हैप्पी आवर) | (হ্যাপি আওয়ার)
+(Leave blank to keep unchanged) | (बदलाव न करने के लिए खाली छोड़ें) | (অপরিবর্তিত রাখতে ফাঁকা রাখুন)
+(optional) | (वैकल्पिक) | (ঐচ্ছিক)
+(this device only) | (केवल इस डिवाइस पर) | (শুধু এই ডিভাইসে)
+) — collected at hotel checkout. The rest of this split is collected now. | ) — होटल चेकआउट पर लिया जाएगा। बाकी हिस्सा अभी लिया जाएगा। | ) — হোটেল চেকআউটে নেওয়া হবে। বাকি অংশ এখন নেওয়া হবে।
+) — rejected if that date has already been closed via Day End. Affects new bills across Hotel, Restaurant, and Banquet. | ) — अगर वह तारीख डे एंड से बंद हो चुकी है तो अस्वीकार होगा। होटल, रेस्टोरेंट और बैंक्वेट के नए बिलों पर लागू। | ) — ওই তারিখ ডে এন্ডে বন্ধ হয়ে গেলে বাতিল হবে। হোটেল, রেস্টুরেন্ট ও ব্যাঙ্কোয়েটের নতুন বিলে প্রযোজ্য।
+) · paying now | ) · अभी भुगतान | ) · এখন পেমেন্ট
+)? They will no longer be able to log into the terminal. | )? वे अब टर्मिनल में लॉग इन नहीं कर पाएँगे। | )? তারা আর টার্মিনালে লগ ইন করতে পারবে না।
+). Table clears now — amount collected at hotel checkout. | )। टेबल अभी खाली होगी — राशि होटल चेकआउट पर ली जाएगी। | )। টেবিল এখনই খালি হবে — টাকা হোটেল চেকআউটে নেওয়া হবে।
+[Print] failed: | [प्रिंट] विफल: | [প্রিন্ট] ব্যর্থ:
+[Print] KOT / BOT not received: | [प्रिंट] KOT / BOT नहीं मिला: | [প্রিন্ট] KOT / BOT পাওয়া যায়নি:
+[Print] KOT number not received: | [प्रिंट] KOT नंबर नहीं मिला: | [প্রিন্ট] KOT নম্বর পাওয়া যায়নি:
+{0} · Live since {1} | {0} · {1} से लाइव | {0} · {1} থেকে লাইভ
+{0} accepted · ready in about {1} min | {0} स्वीकार · लगभग {1} मिनट में तैयार | {0} গৃহীত · প্রায় {1} মিনিটে তৈরি
+{0} Bill | {0} बिल | {0} বিল
+{0} customer | {0} ग्राहक | {0} গ্রাহক
+{0} d ago | {0} दिन पहले | {0} দিন আগে
+{0} flat off | {0} फ्लैट छूट | {0} ফ্ল্যাট ছাড়
+{0} h ago | {0} घंटे पहले | {0} ঘণ্টা আগে
+{0} is on {1}, so the offer cannot be used today | {0} {1} को है, इसलिए ऑफ़र आज इस्तेमाल नहीं हो सकता | {0} {1} তারিখে, তাই অফারটি আজ ব্যবহার করা যাবে না
+{0} menu item(s) use "{1}". They will have no station. Remove it? | {0} मेनू आइटम "{1}" का उपयोग करते हैं। उनका कोई स्टेशन नहीं रहेगा। हटाएँ? | {0}টি মেনু আইটেম "{1}" ব্যবহার করে। তাদের কোনো স্টেশন থাকবে না। সরাবেন?
+{0} min ago | {0} मिनट पहले | {0} মিনিট আগে
+{0} Modules | {0} मॉड्यूल | {0}টি মডিউল
+{0} of grace time left | {0} ग्रेस समय बाकी | {0} গ্রেস সময় বাকি
+{0} offer already used this year{1} | {0} ऑफ़र इस साल पहले ही इस्तेमाल हो चुका है{1} | {0} অফার এ বছর ইতিমধ্যে ব্যবহার হয়েছে{1}
+{0} order · Live since {1} | {0} ऑर्डर · {1} से लाइव | {0} অর্ডার · {1} থেকে লাইভ
+{0} order{1} awaiting settlement | {0} ऑर्डर{1} सेटलमेंट बाकी | {0}টি অর্ডার{1} সেটলমেন্ট বাকি
+{0} preview | {0} पूर्वावलोकन | {0} প্রিভিউ
+{0} rejected | {0} अस्वीकृत | {0} বাতিল
+{0} Roles | {0} भूमिकाएँ | {0}টি ভূমিকা
+{0}% off | {0}% छूट | {0}% ছাড়
+{0}h {1}m ago | {0} घंटे {1} मिनट पहले | {0} ঘণ্টা {1} মিনিট আগে
+{0}m ago | {0} मिनट पहले | {0} মিনিট আগে
+{name}, {property}, {offer}, {date} and {validity} are filled in for each customer. An empty message uses the standard one. | {name}, {property}, {offer}, {date} और {validity} हर ग्राहक के लिए भरे जाते हैं। खाली संदेश पर मानक संदेश भेजा जाता है। | {name}, {property}, {offer}, {date} এবং {validity} প্রত্যেক গ্রাহকের জন্য বসানো হয়। খালি বার্তায় সাধারণ বার্তা যায়।
+© All rights reserved | © सर्वाधिकार सुरक्षित | © সর্বস্বত্ব সংরক্ষিত
+% Percent | % प्रतिशत | % শতাংশ
++ Add | + जोड़ें | + যোগ করুন
++ Add Split | + स्प्लिट जोड़ें | + স্প্লিট যোগ করুন
++ CGST | + CGST | + CGST
++ Round Off | + राउंड ऑफ | + রাউন্ড অফ
++ SC | + सर्विस चार्ज | + সার্ভিস চার্জ
++ SGST | + SGST | + SGST
++ VAT | + VAT | + VAT
++{0} more | +{0} और | +আরও {0}
+₹ Flat | ₹ फ्लैट | ₹ ফ্ল্যাট
+₹{0} flat off | ₹{0} फ्लैट छूट | ₹{0} ফ্ল্যাট ছাড়
+0 raises the alert at the reservation time; maximum 1440 minutes (24 hours). | 0 पर अलर्ट रिज़र्वेशन के समय आता है; अधिकतम 1440 मिनट (24 घंटे)। | 0 দিলে রিজার্ভেশনের সময়েই অ্যালার্ট আসে; সর্বোচ্চ 1440 মিনিট (24 ঘণ্টা)।
+1 Month | 1 महीना | 1 মাস
+1 Year | 1 साल | 1 বছর
+15 Days | 15 दिन | 15 দিন
+3 Days | 3 दिन | 3 দিন
+3 Months | 3 महीने | 3 মাস
+6 Months | 6 महीने | 6 মাস
+7 Days | 7 दिन | 7 দিন
+70% discount for 1 years | 1 साल के लिए 70% छूट | 1 বছরের জন্য 70% ছাড়
+A complete solution for Restaurant, Hotel and Banquet management. | रेस्टोरेंट, होटल और बैंक्वेट प्रबंधन का पूरा समाधान। | রেস্টুরেন্ট, হোটেল ও ব্যাঙ্কোয়েট পরিচালনার সম্পূর্ণ সমাধান।
+A discount is applied. Fill Customer Name, Phone Number and Reason to open the payment methods. | छूट लगाई गई है। भुगतान के तरीके खोलने के लिए ग्राहक का नाम, फ़ोन नंबर और कारण भरें। | ছাড় দেওয়া হয়েছে। পেমেন্টের পদ্ধতি খুলতে গ্রাহকের নাম, ফোন নম্বর ও কারণ লিখুন।
+a KOT | एक KOT | একটি KOT
+A ringing alert appears on every page until someone accepts or rejects the order. | जब तक कोई ऑर्डर स्वीकार या अस्वीकार न करे, हर पेज पर बजने वाला अलर्ट दिखता है। | কেউ অর্ডার গ্রহণ বা বাতিল না করা পর্যন্ত প্রতিটি পেজে বাজতে থাকা অ্যালার্ট দেখায়।
+Accept · {0} min | स्वीकार करें · {0} मिनट | গ্রহণ করুন · {0} মিনিট
+Access Control | एक्सेस कंट्रोल | অ্যাক্সেস কন্ট্রোল
+Access Management | एक्सेस प्रबंधन | অ্যাক্সেস ব্যবস্থাপনা
+Action | कार्रवाई | অ্যাকশন
+Active Items: | सक्रिय आइटम: | সক্রিয় আইটেম:
+ACTIVE KOTs | सक्रिय KOT | সক্রিয় KOT
+Active KOTs: | सक्रिय KOT: | সক্রিয় KOT:
+Active Order | सक्रिय ऑर्डर | সক্রিয় অর্ডার
+Active Period: | सक्रिय अवधि: | সক্রিয় সময়কাল:
+Active: | सक्रिय: | সক্রিয়:
+active) | सक्रिय) | সক্রিয়)
+Activity | गतिविधि | কার্যকলাপ
+Add | जोड़ें | যোগ করুন
+Add @ {0} {1} | {0} {1} पर जोड़ें | {0} {1}-এ যোগ করুন
+Add 1 Free | 1 मुफ़्त जोड़ें | 1টি ফ্রি যোগ করুন
+Add 1 free {0} | 1 मुफ़्त {0} जोड़ें | 1টি ফ্রি {0} যোগ করুন
+Add Details | विवरण जोड़ें | বিবরণ যোগ করুন
+Add First Staff Member | पहला स्टाफ सदस्य जोड़ें | প্রথম স্টাফ সদস্য যোগ করুন
+Add Item | आइटम जोड़ें | আইটেম যোগ করুন
+Add New Reservation | नया रिज़र्वेशन जोड़ें | নতুন রিজার্ভেশন যোগ করুন
+Add new station | नया स्टेशन जोड़ें | নতুন স্টেশন যোগ করুন
+Add note for kitchen | किचन के लिए नोट जोड़ें | রান্নাঘরের জন্য নোট যোগ করুন
+Add restaurant staff profiles with distinct roles (Manager, Waiter, Chef, Cashier) and assign credentials. | अलग-अलग भूमिकाओं (मैनेजर, वेटर, शेफ, कैशियर) के साथ रेस्टोरेंट स्टाफ प्रोफ़ाइल जोड़ें और लॉगिन दें। | আলাদা ভূমিকায় (ম্যানেজার, ওয়েটার, শেফ, ক্যাশিয়ার) রেস্টুরেন্ট স্টাফ প্রোফাইল যোগ করুন এবং লগইন দিন।
+Add Split | स्प्लिट जोड़ें | স্প্লিট যোগ করুন
+Add Staff Member | स्टाफ सदस्य जोड़ें | স্টাফ সদস্য যোগ করুন
+Add staff with the Waiter role first | पहले वेटर भूमिका वाला स्टाफ जोड़ें | আগে ওয়েটার ভূমিকার স্টাফ যোগ করুন
+Add Station | स्टेशन जोड़ें | স্টেশন যোগ করুন
+Address | पता | ঠিকানা
+Address: | पता: | ঠিকানা:
+Advance Paid: | अग्रिम भुगतान: | অগ্রিম পেমেন্ট:
+Advance Receipt Report | अग्रिम रसीद रिपोर्ट | অগ্রিম রসিদ রিপোর্ট
+Agree with | सहमत हूँ | সম্মত আছি
+Alert sound | अलर्ट ध्वनि | অ্যালার্ট শব্দ
+Alert the kitchen when a new KOT is sent to the Kitchen Display | किचन डिस्प्ले पर नया KOT भेजे जाने पर किचन को सूचित करें | কিচেন ডিসপ্লেতে নতুন KOT গেলে রান্নাঘরকে জানান
+Alert volume | अलर्ट वॉल्यूम | অ্যালার্টের ভলিউম
+Alert when a stock item reaches its configured reorder level | जब कोई स्टॉक आइटम तय री-ऑर्डर स्तर पर पहुँचे तब अलर्ट करें | কোনো স্টক আইটেম নির্ধারিত রি-অর্ডার স্তরে পৌঁছালে জানান
+All | सभी | সব
+All Billing Register | सभी बिलिंग रजिस्टर | সমস্ত বিলিং রেজিস্টার
+All Department Staff | सभी विभागों का स्टाफ | সব বিভাগের স্টাফ
+All Departments ( | सभी विभाग ( | সব বিভাগ (
+All Item Sales | सभी आइटम बिक्री | সব আইটেমের বিক্রি
+All Tables | सभी टेबल | সব টেবিল
+All tables · {0} | सभी टेबल · {0} | সব টেবিল · {0}
+Already have an account? | क्या पहले से खाता है? | আগে থেকেই অ্যাকাউন্ট আছে?
+already shows this order as | पहले से इस ऑर्डर को दिखा रहा है: | ইতিমধ্যে এই অর্ডারটি দেখাচ্ছে:
+Also keep each new online order in the bell list. The ringing Accept/Reject alert is always on. | हर नया ऑनलाइन ऑर्डर घंटी सूची में भी रखें। बजने वाला स्वीकार/अस्वीकार अलर्ट हमेशा चालू रहता है। | প্রতিটি নতুন অনলাইন অর্ডার বেলের তালিকাতেও রাখুন। বাজতে থাকা গ্রহণ/বাতিল অ্যালার্ট সবসময় চালু থাকে।
+Altered | बदला गया | পরিবর্তিত
+Always has full access. | हमेशा पूरी पहुँच होती है। | সবসময় পূর্ণ অ্যাক্সেস থাকে।
+Amount | राशि | পরিমাণ
+Amount (₹) | राशि (₹) | পরিমাণ (₹)
+Amount {0} | राशि {0} | পরিমাণ {0}
+Amount Tendered Now | अभी दी गई राशि | এখন দেওয়া টাকা
+an order | एक ऑर्डर | একটি অর্ডার
+and | और | এবং
+Animation | एनिमेशन | অ্যানিমেশন
+Anniversary | सालगिरह | বিবাহবার্ষিকী
+Anniversary Message | सालगिरह संदेश | বিবাহবার্ষিকীর বার্তা
+Anniversary Offer | सालगिरह ऑफ़र | বিবাহবার্ষিকীর অফার
+Apply | लागू करें | প্রয়োগ করুন
+Apply a discount to this order | इस ऑर्डर पर छूट लगाएँ | এই অর্ডারে ছাড় দিন
+Apply Discount | छूट लगाएँ | ছাড় দিন
+Are you sure you want to remove | क्या आप वाकई हटाना चाहते हैं | আপনি কি নিশ্চিত যে সরাতে চান
+Assigned Steward: | नियुक्त स्टीवर्ड: | নির্ধারিত স্টুয়ার্ড:
+Auto-filled from a previous bill | पिछले बिल से अपने-आप भरा गया | আগের বিল থেকে নিজে থেকে পূরণ হয়েছে
+Auto-generated or custom ID | अपने-आप बनी या कस्टम ID | স্বয়ংক্রিয় বা কাস্টম ID
+Auto-Sync Interval (minutes) | ऑटो-सिंक अंतराल (मिनट) | অটো-সিঙ্ক ব্যবধান (মিনিট)
+available | उपलब्ध | উপলব্ধ
+Available | उपलब्ध | উপলব্ধ
+awaiting settlement | सेटलमेंट बाकी | সেটলমেন্ট বাকি
+Back | वापस | ফিরে যান
+Back Online | फिर से ऑनलाइन | আবার অনলাইন
+Back to sign in | साइन इन पर वापस जाएँ | সাইন ইনে ফিরে যান
+Balanced ✓ | संतुलित ✓ | ব্যালান্সড ✓
+Bank Name * | बैंक का नाम * | ব্যাঙ্কের নাম *
+Bank Transfer | बैंक ट्रांसफ़र | ব্যাঙ্ক ট্রান্সফার
+Bank: | बैंक: | ব্যাঙ্ক:
+Banquet | बैंक्वेट | ব্যাঙ্কোয়েট
+Banquet Management | बैंक्वेट प्रबंधन | ব্যাঙ্কোয়েট ব্যবস্থাপনা
+Bar | बार | বার
+Bar bill | बार बिल | বার বিল
+Bar Inventory | बार इन्वेंटरी | বার ইনভেন্টরি
+Bar Sale | बार बिक्री | বার বিক্রি
+Bar Stock Report | बार स्टॉक रिपोर्ट | বার স্টক রিপোর্ট
+Bed Type | बेड का प्रकार | বেডের ধরন
+below. | नीचे। | নিচে।
+Better Hospitality, | बेहतर मेहमाननवाज़ी, | আরও ভালো আতিথেয়তা,
+Better Hospitality. | बेहतर मेहमाननवाज़ी। | আরও ভালো আতিথেয়তা।
+Beverage Sale | पेय बिक्री | পানীয় বিক্রি
+Bigger Smiles. | बड़ी मुस्कानें। | আরও বড় হাসি।
+bill | बिल | বিল
+Bill | बिल | বিল
+Bill added to hotel guest account | बिल होटल मेहमान के खाते में जोड़ा गया | বিল হোটেলের অতিথির অ্যাকাউন্টে যোগ হয়েছে
+BILL COPY | बिल कॉपी | বিলের কপি
+Bill fully settled from amount tendered — balance stays at ₹ | दी गई राशि से बिल पूरा सेटल — बैलेंस बना रहेगा ₹ | দেওয়া টাকা থেকে বিল পুরো সেটল — ব্যালেন্স থাকবে ₹
+Bill History | बिल इतिहास | বিলের ইতিহাস
+Bill No: | बिल नं: | বিল নং:
+Bill No: {0} | बिल नं: {0} | বিল নং: {0}
+Bill Pending | बिल बाकी | বিল বাকি
+Bill Preview | बिल पूर्वावलोकन | বিলের প্রিভিউ
+Bill Sequence | बिल क्रम | বিলের ক্রম
+Bill will be posted to | बिल यहाँ पोस्ट होगा: | বিল এখানে পোস্ট হবে:
+Bill: {0} | बिल: {0} | বিল: {0}
+Billing | बिलिंग | বিলিং
+Billing Instructions | बिलिंग निर्देश | বিলিং নির্দেশনা
+Billing Summary | बिलिंग सारांश | বিলিং সারাংশ
+Birthday | जन्मदिन | জন্মদিন
+Birthday Message | जन्मदिन संदेश | জন্মদিনের বার্তা
+Birthday Offer | जन्मदिन ऑफ़र | জন্মদিনের অফার
+Booked Via | बुकिंग माध्यम | বুকিং মাধ্যম
+Booking Register | बुकिंग रजिस्टर | বুকিং রেজিস্টার
+Booking Slot: | बुकिंग स्लॉट: | বুকিং স্লট:
+Booking Type | बुकिंग प्रकार | বুকিংয়ের ধরন
+BOT · Bar | BOT · बार | BOT · বার
+BOT Register | BOT रजिस्टर | BOT রেজিস্টার
+Bottom-Right | नीचे-दाएँ | নিচে-ডানে
+Bought separately | अलग से खरीदा | আলাদাভাবে কেনা
+breadcrumb | ब्रेडक्रंब | ব্রেডক্রাম্ব
+BTC — Pay Later | BTC — बाद में भुगतान | BTC — পরে পেমেন্ট
+BTC (Due) | BTC (बकाया) | BTC (বকেয়া)
+BTC bill saved! Settlement pending. | BTC बिल सहेजा गया! सेटलमेंट बाकी है। | BTC বিল সংরক্ষিত! সেটলমেন্ট বাকি।
+BTC needs a customer or company name and phone. | BTC के लिए ग्राहक या कंपनी का नाम और फ़ोन चाहिए। | BTC-র জন্য গ্রাহক বা কোম্পানির নাম ও ফোন লাগবে।
+BTC Report | BTC रिपोर्ट | BTC রিপোর্ট
+Business date set to {0} | बिज़नेस तारीख {0} पर सेट की गई | ব্যবসার তারিখ {0} করা হয়েছে
+Business Date: {0} | बिज़नेस तारीख: {0} | ব্যবসার তারিখ: {0}
+Busy | व्यस्त | ব্যস্ত
+By signing in you accept the | साइन इन करके आप स्वीकार करते हैं | সাইন ইন করে আপনি মেনে নিচ্ছেন
+Can open this module. | यह मॉड्यूल खोल सकते हैं। | এই মডিউল খুলতে পারবেন।
+Cancel | रद्द करें | বাতিল করুন
+Cancel KOT | KOT रद्द करें | KOT বাতিল করুন
+Cancel Order Report | रद्द ऑर्डर रिपोर्ट | বাতিল অর্ডারের রিপোর্ট
+Cancel this item | यह आइटम रद्द करें | এই আইটেম বাতিল করুন
+Cancelled | रद्द | বাতিল
+Cancelled Bills Report | रद्द बिल रिपोर्ट | বাতিল বিলের রিপোর্ট
+CANCELLED KOTs | रद्द KOT | বাতিল KOT
+Cancelling… | रद्द हो रहा है… | বাতিল হচ্ছে…
+Cannot open this module. | यह मॉड्यूल नहीं खोल सकते। | এই মডিউল খুলতে পারবেন না।
+Card | कार्ड | কার্ড
+Card No. (optional) | कार्ड नं. (वैकल्पिक) | কার্ড নং (ঐচ্ছিক)
+Card No. * | कार्ड नं. * | কার্ড নং *
+Card: {0} | कार्ड: {0} | কার্ড: {0}
+Cash | नकद | নগদ
+Cash Received | नकद प्राप्त | নগদ পাওয়া গেছে
+Cashier | कैशियर | ক্যাশিয়ার
+Cashier Report | कैशियर रिपोर्ट | ক্যাশিয়ার রিপোর্ট
+Cashier Summary Report | कैशियर सारांश रिपोर्ट | ক্যাশিয়ার সারাংশ রিপোর্ট
+Cashiers | कैशियर | ক্যাশিয়াররা
+Categories to hide from customers | ग्राहकों से छिपाने वाली कैटेगरी | গ্রাহকদের থেকে লুকানোর ক্যাটাগরি
+Category search is on | कैटेगरी खोज चालू है | ক্যাটাগরি সার্চ চালু
+Category search is on (Ctrl + K, L to turn off) | कैटेगरी खोज चालू है (बंद करने के लिए Ctrl + K, L) | ক্যাটাগরি সার্চ চালু (বন্ধ করতে Ctrl + K, L)
+Change Room | कमरा बदलें | রুম বদলান
+Change to Return | वापसी में बदलें | ফেরতে বদলান
+Change waiter | वेटर बदलें | ওয়েটার বদলান
+Channel Master | चैनल मास्टर | চ্যানেল মাস্টার
+Charge via Pine Labs Terminal | Pine Labs टर्मिनल से चार्ज करें | Pine Labs টার্মিনালে চার্জ করুন
+chart | चार्ट | চার্ট
+Check mail for reset password link | पासवर्ड रीसेट लिंक के लिए मेल देखें | পাসওয়ার্ড রিসেট লিংকের জন্য মেল দেখুন
+Check mail for verification code | वेरिफ़िकेशन कोड के लिए मेल देखें | যাচাইকরণ কোডের জন্য মেল দেখুন
+Chef | शेफ | শেফ
+Chefs | शेफ | শেফরা
+choose a checked-in room. | चेक-इन वाला कमरा चुनें। | চেক-ইন করা রুম বাছুন।
+choose a payment method, or press Print Final Bill. | भुगतान का तरीका चुनें, या फ़ाइनल बिल प्रिंट करें दबाएँ। | পেমেন্টের পদ্ধতি বাছুন, অথবা ফাইনাল বিল প্রিন্ট টিপুন।
+choose a payment method. | भुगतान का तरीका चुनें। | পেমেন্টের পদ্ধতি বাছুন।
+Choose a table from the dropdown to manage its dine-in order. | डाइन-इन ऑर्डर संभालने के लिए ड्रॉपडाउन से टेबल चुनें। | ডাইন-ইন অর্ডার সামলাতে ড্রপডাউন থেকে টেবিল বাছুন।
+Choose tables | टेबल चुनें | টেবিল বাছুন
+Choose waiters | वेटर चुनें | ওয়েটার বাছুন
+Choose which events raise an in-app alert for this property | चुनें कि किन घटनाओं पर इस प्रॉपर्टी के लिए ऐप में अलर्ट आए | এই প্রপার্টির জন্য কোন ঘটনায় অ্যাপে অ্যালার্ট আসবে তা বাছুন
+Cleaning | सफ़ाई | পরিষ্কার চলছে
+Clear notifications after (days) | सूचनाएँ इतने दिन बाद हटाएँ | এত দিন পরে নোটিফিকেশন মুছুন
+Click to edit quantity | मात्रा बदलने के लिए क्लिक करें | পরিমাণ বদলাতে ক্লিক করুন
+Click to hide header (Right-click for quick filter) | हेडर छिपाने के लिए क्लिक करें (क्विक फ़िल्टर के लिए राइट-क्लिक) | হেডার লুকাতে ক্লিক করুন (কুইক ফিল্টারের জন্য রাইট-ক্লিক)
+Click to show header (Right-click for quick filter) | हेडर दिखाने के लिए क्लिक करें (क्विक फ़िल्टर के लिए राइट-क्लिक) | হেডার দেখাতে ক্লিক করুন (কুইক ফিল্টারের জন্য রাইট-ক্লিক)
+close | बंद करें | বন্ধ করুন
+Close | बंद करें | বন্ধ করুন
+Close Discount | छूट बंद करें | ছাড় বন্ধ করুন
+Close note | नोट बंद करें | নোট বন্ধ করুন
+Close Search | खोज बंद करें | সার্চ বন্ধ করুন
+Cloud not reachable | क्लाउड से संपर्क नहीं हो रहा | ক্লাউডে পৌঁছানো যাচ্ছে না
+Cloud reachable | क्लाउड से संपर्क है | ক্লাউডে পৌঁছানো যাচ্ছে
+Cloud Sync | क्लाउड सिंक | ক্লাউড সিঙ্ক
+Cloud Sync settings saved | क्लाउड सिंक सेटिंग सहेजी गई | ক্লাউড সিঙ্ক সেটিংস সংরক্ষিত
+Cloud Updated | क्लाउड अपडेट हुआ | ক্লাউড আপডেট হয়েছে
+Collect from multiple sources | कई स्रोतों से लें | একাধিক উৎস থেকে নিন
+Collectable at hotel checkout. | होटल चेकआउट पर लिया जा सकता है। | হোটেল চেকআউটে নেওয়া যাবে।
+Collection | वसूली | আদায়
+Combo price | कॉम्बो कीमत | কম্বোর দাম
+Commission Report | कमीशन रिपोर्ट | কমিশন রিপোর্ট
+Companies | कंपनियाँ | কোম্পানিগুলি
+Company | कंपनी | কোম্পানি
+Company (Cloud Tenant) * | कंपनी (क्लाउड टेनेंट) * | কোম্পানি (ক্লাউড টেন্যান্ট) *
+Company / GST | कंपनी / GST | কোম্পানি / GST
+Company Bill | कंपनी बिल | কোম্পানি বিল
+Company Bill (GST) | कंपनी बिल (GST) | কোম্পানি বিল (GST)
+Company InHouse Report | कंपनी इन-हाउस रिपोर्ट | কোম্পানি ইন-হাউস রিপোর্ট
+Company Master | कंपनी मास्टर | কোম্পানি মাস্টার
+Company Name | कंपनी का नाम | কোম্পানির নাম
+Company Name * | कंपनी का नाम * | কোম্পানির নাম *
+Company: | कंपनी: | কোম্পানি:
+complete the split so that it matches the bill amount. | स्प्लिट इस तरह पूरा करें कि वह बिल राशि के बराबर हो। | স্প্লিট এমনভাবে পূরণ করুন যাতে বিলের টাকার সমান হয়।
+Complimentary Room Report | कॉम्प्लिमेंटरी कमरा रिपोर्ट | কমপ্লিমেন্টারি রুম রিপোর্ট
+Confirm — Pay Later | पुष्टि करें — बाद में भुगतान | নিশ্চিত করুন — পরে পেমেন্ট
+Confirm & Generate | पुष्टि करें और बनाएँ | নিশ্চিত করে তৈরি করুন
+Confirm & Print | पुष्टि करें और प्रिंट करें | নিশ্চিত করে প্রিন্ট করুন
+Confirm BTC Payment | BTC भुगतान की पुष्टि करें | BTC পেমেন্ট নিশ্চিত করুন
+Confirm Cancel | रद्द करने की पुष्टि करें | বাতিল নিশ্চিত করুন
+Confirm E-Invoice | ई-इनवॉइस की पुष्टि करें | ই-ইনভয়েস নিশ্চিত করুন
+Confirm NC | NC की पुष्टि करें | NC নিশ্চিত করুন
+Confirm Password | पासवर्ड की पुष्टि करें | পাসওয়ার্ড নিশ্চিত করুন
+Confirmation | पुष्टि | নিশ্চিতকরণ
+Connect your own WhatsApp number and email account for bills & reports. | बिल और रिपोर्ट के लिए अपना WhatsApp नंबर और ईमेल खाता जोड़ें। | বিল ও রিপোর্টের জন্য নিজের WhatsApp নম্বর ও ইমেল অ্যাকাউন্ট যুক্ত করুন।
+Consolidated Billing Report | समेकित बिलिंग रिपोर्ट | একত্রিত বিলিং রিপোর্ট
+Contact Administrator | एडमिनिस्ट्रेटर से संपर्क करें | অ্যাডমিনিস্ট্রেটরের সঙ্গে যোগাযোগ করুন
+Contact Support | सहायता से संपर्क करें | সাপোর্টে যোগাযোগ করুন
+Continue | जारी रखें | চালিয়ে যান
+Continue the order as normal — print KOT, then complete billing. A price-less bill (no amount shown) will be generated and recorded in the NC Report. | ऑर्डर सामान्य रूप से जारी रखें — KOT प्रिंट करें, फिर बिलिंग पूरी करें। बिना कीमत वाला बिल (राशि नहीं दिखेगी) बनेगा और NC रिपोर्ट में दर्ज होगा। | অর্ডার স্বাভাবিকভাবে চালিয়ে যান — KOT প্রিন্ট করুন, তারপর বিলিং শেষ করুন। দাম ছাড়া একটি বিল (টাকা দেখাবে না) তৈরি হবে এবং NC রিপোর্টে থাকবে।
+Continue to | आगे जाएँ: | এগিয়ে যান:
+Continue to White Bill | व्हाइट बिल पर जाएँ | হোয়াইট বিলে যান

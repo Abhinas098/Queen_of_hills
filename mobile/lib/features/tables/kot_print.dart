@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/data/restaurant_repository.dart';
 import '../../core/print/print_ui.dart';

@@ -1,0 +1,425 @@
+# Restaurant (part 4).
+# Format: English | हिन्दी | বাংলা
+Remark for this KOT change | इस KOT बदलाव की टिप्पणी | এই KOT পরিবর্তনের মন্তব্য
+Remove "{0}" from the menu? This action cannot be undone. | "{0}" को मेनू से हटाएँ? यह कार्रवाई पूर्ववत नहीं हो सकती। | "{0}" মেনু থেকে সরাবেন? এই কাজ ফেরানো যাবে না।
+Remove "{0}" print station? | "{0}" प्रिंट स्टेशन हटाएँ? | "{0}" প্রিন্ট স্টেশন সরাবেন?
+Remove "{0}" rate category? | "{0}" दर कैटेगरी हटाएँ? | "{0}" দরের ক্যাটাগরি সরাবেন?
+Remove from menu | मेनू से हटाएँ | মেনু থেকে সরান
+Remove it to save | सहेजने के लिए इसे हटाएँ | সংরক্ষণ করতে এটি সরান
+Remove Item | आइटम हटाएँ | আইটেম সরান
+Remove Menu Item | मेनू आइटम हटाएँ | মেনু আইটেম সরান
+Remove payment | भुगतान हटाएँ | পেমেন্ট সরান
+Remove Print Station | प्रिंट स्टेशन हटाएँ | প্রিন্ট স্টেশন সরান
+Remove Rate Category | दर कैटेगरी हटाएँ | দরের ক্যাটাগরি সরান
+Remove room tag | कमरा टैग हटाएँ | রুম ট্যাগ সরান
+Remove this area from Quick Area. | यह एरिया क्विक एरिया से हटाएँ। | এই এলাকা কুইক এরিয়া থেকে সরান।
+Remove this choice group | यह विकल्प समूह हटाएँ | এই পছন্দের গ্রুপ সরান
+Removed from the kitchen | किचन से हटाया गया | রান্নাঘর থেকে সরানো হয়েছে
+Removing… | हटाया जा रहा है… | সরানো হচ্ছে…
+Renames this {0} table's area — does not change its section | इस {0} टेबल के एरिया का नाम बदलता है — सेक्शन नहीं बदलता | এই {0} টেবিলের এলাকার নাম বদলায় — বিভাগ বদলায় না
+Renaming this table only changes its code/name going forward — past bills and KOTs keep whatever name was printed on them at the time. | टेबल का नाम बदलने से केवल आगे का कोड/नाम बदलता है — पुराने बिल और KOT में उस समय छपा नाम ही रहता है। | টেবিলের নাম বদলালে শুধু পরের কোড/নাম বদলায় — পুরোনো বিল ও KOT-এ তখনকার ছাপা নামই থাকে।
+Report recipients and automatic send schedule | रिपोर्ट प्राप्तकर्ता और स्वचालित भेजने का समय | রিপোর্টের প্রাপক ও স্বয়ংক্রিয় পাঠানোর সময়সূচি
+Reprint | दोबारा प्रिंट करें | আবার প্রিন্ট করুন
+Required for company bill | कंपनी बिल के लिए ज़रूरी | কোম্পানি বিলের জন্য আবশ্যক
+Reservation confirmed for {0} | {0} के लिए रिज़र्वेशन पक्का | {0}-এর জন্য রিজার্ভেশন নিশ্চিত
+Reservation Date * | रिज़र्वेशन तारीख * | রিজার্ভেশনের তারিখ *
+Reservation date is required | रिज़र्वेशन तारीख ज़रूरी है | রিজার্ভেশনের তারিখ দরকার
+RESERVATION STATUS | रिज़र्वेशन स्थिति | রিজার্ভেশনের অবস্থা
+Reservation Time * | रिज़र्वेशन समय * | রিজার্ভেশনের সময় *
+Reservation time is required | रिज़र्वेशन समय ज़रूरी है | রিজার্ভেশনের সময় দরকার
+Reserve table | टेबल रिज़र्व करें | টেবিল রিজার্ভ করুন
+Reserved: {0} at {1} | रिज़र्व: {0} {1} बजे | রিজার্ভড: {0} {1}-এ
+Restaurant Management → Print Stations. | रेस्टोरेंट प्रबंधन → प्रिंट स्टेशन। | রেস্টুরেন্ট ব্যবস্থাপনা → প্রিন্ট স্টেশন।
+Restaurant sequence | रेस्टोरेंट क्रम | রেস্টুরেন্টের ক্রম
+Resuming Split Bill… | स्प्लिट बिल फिर शुरू हो रहा है… | স্প্লিট বিল আবার শুরু হচ্ছে…
+RETRY | फिर से कोशिश करें | আবার চেষ্টা করুন
+REVENUE BY CATEGORY | कैटेगरी के अनुसार आय | ক্যাটাগরি অনুযায়ী আয়
+ROLE PRESETS | भूमिका प्रीसेट | ভূমিকা প্রিসেট
+Roles & team | भूमिकाएँ और टीम | ভূমিকা ও টিম
+Room {0} — {1} | कमरा {0} — {1} | রুম {0} — {1}
+Room Service · Room {0} | रूम सर्विस · कमरा {0} | রুম সার্ভিস · রুম {0}
+Route KOT items to different kitchen printers. The printer name must exactly match the printer on the restaurant PC. | KOT आइटम अलग-अलग किचन प्रिंटर पर भेजें। प्रिंटर का नाम रेस्टोरेंट PC के प्रिंटर से बिल्कुल मेल खाना चाहिए। | KOT আইটেম আলাদা কিচেন প্রিন্টারে পাঠান। প্রিন্টারের নাম রেস্টুরেন্টের PC-র প্রিন্টারের সঙ্গে হুবহু মিলতে হবে।
+Rs {0} is not in any bill. Split the full amount first. | Rs {0} किसी बिल में नहीं है। पहले पूरी राशि बाँटें। | Rs {0} কোনো বিলে নেই। আগে পুরো টাকা ভাগ করুন।
+Rs {0} is still not paid. | Rs {0} अभी भी नहीं चुकाया गया। | Rs {0} এখনও মেটানো হয়নি।
+RS order create failed | रूम सर्विस ऑर्डर नहीं बन सका | রুম সার্ভিস অর্ডার তৈরি ব্যর্থ
+Running bill | चालू बिल | চালু বিল
+Sales by Category | कैटेगरी के अनुसार बिक्री | ক্যাটাগরি অনুযায়ী বিক্রি
+SALES BY CHANNELS | चैनल के अनुसार बिक्री | চ্যানেল অনুযায়ী বিক্রি
+SALES PERFORMANCE TREND | बिक्री प्रदर्शन का रुझान | বিক্রির ধারা
+Sales, registers & audits | बिक्री, रजिस्टर और ऑडिट | বিক্রি, রেজিস্টার ও অডিট
+Sat | शनि | শনি
+Saturday | शनिवार | শনিবার
+Save {0} ({1}%) | {0} बचत ({1}%) | {0} সাশ্রয় ({1}%)
+Save & Publish Item | आइटम सहेजें और प्रकाशित करें | আইটেম সংরক্ষণ ও প্রকাশ করুন
+Save & Send KOT | सहेजें और KOT भेजें | সংরক্ষণ করে KOT পাঠান
+Save Category | कैटेगरी सहेजें | ক্যাটাগরি সংরক্ষণ করুন
+Save Changes | बदलाव सहेजें | পরিবর্তন সংরক্ষণ করুন
+Save Combo | कॉम्बो सहेजें | কম্বো সংরক্ষণ করুন
+Save email settings | ईमेल सेटिंग सहेजें | ইমেল সেটিংস সংরক্ষণ করুন
+Save KOT | KOT सहेजें | KOT সংরক্ষণ করুন
+Save or discard the KOT changes first. | पहले KOT बदलाव सहेजें या छोड़ें। | আগে KOT-এর পরিবর্তন সংরক্ষণ করুন বা বাদ দিন।
+Save permissions | अनुमतियाँ सहेजें | অনুমতি সংরক্ষণ করুন
+Save rate | दर सहेजें | দর সংরক্ষণ করুন
+Save Rate | दर सहेजें | দর সংরক্ষণ করুন
+Save schedule | समय-सारणी सहेजें | সময়সূচি সংরক্ষণ করুন
+Save Station | स्टेशन सहेजें | স্টেশন সংরক্ষণ করুন
+Save these changes? | ये बदलाव सहेजें? | এই পরিবর্তনগুলি সংরক্ষণ করবেন?
+Save WhatsApp key | WhatsApp की सहेजें | WhatsApp কী সংরক্ষণ করুন
+Saved as {0} • Bill {1} | {0} के रूप में सहेजा • बिल {1} | {0} হিসেবে সংরক্ষিত • বিল {1}
+Saves {0} | {0} बचत | {0} সাশ্রয়
+Schedule saved | समय-सारणी सहेजी गई | সময়সূচি সংরক্ষিত
+Scheduled Table Bookings | निर्धारित टेबल बुकिंग | নির্ধারিত টেবিল বুকিং
+Search above and add at least 2 units. | ऊपर खोजें और कम से कम 2 इकाइयाँ जोड़ें। | উপরে খুঁজে অন্তত 2টি একক যোগ করুন।
+Search an item to add | जोड़ने के लिए आइटम खोजें | যোগ করতে আইটেম খুঁজুন
+Search category or item… | कैटेगरी या आइटम खोजें… | ক্যাটাগরি বা আইটেম খুঁজুন…
+Search combos | कॉम्बो खोजें | কম্বো খুঁজুন
+Search Company Master | कंपनी मास्टर में खोजें | কোম্পানি মাস্টারে খুঁজুন
+Search dish, category, sub-category or code… | डिश, कैटेगरी, सब-कैटेगरी या कोड खोजें… | পদ, ক্যাটাগরি, সাব-ক্যাটাগরি বা কোড খুঁজুন…
+Search dishes… | डिश खोजें… | পদ খুঁজুন…
+Search items | आइटम खोजें | আইটেম খুঁজুন
+Search items or categories | आइटम या कैटेगरी खोजें | আইটেম বা ক্যাটাগরি খুঁজুন
+Search menu to add an item... | आइटम जोड़ने के लिए मेनू खोजें... | আইটেম যোগ করতে মেনু খুঁজুন...
+Search order no, KOT, table or item | ऑर्डर नं, KOT, टेबल या आइटम खोजें | অর্ডার নং, KOT, টেবিল বা আইটেম খুঁজুন
+Search order, table, item… | ऑर्डर, टेबल, आइटम खोजें… | অর্ডার, টেবিল, আইটেম খুঁজুন…
+Search table, code, area… | टेबल, कोड, एरिया खोजें… | টেবিল, কোড, এলাকা খুঁজুন…
+Search ticket, table, item… | टिकट, टेबल, आइटम खोजें… | টিকিট, টেবিল, আইটেম খুঁজুন…
+seats | सीटें | আসন
+Seats | सीटें | আসন
+section (fixed here) | सेक्शन (यहाँ तय) | বিভাগ (এখানে নির্দিষ্ট)
+Section name * (e.g. Drinks) | सेक्शन का नाम * (जैसे ड्रिंक्स) | বিভাগের নাম * (যেমন পানীয়)
+Select & Cancel Items from this KOT | इस KOT से आइटम चुनें और रद्द करें | এই KOT থেকে আইটেম বেছে বাতিল করুন
+Select a hotel room for the Room part of the split. | स्प्लिट के कमरा हिस्से के लिए होटल कमरा चुनें। | স্প্লিটের রুম অংশের জন্য হোটেলের রুম বাছুন।
+Select a hotel room to post this bill to. | यह बिल पोस्ट करने के लिए होटल कमरा चुनें। | এই বিল পোস্ট করতে হোটেলের রুম বাছুন।
+Select a KOT to copy its items into the new order | नए ऑर्डर में आइटम कॉपी करने के लिए KOT चुनें | নতুন অর্ডারে আইটেম কপি করতে একটি KOT বাছুন
+Select a Payment Method. | भुगतान का तरीका चुनें। | পেমেন্টের পদ্ধতি বাছুন।
+Select All Items | सभी आइटम चुनें | সব আইটেম বাছুন
+Select an order type to open the POS counter instantly. | POS काउंटर तुरंत खोलने के लिए ऑर्डर प्रकार चुनें। | POS কাউন্টার সঙ্গে সঙ্গে খুলতে অর্ডারের ধরন বাছুন।
+Select another zone or status filter to view orders. | ऑर्डर देखने के लिए दूसरा ज़ोन या स्थिति फ़िल्टर चुनें। | অর্ডার দেখতে অন্য জোন বা অবস্থার ফিল্টার বাছুন।
+Select any KOT above to edit | बदलने के लिए ऊपर कोई भी KOT चुनें | সম্পাদনা করতে উপরে যেকোনো KOT বাছুন
+Select category | कैटेगरी चुनें | ক্যাটাগরি বাছুন
+Select Destination Table | गंतव्य टेबल चुनें | গন্তব্য টেবিল বাছুন
+Select Destination Table for {0} | {0} के लिए गंतव्य टेबल चुनें | {0}-এর জন্য গন্তব্য টেবিল বাছুন
+Select items from this KOT to cancel and void from kitchen orders | किचन ऑर्डर से रद्द करने के लिए इस KOT के आइटम चुनें | রান্নাঘরের অর্ডার থেকে বাতিল করতে এই KOT-এর আইটেম বাছুন
+Select KOT to Cancel — | रद्द करने के लिए KOT चुनें — | বাতিল করতে KOT বাছুন —
+Select KOT to Edit — | बदलने के लिए KOT चुनें — | সম্পাদনা করতে KOT বাছুন —
+Select KOT to Edit — {0} | बदलने के लिए KOT चुनें — {0} | সম্পাদনা করতে KOT বাছুন — {0}
+Select KOT to Transfer | ट्रांसफ़र के लिए KOT चुनें | সরানোর জন্য KOT বাছুন
+Select one or more KOTs to void with kitchen cancellation audit | किचन रद्दीकरण ऑडिट के साथ रद्द करने के लिए एक या ज़्यादा KOT चुनें | কিচেন বাতিল অডিটসহ ভয়েড করতে এক বা একাধিক KOT বাছুন
+Select one or more occupied tables to combine orders and bill into | ऑर्डर और बिल मिलाने के लिए एक या ज़्यादा भरी टेबल चुनें | অর্ডার ও বিল একসঙ্গে করতে এক বা একাধিক ভরা টেবিল বাছুন
+Select room | कमरा चुनें | রুম বাছুন
+Select specific KOTs to print or print the entire table orders | प्रिंट के लिए खास KOT चुनें या टेबल के सभी ऑर्डर प्रिंट करें | প্রিন্টের জন্য নির্দিষ্ট KOT বাছুন বা টেবিলের সব অর্ডার প্রিন্ট করুন
+Select Table | टेबल चुनें | টেবিল বাছুন
+Select the hotel room. | होटल कमरा चुनें। | হোটেলের রুম বাছুন।
+Select waiter | वेटर चुनें | ওয়েটার বাছুন
+Select where to send | कहाँ भेजना है चुनें | কোথায় পাঠাবেন বাছুন
+Select where to send {0} | {0} कहाँ भेजना है चुनें | {0} কোথায় পাঠাবেন বাছুন
+Selected | चुना गया | বাছা হয়েছে
+Selected Area | चुना एरिया | বাছা এলাকা
+selected item(s) from this KOT. This action voids the items in kitchen audit. | इस KOT के चुने आइटम। यह कार्रवाई किचन ऑडिट में आइटम रद्द करती है। | এই KOT-এর বাছা আইটেম। এই কাজ কিচেন অডিটে আইটেম ভয়েড করে।
+Selected Range ({0}) | चुनी सीमा ({0}) | বাছা পরিসর ({0})
+Selected Table | चुनी टेबल | বাছা টেবিল
+Selling Price (₹) * | बिक्री मूल्य (₹) * | বিক্রয়মূল্য (₹) *
+Send {0} to card terminal | {0} कार्ड टर्मिनल पर भेजें | {0} কার্ড টার্মিনালে পাঠান
+Send KOT to kitchen — bill later | KOT किचन भेजें — बिल बाद में | KOT রান্নাঘরে পাঠান — বিল পরে
+Send the final bill when printed | प्रिंट होने पर फ़ाइनल बिल भेजें | প্রিন্ট হলে ফাইনাল বিল পাঠান
+Send the settled receipt | सेटल रसीद भेजें | সেটল রসিদ পাঠান
+Send time (HH:mm) | भेजने का समय (HH:mm) | পাঠানোর সময় (HH:mm)
+Sent by | भेजने वाले | যিনি পাঠিয়েছেন
+Sent by {0} | {0} द्वारा भेजा गया | {0} পাঠিয়েছেন
+Sent items can be cancelled or transferred; add more from the Menu. | भेजे गए आइटम रद्द या ट्रांसफ़र हो सकते हैं; और आइटम मेनू से जोड़ें। | পাঠানো আইটেম বাতিল বা সরানো যায়; আরও আইটেম মেনু থেকে যোগ করুন।
+Sent KOTs waiting for payment | भुगतान का इंतज़ार कर रहे भेजे गए KOT | পেমেন্টের অপেক্ষায় পাঠানো KOT
+sent to printer | प्रिंटर पर भेजा गया | প্রিন্টারে পাঠানো হয়েছে
+Sep | सितंबर | সেপ্টেম্বর
+Separate bills for one table when 2, 3 or more guests want to pay equal amounts. | जब 2, 3 या ज़्यादा मेहमान बराबर भुगतान करना चाहें तो एक टेबल के अलग बिल। | 2, 3 বা তার বেশি অতিথি সমান টাকা দিতে চাইলে একটি টেবিলের আলাদা বিল।
+Separately | अलग से | আলাদাভাবে
+Separately {0} | अलग से {0} | আলাদাভাবে {0}
+September | सितंबर | সেপ্টেম্বর
+Serve | परोसें | পরিবেশন করুন
+Serve Table | टेबल पर परोसें | টেবিলে পরিবেশন করুন
+Served | परोसा गया | পরিবেশিত
+Served{0} | परोसा गया{0} | পরিবেশিত{0}
+SERVER | सर्वर | সার্ভার
+Server address | सर्वर पता | সার্ভারের ঠিকানা
+Server saved. Sign in to continue. | सर्वर सहेजा गया। जारी रखने के लिए साइन इन करें। | সার্ভার সংরক্ষিত। চালিয়ে যেতে সাইন ইন করুন।
+Server settings | सर्वर सेटिंग | সার্ভার সেটিংস
+Server: {0} | सर्वर: {0} | সার্ভার: {0}
+Serving (gm) | सर्विंग (ग्राम) | পরিবেশন (গ্রাম)
+Serving Size (gm) | सर्विंग साइज़ (ग्राम) | পরিবেশনের মাপ (গ্রাম)
+Session expired. Sign in again to continue. | सत्र समाप्त हो गया। जारी रखने के लिए फिर से साइन इन करें। | সেশন শেষ। চালিয়ে যেতে আবার সাইন ইন করুন।
+Set the actual price per category on each menu item, in that item's "Rate Options" section. | हर मेनू आइटम के "दर विकल्प" सेक्शन में कैटेगरी के हिसाब से असली कीमत सेट करें। | প্রতিটি মেনু আইটেমের "দরের বিকল্প" অংশে ক্যাটাগরি অনুযায়ী আসল দাম দিন।
+Set to {0} | {0} पर सेट | {0} করা হয়েছে
+Settle check | सेटल जाँच | সেটল যাচাই
+Settled & pending bills | सेटल और बाकी बिल | সেটল ও বাকি বিল
+SETTLED BILLS | सेटल बिल | সেটল বিল
+Settled today | आज सेटल | আজ সেটল
+Settlement & Payment | सेटलमेंट और भुगतान | সেটলমেন্ট ও পেমেন্ট
+SETTLEMENT PENDING | सेटलमेंट बाकी | সেটলমেন্ট বাকি
+Several items sold together at one price | एक कीमत पर साथ बिकने वाले कई आइटम | এক দামে একসঙ্গে বিক্রি হওয়া কয়েকটি আইটেম
+Shift guests & table physical status | मेहमान बदलें और टेबल की स्थिति | অতিথি সরান ও টেবিলের অবস্থা
+Short by {0} | {0} कम | {0} কম
+Show {0} dish{1} | {0} डिश दिखाएँ | {0}টি পদ দেখান
+Show {0} order{1} | {0} ऑर्डर दिखाएँ | {0}টি অর্ডার দেখান
+Show {0} table{1} | {0} टेबल दिखाएँ | {0}টি টেবিল দেখান
+Show {0} ticket{1} | {0} टिकट दिखाएँ | {0}টি টিকিট দেখান
+Show Items | आइटम दिखाएँ | আইটেম দেখান
+Show less | कम दिखाएँ | কম দেখান
+Show more ( | और दिखाएँ ( | আরও দেখান (
+Showing all | सभी दिखा रहे हैं | সব দেখানো হচ্ছে
+Showing all voided bills, cancelled orders, and removed items for | इसके सभी रद्द बिल, रद्द ऑर्डर और हटाए आइटम दिखा रहे हैं: | এর সব ভয়েড বিল, বাতিল অর্ডার ও সরানো আইটেম দেখানো হচ্ছে:
+Showing calculation for selected range ({0}) | चुनी सीमा का हिसाब दिखा रहे हैं ({0}) | বাছা পরিসরের হিসাব দেখানো হচ্ছে ({0})
+Sign in to open today’s service. | आज की सर्विस खोलने के लिए साइन इन करें। | আজকের সার্ভিস খুলতে সাইন ইন করুন।
+Sign out | साइन आउट करें | সাইন আউট করুন
+Sign out? | साइन आउट करें? | সাইন আউট করবেন?
+Signed in, but your profile could not be loaded. Please try again. | साइन इन हुआ, पर आपकी प्रोफ़ाइल लोड नहीं हो सकी। कृपया फिर कोशिश करें। | সাইন ইন হয়েছে, কিন্তু প্রোফাইল লোড করা যায়নি। আবার চেষ্টা করুন।
+Sizzling | सिज़लिंग | সিজলিং
+SMTP email / user | SMTP ईमेल / यूज़र | SMTP ইমেল / ইউজার
+SMTP host | SMTP होस्ट | SMTP হোস্ট
+SMTP password | SMTP पासवर्ड | SMTP পাসওয়ার্ড
+SMTP port | SMTP पोर्ट | SMTP পোর্ট
+Something the guest wants that isn't on the menu | मेहमान की कोई चीज़ जो मेनू में नहीं है | অতিথির চাওয়া এমন কিছু যা মেনুতে নেই
+Sort | क्रम | সাজান
+Sound | आवाज़ | শব্দ
+Special Instruction — Room {0} ({1}) | विशेष निर्देश — कमरा {0} ({1}) | বিশেষ নির্দেশনা — রুম {0} ({1})
+Specials | स्पेशल | স্পেশাল
+Spices, taste profile, gluten / nut alerts… | मसाले, स्वाद, ग्लूटेन / मेवा चेतावनी… | মশলা, স্বাদ, গ্লুটেন / বাদাম সতর্কতা…
+Split amounts must add up to {0} (remaining {1}). | स्प्लिट राशियों का जोड़ {0} होना चाहिए (बाकी {1})। | স্প্লিটের টাকার যোগফল {0} হতে হবে (বাকি {1})।
+Split Bill | बिल बाँटें | বিল ভাগ করুন
+Split bills were printed but NOT saved ({0}). Please retry. | स्प्लिट बिल प्रिंट हुए पर सहेजे नहीं गए ({0})। कृपया फिर कोशिश करें। | স্প্লিট বিল প্রিন্ট হয়েছে কিন্তু সংরক্ষিত হয়নি ({0})। আবার চেষ্টা করুন।
+Split Payment needs at least 2 amounts. | स्प्लिट भुगतान के लिए कम से कम 2 राशियाँ चाहिए। | স্প্লিট পেমেন্টে অন্তত 2টি টাকার অঙ্ক লাগবে।
+Split the full amount first ({0} not on any bill). | पहले पूरी राशि बाँटें ({0} किसी बिल में नहीं)। | আগে পুরো টাকা ভাগ করুন ({0} কোনো বিলে নেই)।
+STAFF & SYSTEM HEALTH | स्टाफ और सिस्टम स्थिति | স্টাফ ও সিস্টেমের অবস্থা
+Staff Member | स्टाफ सदस्य | স্টাফ সদস্য
+Start Order | ऑर्डर शुरू करें | অর্ডার শুরু করুন
+Starters | स्टार्टर | স্টার্টার
+Station name and printer name are required | स्टेशन और प्रिंटर का नाम ज़रूरी है | স্টেশন ও প্রিন্টারের নাম দরকার
+STEP 1 OF 2 | चरण 1 / 2 | ধাপ 1 / 2
+STEP 2 OF 2 | चरण 2 / 2 | ধাপ 2 / 2
+Still could not notify the kitchen: {0} | अब भी किचन को सूचना नहीं दे सके: {0} | এখনও রান্নাঘরকে জানানো যায়নি: {0}
+Stock & levels | स्टॉक और स्तर | স্টক ও স্তর
+Stock Group (HSN + GST/VAT %) | स्टॉक समूह (HSN + GST/VAT %) | স্টক গ্রুপ (HSN + GST/VAT %)
+Stock Group (tax) | स्टॉक समूह (टैक्स) | স্টক গ্রুপ (কর)
+Stock group updated | स्टॉक समूह अपडेट हुआ | স্টক গ্রুপ আপডেট হয়েছে
+Stock group updated, new rate {0}% effective {1} | स्टॉक समूह अपडेट हुआ, नई दर {0}% {1} से लागू | স্টক গ্রুপ আপডেট হয়েছে, নতুন দর {0}% {1} থেকে কার্যকর
+Stock Groups | स्टॉक समूह | স্টক গ্রুপ
+Stock Groups routed here | यहाँ आने वाले स्टॉक समूह | এখানে আসা স্টক গ্রুপ
+Stock Groups to route here (optional) | यहाँ भेजने वाले स्टॉक समूह (वैकल्पिक) | এখানে পাঠানোর স্টক গ্রুপ (ঐচ্ছিক)
+Stock item | स्टॉक आइटम | স্টক আইটেম
+Stock item (optional) | स्टॉक आइटम (वैकल्पिक) | স্টক আইটেম (ঐচ্ছিক)
+Stock name | स्टॉक नाम | স্টকের নাম
+Street, City, State | गली, शहर, राज्य | রাস্তা, শহর, রাজ্য
+Strong | तेज़ | জোরালো
+Sub category | सब-कैटेगरी | সাব-ক্যাটাগরি
+Sub category * | सब-कैटेगरी * | সাব-ক্যাটাগরি *
+Sub Category * | सब-कैटेगरी * | সাব-ক্যাটাগরি *
+Subcategory | सब-कैटेगरी | সাব-ক্যাটাগরি
+Subcategory Tag | सब-कैटेगरी टैग | সাব-ক্যাটাগরি ট্যাগ
+Subtotal for this bill | इस बिल का उप-योग | এই বিলের উপমোট
+Sun | रवि | রবি
+Sunday | रविवार | রবিবার
+Super admin always keeps access. | सुपर एडमिन के पास हमेशा पहुँच रहती है। | সুপার অ্যাডমিনের সবসময় অ্যাক্সেস থাকে।
+Support access | सपोर्ट पहुँच | সাপোর্ট অ্যাক্সেস
+System | सिस्टम | সিস্টেম
+System Health: All Systems Online | सिस्टम स्थिति: सभी सिस्टम ऑनलाइन | সিস্টেমের অবস্থা: সব সিস্টেম অনলাইন
+Table {0} — | टेबल {0} — | টেবিল {0} —
+Table {0} currently active with guests | टेबल {0} पर अभी मेहमान हैं | টেবিল {0}-এ এখন অতিথি আছেন
+Table {0} has been occupied for > 2 hours | टेबल {0} 2 घंटे से ज़्यादा से भरी है | টেবিল {0} 2 ঘণ্টার বেশি সময় ধরে ভরা
+Table {0} has no order to bill. Accept its waiting order first. | टेबल {0} पर बिल के लिए कोई ऑर्डर नहीं है। पहले उसका प्रतीक्षा वाला ऑर्डर स्वीकार करें। | টেবিল {0}-এ বিল করার মতো অর্ডার নেই। আগে অপেক্ষায় থাকা অর্ডার গ্রহণ করুন।
+Table {0} Operations | टेबल {0} संचालन | টেবিল {0} পরিচালনা
+Table 5: new order | टेबल 5: नया ऑर्डर | টেবিল 5: নতুন অর্ডার
+Table {0}: new order | टेबल {0}: नया ऑर्डर | টেবিল {0}: নতুন অর্ডার
+table bookings scheduled | टेबल बुकिंग निर्धारित | টেবিল বুকিং নির্ধারিত
+Table Code | टेबल कोड | টেবিল কোড
+Table code {0} already exists | टेबल कोड {0} पहले से है | টেবিল কোড {0} আগে থেকেই আছে
+Table Code * | टेबल कोड * | টেবিল কোড *
+Table moved to {0} | टेबल {0} पर ले जाई गई | টেবিল {0}-এ সরানো হয়েছে
+Table Order | टेबल ऑर्डर | টেবিল অর্ডার
+Table Re-Allocation | टेबल बदलाव | টেবিল পুনর্বণ্টন
+Table subtotal | टेबल उप-योग | টেবিলের উপমোট
+TABLE TRANSFER | टेबल ट्रांसफ़र | টেবিল স্থানান্তর
+Tables merged into {0} | टेबल {0} में मर्ज हुईं | টেবিল {0}-এ একসঙ্গে হয়েছে
+Tagged Non-Chargeable — complete it from Make Bill | नॉन-चार्जेबल टैग — बिल बनाएँ से पूरा करें | নন-চার্জেবল ট্যাগ — বিল তৈরি থেকে সম্পূর্ণ করুন
+Tagged Non-Chargeable{0}. Tap NC below to close it without payment. | नॉन-चार्जेबल टैग{0}। बिना भुगतान बंद करने के लिए नीचे NC टैप करें। | নন-চার্জেবল ট্যাগ{0}। পেমেন্ট ছাড়া বন্ধ করতে নিচে NC ট্যাপ করুন।
+TAKE AWAY | टेक अवे | টেক অ্যাওয়ে
+Take Away Order · Quick Counter Billing | टेक अवे ऑर्डर · क्विक काउंटर बिलिंग | টেক অ্যাওয়ে অর্ডার · কুইক কাউন্টার বিলিং
+Takeaway | टेकअवे | টেকঅ্যাওয়ে
+Taken from the Stock Group below | नीचे के स्टॉक समूह से लिया गया | নিচের স্টক গ্রুপ থেকে নেওয়া
+TAKINGS • {0} | कमाई • {0} | আয় • {0}
+Tap “New Item” to add the first dish to the catalog. | कैटलॉग में पहली डिश जोड़ने के लिए “नया आइटम” टैप करें। | ক্যাটালগে প্রথম পদ যোগ করতে “নতুন আইটেম” ট্যাপ করুন।
+Tap a KOT to modify dishes, quantities and cooking instructions | डिश, मात्रा और पकाने के निर्देश बदलने के लिए KOT टैप करें | পদ, পরিমাণ ও রান্নার নির্দেশনা বদলাতে KOT ট্যাপ করুন
+Target table not found | लक्ष्य टेबल नहीं मिली | লক্ষ্য টেবিল পাওয়া যায়নি
+Tax | टैक्स | কর
+Tax and Kitchen | टैक्स और किचन | কর ও রান্নাঘর
+TAX INVOICE | टैक्स इनवॉइस | ট্যাক্স ইনভয়েস
+Terminal approved ✓ — Approval code: {0} | टर्मिनल स्वीकृत ✓ — स्वीकृति कोड: {0} | টার্মিনাল অনুমোদিত ✓ — অনুমোদন কোড: {0}
+Terms & Conditions | नियम और शर्तें | শর্তাবলি
+Test alert | टेस्ट अलर्ट | টেস্ট অ্যালার্ট
+Test connection | कनेक्शन जाँचें | সংযোগ পরীক্ষা করুন
+Test print | टेस्ट प्रिंट | টেস্ট প্রিন্ট
+That qty is already sent to the kitchen — use Cancel Item to reduce it. | यह मात्रा पहले ही किचन भेजी जा चुकी है — घटाने के लिए आइटम रद्द करें इस्तेमाल करें। | এই পরিমাণ আগেই রান্নাঘরে পাঠানো হয়েছে — কমাতে আইটেম বাতিল ব্যবহার করুন।
+The amounts are Rs {0} more than the bill. | राशियाँ बिल से Rs {0} ज़्यादा हैं। | টাকার অঙ্ক বিলের চেয়ে Rs {0} বেশি।
+the bill has no items | बिल में कोई आइटम नहीं है | বিলে কোনো আইটেম নেই
+The bills are {0} more than the table total. | बिल टेबल के कुल से {0} ज़्यादा हैं। | বিলগুলি টেবিলের মোটের চেয়ে {0} বেশি।
+The bills are Rs {0} more than the table total. | बिल टेबल के कुल से Rs {0} ज़्यादा हैं। | বিলগুলি টেবিলের মোটের চেয়ে Rs {0} বেশি।
+The combo price is not lower than buying the items separately. | कॉम्बो की कीमत आइटम अलग-अलग खरीदने से कम नहीं है। | কম্বোর দাম আইটেম আলাদা কেনার চেয়ে কম নয়।
+The combo was not saved. The name or item code may already be in use. | कॉम्बो सहेजा नहीं गया। नाम या आइटम कोड पहले से इस्तेमाल में हो सकता है। | কম্বো সংরক্ষিত হয়নি। নাম বা আইটেম কোড আগে থেকেই ব্যবহৃত হতে পারে।
+The discount could not be saved. It may be lost if the app is closed. | छूट सहेजी नहीं जा सकी। ऐप बंद करने पर यह खो सकती है। | ছাড় সংরক্ষণ করা যায়নি। অ্যাপ বন্ধ করলে হারিয়ে যেতে পারে।
+The discount could not be saved. It may be lost if the page is reloaded. | छूट सहेजी नहीं जा सकी। पेज रीलोड करने पर यह खो सकती है। | ছাড় সংরক্ষণ করা যায়নি। পেজ রিলোড করলে হারিয়ে যেতে পারে।
+The Final Bill is printed — only Settle Bill is available (other actions need a Super Admin). | फ़ाइनल बिल प्रिंट हो चुका है — केवल बिल सेटल करें उपलब्ध है (बाकी कार्रवाइयों के लिए सुपर एडमिन चाहिए)। | ফাইনাল বিল প্রিন্ট হয়েছে — শুধু বিল সেটল করা যাবে (অন্য কাজে সুপার অ্যাডমিন লাগবে)।
+The Final Bill is printed — please ask the cashier. | फ़ाइनल बिल प्रिंट हो चुका है — कृपया कैशियर से पूछें। | ফাইনাল বিল প্রিন্ট হয়েছে — ক্যাশিয়ারকে জিজ্ঞাসা করুন।
+The full bill amount is covered. | पूरी बिल राशि कवर हो गई। | বিলের পুরো টাকা মেটানো হয়েছে।
+The menu is not loaded yet, so the tax is not known. Check the internet and try again. | मेनू अभी लोड नहीं हुआ, इसलिए टैक्स पता नहीं। इंटरनेट जाँचकर फिर कोशिश करें। | মেনু এখনও লোড হয়নি, তাই কর জানা নেই। ইন্টারনেট দেখে আবার চেষ্টা করুন।
+The print window was blocked. Allow pop-ups for this site in the browser, then print again. | प्रिंट विंडो रोक दी गई। ब्राउज़र में इस साइट के पॉप-अप की अनुमति दें, फिर प्रिंट करें। | প্রিন্ট উইন্ডো আটকে গেছে। ব্রাউজারে এই সাইটের পপ-আপ চালু করে আবার প্রিন্ট করুন।
+The printed KOT / BOT could not be marked cancelled. | प्रिंट हुआ KOT / BOT रद्द मार्क नहीं हो सका। | প্রিন্ট হওয়া KOT / BOT বাতিল চিহ্নিত করা যায়নি।
+The Section-wise Bill groups the items into these sections, each with its own gross, discount, tax and total. | सेक्शन-वार बिल आइटम को इन सेक्शन में बाँटता है, हर एक का अपना सकल, छूट, टैक्स और कुल होता है। | বিভাগ অনুযায়ী বিল আইটেমগুলিকে এই বিভাগে ভাগ করে, প্রতিটির নিজস্ব মোট, ছাড়, কর ও সর্বমোট থাকে।
+The tax rate is not loaded yet. Try again in a moment. | टैक्स दर अभी लोड नहीं हुई। थोड़ी देर में फिर कोशिश करें। | করের হার এখনও লোড হয়নি। একটু পরে আবার চেষ্টা করুন।
+They get the alerts of this table. With none chosen, every waiter is alerted. | इन्हें इस टेबल के अलर्ट मिलते हैं। कोई न चुनने पर हर वेटर को अलर्ट जाता है। | এরা এই টেবিলের অ্যালার্ট পায়। কাউকে না বাছলে সব ওয়েটারকে জানানো হয়।
+This action cannot be undone | यह कार्रवाई पूर्ववत नहीं हो सकती | এই কাজ ফেরানো যাবে না
+This action cannot be undone. | यह कार्रवाई पूर्ववत नहीं हो सकती। | এই কাজ ফেরানো যাবে না।
+This action removes the table from the floor. | यह कार्रवाई टेबल को फ़्लोर से हटा देती है। | এই কাজ টেবিলটিকে ফ্লোর থেকে সরিয়ে দেয়।
+This action removes the table from the floor. Delete only if you are sure. | यह कार्रवाई टेबल को फ़्लोर से हटा देती है। पक्का होने पर ही हटाएँ। | এই কাজ টেবিলটিকে ফ্লোর থেকে সরিয়ে দেয়। নিশ্চিত হলে তবেই মুছুন।
+This bill will be marked as {0}. | यह बिल {0} के रूप में मार्क होगा। | এই বিল {0} হিসেবে চিহ্নিত হবে।
+This bill will be marked as {0}. Needs a customer name or company and a phone number ({1}). | यह बिल {0} के रूप में मार्क होगा। ग्राहक का नाम या कंपनी और फ़ोन नंबर चाहिए ({1})। | এই বিল {0} হিসেবে চিহ্নিত হবে। গ্রাহকের নাম বা কোম্পানি ও ফোন নম্বর লাগবে ({1})।
+This cancels just this one item — the rest of the order/KOT is untouched. If it's still being prepared, the kitchen is notified. It stops counting toward the total and won't appear on the bill. | यह केवल यही एक आइटम रद्द करता है — बाकी ऑर्डर/KOT वैसा ही रहता है। अगर यह अभी बन रहा है, तो किचन को सूचना जाती है। यह कुल में नहीं गिना जाएगा और बिल पर नहीं दिखेगा। | এটি শুধু এই একটি আইটেম বাতিল করে — অর্ডার/KOT-এর বাকিটা একই থাকে। এখনও তৈরি হতে থাকলে রান্নাঘরকে জানানো হয়। এটি আর মোটে গোনা হবে না এবং বিলে দেখাবে না।
+This combo will be marked | यह कॉम्बो मार्क होगा | এই কম্বো চিহ্নিত হবে
+This is a test alert. | यह एक टेस्ट अलर्ट है। | এটি একটি টেস্ট অ্যালার্ট।
+This KOT has unsaved changes | इस KOT में बिना सहेजे बदलाव हैं | এই KOT-এ সংরক্ষণ না করা পরিবর্তন আছে
+This KOT was already sent to the kitchen — the order stays on record as Cancelled, with your reason, for the Cancel Order Report. | यह KOT पहले ही किचन भेजा जा चुका है — रद्द ऑर्डर रिपोर्ट के लिए ऑर्डर आपके कारण के साथ रद्द के रूप में दर्ज रहेगा। | এই KOT আগেই রান্নাঘরে পাঠানো হয়েছে — বাতিল অর্ডার রিপোর্টের জন্য অর্ডারটি আপনার কারণসহ বাতিল হিসেবে থাকবে।
+This order is not attached to a table — takeaway orders are edited from the POS counter. | यह ऑर्डर किसी टेबल से जुड़ा नहीं है — टेकअवे ऑर्डर POS काउंटर से बदले जाते हैं। | এই অর্ডার কোনো টেবিলে যুক্ত নয় — টেকঅ্যাওয়ে অর্ডার POS কাউন্টার থেকে সম্পাদনা হয়।
+This phone prints to | यह फ़ोन यहाँ प्रिंट करता है: | এই ফোন এখানে প্রিন্ট করে:
+This table seats {0} | इस टेबल पर {0} लोग बैठ सकते हैं | এই টেবিলে {0} জন বসতে পারেন
+This table was not found. | यह टेबल नहीं मिली। | এই টেবিল পাওয়া যায়নি।
+This ticket has no order to cancel. | इस टिकट में रद्द करने के लिए कोई ऑर्डर नहीं। | এই টিকিটে বাতিল করার মতো অর্ডার নেই।
+This will cancel | यह रद्द करेगा | এটি বাতিল করবে
+This will only remove the area chip from Quick Area. | यह केवल क्विक एरिया से एरिया चिप हटाएगा। | এটি শুধু কুইক এরিয়া থেকে এলাকার চিপ সরাবে।
+This will remove the order and related KOT records. | यह ऑर्डर और उससे जुड़े KOT रिकॉर्ड हटा देगा। | এটি অর্ডার ও সংশ্লিষ্ট KOT রেকর্ড সরিয়ে দেবে।
+Thu | गुरु | বৃহস্পতি
+Thursday | गुरुवार | বৃহস্পতিবার
+Ticket {0} will be removed from the Kitchen Display. | टिकट {0} किचन डिस्प्ले से हटा दिया जाएगा। | টিকিট {0} কিচেন ডিসপ্লে থেকে সরানো হবে।
+Ticket details | टिकट विवरण | টিকিটের বিবরণ
+Ticket status | टिकट स्थिति | টিকিটের অবস্থা
+Ticket value | टिकट मूल्य | টিকিটের মূল্য
+Tip | सुझाव | পরামর্শ
+Tip: turn on "Hide Normal Price (Rate Options)" so only the bar sizes are offered. | सुझाव: "सामान्य कीमत छिपाएँ (दर विकल्प)" चालू करें ताकि केवल बार साइज़ दिखें। | পরামর্শ: "সাধারণ দাম লুকান (দরের বিকল্প)" চালু করুন যাতে শুধু বারের সাইজ দেখায়।
+to another destination table: | दूसरी गंतव्य टेबल पर: | অন্য গন্তব্য টেবিলে:
+to another table's bill. This becomes a new order on the destination table — the kitchen is not asked to prepare it again. | दूसरी टेबल के बिल में। यह गंतव्य टेबल पर नया ऑर्डर बनता है — किचन से इसे फिर से बनाने को नहीं कहा जाता। | অন্য টেবিলের বিলে। এটি গন্তব্য টেবিলে নতুন অর্ডার হয় — রান্নাঘরকে আবার তৈরি করতে বলা হয় না।
+to print receipt and save to Billing Register automatically. | ताकि रसीद प्रिंट हो और बिलिंग रजिस्टर में अपने-आप सहेजी जाए। | যাতে রসিদ প্রিন্ট হয় ও বিলিং রেজিস্টারে নিজে থেকে সংরক্ষিত হয়।
+to transfer: | ट्रांसफ़र करने के लिए: | সরানোর জন্য:
+Today at a glance | आज एक नज़र में | আজ এক নজরে
+TODAY BILLS | आज के बिल | আজকের বিল
+Today's | आज का | আজকের
+TODAY'S NET SALE | आज की शुद्ध बिक्री | আজকের নিট বিক্রি
+Today's Revenue | आज की आय | আজকের আয়
+TODAY'S TAKINGS • LIVE | आज की कमाई • लाइव | আজকের আয় • লাইভ
+Too close — only {0}h gap. Minimum 2h required between reservations on the same date. | बहुत पास — केवल {0} घंटे का अंतर। एक ही तारीख के रिज़र्वेशन में कम से कम 2 घंटे का अंतर ज़रूरी है। | খুব কাছাকাছি — মাত্র {0} ঘণ্টার ব্যবধান। একই তারিখের রিজার্ভেশনের মধ্যে অন্তত 2 ঘণ্টা দরকার।
+Top dishes will appear once sales sync. | बिक्री सिंक होने पर टॉप डिश दिखेंगी। | বিক্রি সিঙ্ক হলে সেরা পদগুলি দেখাবে।
+TOP SELLING | सबसे ज़्यादा बिकने वाले | সবচেয়ে বেশি বিক্রি
+TOP SELLING DISHES | सबसे ज़्यादा बिकने वाली डिश | সবচেয়ে বেশি বিক্রি হওয়া পদ
+Top Selling Items Today | आज सबसे ज़्यादा बिकने वाले आइटम | আজ সবচেয়ে বেশি বিক্রি হওয়া আইটেম
+TOTAL CANCELLATION & VOID LOSS | कुल रद्दीकरण और वॉइड नुकसान | মোট বাতিল ও ভয়েড ক্ষতি
+TOTAL CATEGORY REVENUE | कुल कैटेगरी आय | মোট ক্যাটাগরি আয়
+Total collected | कुल वसूली | মোট আদায়
+TOTAL COLLECTED | कुल वसूली | মোট আদায়
+TOTAL COVERS | कुल कवर | মোট কভার
+Total Item(s) in this KOT | इस KOT में कुल आइटम | এই KOT-এ মোট আইটেম
+Total items sold | कुल बिके आइटम | মোট বিক্রি হওয়া আইটেম
+Total KOTs | कुल KOT | মোট KOT
+Total Qty | कुल मात्रा | মোট পরিমাণ
+Total Recipe Cost {0} — enter the selling price above to see food-cost % | कुल रेसिपी लागत {0} — खाद्य-लागत % देखने के लिए ऊपर बिक्री मूल्य डालें | মোট রেসিপি খরচ {0} — খাবারের খরচ % দেখতে উপরে বিক্রয়মূল্য লিখুন
+Total Recipe Cost {0} • Menu Selling Price {1} | कुल रेसिपी लागत {0} • मेनू बिक्री मूल्य {1} | মোট রেসিপি খরচ {0} • মেনুর বিক্রয়মূল্য {1}
+Total Recipe Cost: ₹{0} | कुल रेसिपी लागत: ₹{0} | মোট রেসিপি খরচ: ₹{0}
+TOTAL REVENUE | कुल आय | মোট আয়
+TOTALS ({0}) | कुल ({0}) | মোট ({0})
+Track food cost % and gross profit per portion | प्रति हिस्सा खाद्य लागत % और सकल लाभ ट्रैक करें | প্রতি অংশে খাবারের খরচ % ও মোট লাভ দেখুন
+Tracked in Bar Stock & Excise reports | बार स्टॉक और एक्साइज़ रिपोर्ट में दर्ज | বার স্টক ও আবগারি রিপোর্টে দেখা যায়
+Transaction ID | ट्रांज़ैक्शन ID | ট্রানজাকশন ID
+Transaction: {0} | ट्रांज़ैक्शन: {0} | ট্রানজাকশন: {0}
+Transfer | ट्रांसफ़र करें | স্থানান্তর করুন
+Transfer all orders and running bill from | सभी ऑर्डर और चालू बिल यहाँ से ट्रांसफ़र करें: | সব অর্ডার ও চালু বিল এখান থেকে সরান:
+Transfer all orders and running bill from {0} to another destination table | {0} से सभी ऑर्डर और चालू बिल दूसरी टेबल पर ट्रांसफ़र करें | {0} থেকে সব অর্ডার ও চালু বিল অন্য টেবিলে সরান
+Transfer Item | आइटम ट्रांसफ़र करें | আইটেম স্থানান্তর করুন
+TRANSFER ITEM | आइटम ट्रांसफ़र करें | আইটেম স্থানান্তর
+Transfer KOT | KOT ट्रांसफ़र करें | KOT স্থানান্তর করুন
+TRANSFER KOT | KOT ट्रांसफ़र करें | KOT স্থানান্তর
+Transfer Table | टेबल ट्रांसफ़र करें | টেবিল স্থানান্তর করুন
+Transferring… | ट्रांसफ़र हो रहा है… | স্থানান্তর হচ্ছে…
+Try a different area, status or search. | दूसरा एरिया, स्थिति या खोज आज़माएँ। | অন্য এলাকা, অবস্থা বা সার্চ চেষ্টা করুন।
+Try a different search term or clear the filters. | दूसरा खोज शब्द आज़माएँ या फ़िल्टर हटाएँ। | অন্য শব্দে খুঁজুন বা ফিল্টার সরান।
+Try adjusting your search or switching status tabs. | अपनी खोज बदलें या स्थिति टैब बदलें। | সার্চ বদলান বা অবস্থার ট্যাব বদলান।
+Try another status or zone. | दूसरी स्थिति या ज़ोन आज़माएँ। | অন্য অবস্থা বা জোন চেষ্টা করুন।
+Try selecting a different filter or search term. | दूसरा फ़िल्टर या खोज शब्द चुनें। | অন্য ফিল্টার বা শব্দ বাছুন।
+Tue | मंगल | মঙ্গল
+Tuesday | मंगलवार | মঙ্গলবার
+Turn on | चालू करें | চালু করুন
+Turn on to apply the offer | ऑफ़र लगाने के लिए चालू करें | অফার দিতে চালু করুন
+Turn them on to see orders while another app is open. | दूसरा ऐप खुला होने पर भी ऑर्डर देखने के लिए इन्हें चालू करें। | অন্য অ্যাপ খোলা থাকলেও অর্ডার দেখতে এগুলি চালু করুন।
+Type a choice and press Enter | विकल्प लिखें और Enter दबाएँ | পছন্দ লিখে Enter টিপুন
+Under ₹100 | ₹100 से कम | ₹100-এর কম
+Under 10 min | 10 मिनट से कम | 10 মিনিটের কম
+Under 15 min | 15 मिनट से कम | 15 মিনিটের কম
+unit | इकाई | একক
+Unit | इकाई | একক
+Unit of measure | माप की इकाई | মাপের একক
+Unit of Measure (UOM) | माप की इकाई (UOM) | মাপের একক (UOM)
+unknown error | अज्ञात त्रुटि | অজানা ত্রুটি
+Unknown Item | अज्ञात आइटम | অজানা আইটেম
+UNSELLING DISHES | न बिकने वाली डिश | বিক্রি না হওয়া পদ
+Upcoming Reservations | आगामी रिज़र्वेशन | আসন্ন রিজার্ভেশন
+UPCOMING RESERVATIONS | आगामी रिज़र्वेशन | আসন্ন রিজার্ভেশন
+Update {0}. Area and section cannot be changed. | {0} अपडेट करें। एरिया और सेक्शन नहीं बदले जा सकते। | {0} আপডেট করুন। এলাকা ও বিভাগ বদলানো যাবে না।
+Update Item | आइटम अपडेट करें | আইটেম আপডেট করুন
+Updating live calculations... | लाइव हिसाब अपडेट हो रहा है... | লাইভ হিসাব আপডেট হচ্ছে...
+Updating… | अपडेट हो रहा है… | আপডেট হচ্ছে…
+UPI / QR | UPI / QR | UPI / QR
+UPI Transaction ID (optional) | UPI ट्रांज़ैक्शन ID (वैकल्पिक) | UPI ট্রানজাকশন ID (ঐচ্ছিক)
+UPI Transaction ID * | UPI ट्रांज़ैक्शन ID * | UPI ট্রানজাকশন ID *
+UPI transaction ID is required for this tenant. | इस टेनेंट के लिए UPI ट्रांज़ैक्शन ID ज़रूरी है। | এই টেন্যান্টের জন্য UPI ট্রানজাকশন ID দরকার।
+UPI transaction ID is required on every UPI split leg. | हर UPI स्प्लिट हिस्से में UPI ट्रांज़ैक्शन ID ज़रूरी है। | প্রতিটি UPI স্প্লিট অংশে UPI ট্রানজাকশন ID দরকার।
+Upload Recipe Photo | रेसिपी फ़ोटो अपलोड करें | রেসিপির ছবি আপলোড করুন
+Uploading photo… | फ़ोटो अपलोड हो रही है… | ছবি আপলোড হচ্ছে…
+Uploading… | अपलोड हो रहा है… | আপলোড হচ্ছে…
+Use "Print All" below to print this bill | यह बिल प्रिंट करने के लिए नीचे "सभी प्रिंट करें" इस्तेमाल करें | এই বিল প্রিন্ট করতে নিচে "সব প্রিন্ট করুন" ব্যবহার করুন
+Use New Combo to make one. | बनाने के लिए नया कॉम्बो इस्तेमाल करें। | তৈরি করতে নতুন কম্বো ব্যবহার করুন।
+Use the default server | डिफ़ॉल्ट सर्वर इस्तेमाल करें | ডিফল্ট সার্ভার ব্যবহার করুন
+Used on {0} item{1} | {0} आइटम पर इस्तेमाल | {0}টি আইটেমে ব্যবহৃত
+UTR ID | UTR ID | UTR ID
+vacant | खाली | খালি
+Veg | वेज | নিরামিষ
+Veg ( | वेज ( | নিরামিষ (
+Version, updates, terms & privacy | संस्करण, अपडेट, शर्तें और गोपनीयता | সংস্করণ, আপডেট, শর্তাবলি ও গোপনীয়তা
+Vibration | वाइब्रेशन | ভাইব্রেশন
+VIEW 11AM–10PM | 11AM–10PM देखें | 11AM–10PM দেখুন
+View all | सभी देखें | সব দেখুন
+VIEW ALL | सभी देखें | সব দেখুন
+VIEW ALL ( | सभी देखें ( | সব দেখুন (
+View all transactions, download, filter by date | सभी ट्रांज़ैक्शन देखें, डाउनलोड करें, तारीख से फ़िल्टर करें | সব ট্রানজাকশন দেখুন, ডাউনলোড করুন, তারিখ দিয়ে ফিল্টার করুন
+VIEW FULL (24H) | पूरा देखें (24 घंटे) | পুরো দেখুন (24 ঘণ্টা)
+View Recipe & Notes | रेसिपी और नोट देखें | রেসিপি ও নোট দেখুন
+View table order | टेबल ऑर्डर देखें | টেবিলের অর্ডার দেখুন
+visible value | दिखने वाला मूल्य | দৃশ্যমান মান
+Visual Photo | फ़ोटो | ছবি
+Void Bills + | रद्द बिल + | ভয়েড বিল +
+Void Items + | रद्द आइटम + | ভয়েড আইটেম +
+Void Orders + | रद्द ऑर्डर + | ভয়েড অর্ডার +
+Waiting for the card terminal — complete or cancel it first. | कार्ड टर्मिनल का इंतज़ार — पहले उसे पूरा या रद्द करें। | কার্ড টার্মিনালের অপেক্ষা — আগে সেটি সম্পূর্ণ বা বাতিল করুন।
+Waiting time | प्रतीक्षा समय | অপেক্ষার সময়
+waiting to be accepted. Accepted orders appear in this list. | स्वीकार होने का इंतज़ार। स्वीकार हुए ऑर्डर इस सूची में दिखते हैं। | গ্রহণের অপেক্ষায়। গৃহীত অর্ডার এই তালিকায় দেখায়।
+Walk-in counter pickup orders | वॉक-इन काउंटर पिकअप ऑर्डर | ওয়াক-ইন কাউন্টার পিকআপ অর্ডার
+Wallet | वॉलेट | ওয়ালেট
+Wastage % | बर्बादी % | অপচয় %
+Waste % | बर्बादी % | অপচয় %
+Wed | बुध | বুধ
+Wednesday | बुधवार | বুধবার
+What the customer gets | ग्राहक को क्या मिलता है | গ্রাহক কী পান
+What was changed? | क्या बदला गया? | কী বদলানো হয়েছে?
+WhatsApp (no phone) | WhatsApp (फ़ोन नहीं) | WhatsApp (ফোন নেই)
+WhatsApp & Email | WhatsApp और ईमेल | WhatsApp ও ইমেল
+WhatsApp API key | WhatsApp API की | WhatsApp API কী
+WhatsApp key saved | WhatsApp की सहेजी गई | WhatsApp কী সংরক্ষিত
+When every item is prepared the ticket moves to Ready by itself. | हर आइटम तैयार होने पर टिकट अपने-आप तैयार में चला जाता है। | সব আইটেম তৈরি হলে টিকিট নিজে থেকেই তৈরি-তে চলে যায়।
+Where it appears on the menu | मेनू में कहाँ दिखेगा | মেনুতে কোথায় দেখাবে
+Which kitchen printer this item's KOT prints to (optional) | इस आइटम का KOT किस किचन प्रिंटर पर प्रिंट हो (वैकल्पिक) | এই আইটেমের KOT কোন কিচেন প্রিন্টারে প্রিন্ট হবে (ঐচ্ছিক)
+Which kitchen/bar printer this item goes to | यह आइटम किस किचन/बार प्रिंटर पर जाता है | এই আইটেম কোন কিচেন/বার প্রিন্টারে যায়
+Which kitchen/bar printer this item's KOT prints to (optional) | इस आइटम का KOT किस किचन/बार प्रिंटर पर प्रिंट हो (वैकल्पिक) | এই আইটেমের KOT কোন কিচেন/বার প্রিন্টারে প্রিন্ট হবে (ঐচ্ছিক)
+White Bill generated | व्हाइट बिल बना | হোয়াইট বিল তৈরি হয়েছে
+Why is this KOT being changed? | यह KOT क्यों बदला जा रहा है? | এই KOT কেন বদলানো হচ্ছে?
+Windows printer name * | Windows प्रिंटर का नाम * | Windows প্রিন্টারের নাম *

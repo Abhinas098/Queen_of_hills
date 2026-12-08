@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../notifications/presentation/notification_sheet.dart';
@@ -258,7 +258,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             ),
           if (NotificationBell.shownFor(ref)) const NotificationBell(),
           IconButton(
-              tooltip: 'Refresh',
+              tooltip: tr('Refresh'),
               icon: const Icon(Icons.refresh_rounded),
               onPressed: () {
                 HapticFeedback.selectionClick();
@@ -458,7 +458,7 @@ class _ItemTile extends StatelessWidget {
     final name = Text.rich(
       TextSpan(children: [
         TextSpan(
-            text: '${_qty(item.quantity)}×  ',
+            text: tr('${_qty(item.quantity)}×  '),
             style: TextStyle(fontWeight: FontWeight.w800, color: done || cancelled ? textColor : AppColors.slate)),
         TextSpan(text: item.name),
       ]),
@@ -591,7 +591,7 @@ class _TicketCard extends ConsumerWidget {
       width: 28,
       height: 28,
       child: PopupMenuButton<String>(
-        tooltip: 'More',
+        tooltip: tr('More'),
         padding: EdgeInsets.zero,
         icon: const Icon(Icons.more_vert_rounded, size: 18, color: AppColors.slate),
         onSelected: (v) {

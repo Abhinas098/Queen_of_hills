@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../core/auth/permissions.dart';
@@ -293,16 +293,16 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
       appBar: AppBar(
         title: const Text('Menu Items Catalog'),
         bottom: TabBar(controller: _tabs, tabs: [
-          const Tab(text: 'Menu Items'),
-          const Tab(text: 'Print Stations'),
-          if (_rates) const Tab(text: 'Rate Categories'),
+          Tab(text: tr('Menu Items')),
+          Tab(text: tr('Print Stations')),
+          if (_rates) Tab(text: tr('Rate Categories')),
         ]),
         actions: [
           // Web Menu → "Stock Groups" (HSN + GST/VAT % groups, rate history, load from categories).
           if (canEdit)
             IconButton(
               icon: const Icon(Icons.local_offer_outlined),
-              tooltip: 'Stock Groups',
+              tooltip: tr('Stock Groups'),
               onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const SystemBarSafe(child: StockGroupsScreen()))),
             ),
@@ -310,21 +310,21 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
           if (canEdit && ref.watch(currentUserProvider)?.printConfig['comboEnabled'] == true)
             IconButton(
               icon: const Icon(Icons.layers_rounded),
-              tooltip: 'Combos',
+              tooltip: tr('Combos'),
               onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const SystemBarSafe(child: CombosScreen()))),
             ),
           if (canEdit && ref.watch(currentUserProvider)?.printConfig['sectionBillEnabled'] == true)
             IconButton(
               icon: const Icon(Icons.view_agenda_outlined),
-              tooltip: 'Bill Sections',
+              tooltip: tr('Bill Sections'),
               onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const SystemBarSafe(child: BillSectionsScreen()))),
             ),
           if (canEdit && _tabs.index == 0)
             IconButton(
               icon: const Icon(Icons.add_rounded),
-              tooltip: 'New item',
+              tooltip: tr('New item'),
               onPressed: () => _itemEditor(context, ref, null),
             ),
         ],
@@ -405,7 +405,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                       label: const Text('Clear'),
                     ),
                   PopupMenuButton<String>(
-                    tooltip: 'Sort',
+                    tooltip: tr('Sort'),
                     icon: const Icon(Icons.sort_rounded, color: AppColors.slate),
                     onSelected: (v) => setState(() => _sort = v),
                     itemBuilder: (_) => [
@@ -1953,31 +1953,31 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                     TextField(
                         controller: name,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                            hintText: 'e.g. Crispy Corn Salt & Pepper')),
+                        decoration: InputDecoration(
+                            hintText: tr('e.g. Crispy Corn Salt & Pepper'))),
                     if (kotShortNameOn) ...[
                       lbl('KOT short code'),
                       TextField(
                           controller: shortName,
                           maxLength: 20,
-                          decoration: const InputDecoration(
-                              hintText: 'e.g. CCSP')),
+                          decoration: InputDecoration(
+                              hintText: tr('e.g. CCSP'))),
                     ],
                     if (itemCodeOn) ...[
                       lbl('Item SKU / code'),
                       TextField(
                           controller: itemCode,
                           maxLength: 20,
-                          decoration: const InputDecoration(
-                              hintText: 'e.g. 104')),
+                          decoration: InputDecoration(
+                              hintText: tr('e.g. 104'))),
                     ],
                     lbl('Recipe description & allergens'),
                     TextField(
                         controller: desc,
                         maxLines: 3,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                             hintText:
-                                'Spices, taste profile, gluten / nut alerts…')),
+                                tr('Spices, taste profile, gluten / nut alerts…'))),
                   ]),
                   section('Category & diet', Icons.category_outlined, [
                     // Liquor is not veg / non-veg classified: the selector is absent for a Bar Item.
@@ -1999,8 +1999,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                     TextField(
                         controller: category,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                            hintText: 'e.g. Bakery')),
+                        decoration: InputDecoration(
+                            hintText: tr('e.g. Bakery'))),
                     if (menu.categories.isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Wrap(
@@ -2040,8 +2040,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                     TextField(
                         controller: subCat,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                            hintText: 'e.g. Specials')),
+                        decoration: InputDecoration(
+                            hintText: tr('e.g. Specials'))),
                   ]),
                   section('Pricing & kitchen', Icons.kitchen_outlined, [
                     Row(
@@ -2094,8 +2094,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                         // and GST/VAT rate (effective-dated) drive the item's tax instead.
                         enabled: stockGroup == null,
                         decoration: InputDecoration(
-                            hintText: 'e.g. 996331',
-                            helperText: stockGroup == null ? null : 'Taken from the Stock Group below')),
+                            hintText: tr('e.g. 996331'),
+                            helperText: tr(stockGroup == null ? null : 'Taken from the Stock Group below'))),
                     if (menu.stations.isNotEmpty) ...[
                       lbl('KOT print station'),
                       DropdownButtonFormField<String?>(
@@ -2186,7 +2186,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                           key: ValueKey('baritem-${bar.barItem}-${bar.barItems.length}'),
                           initialValue: bar.barItem == barNewItem || bar.chosen != null ? bar.barItem : barNewItem,
                           isExpanded: true,
-                          decoration: const InputDecoration(labelText: 'Stock item'),
+                          decoration: InputDecoration(labelText: tr('Stock item')),
                           items: [
                             const DropdownMenuItem(value: barNewItem, child: Text('New bar item (name follows the menu item)')),
                             for (final i in bar.barItems)
@@ -2205,7 +2205,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                 key: ValueKey('barname-${bar.ownName == null}'),
                                 initialValue: bar.stockName(name.text),
                                 onChanged: (v) => bar.ownName = v,
-                                decoration: const InputDecoration(labelText: 'Stock name'),
+                                decoration: InputDecoration(labelText: tr('Stock name')),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -2215,7 +2215,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                 initialValue: bar.bottleSize,
                                 keyboardType: TextInputType.number,
                                 onChanged: (v) => setS(() => bar.bottleSize = v),
-                                decoration: const InputDecoration(labelText: 'Bottle ML'),
+                                decoration: InputDecoration(labelText: tr('Bottle ML')),
                               ),
                             ),
                           ]),
@@ -2232,7 +2232,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                       key: ValueKey('barsize-$i-${bar.lines[i].size}'),
                                       initialValue: bar.lines[i].size,
                                       isExpanded: true,
-                                      decoration: const InputDecoration(labelText: 'One sale takes', isDense: true),
+                                      decoration: InputDecoration(labelText: tr('One sale takes'), isDense: true),
                                       items: [
                                         for (final s in barSizes) DropdownMenuItem(value: s.$1, child: Text(s.$2)),
                                         const DropdownMenuItem(value: barOther, child: Text('Other')),
@@ -2250,7 +2250,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                         bar.lines[i].price = v;
                                         if (i == 0 && barSubOn) setS(() => price.text = v);
                                       },
-                                      decoration: const InputDecoration(labelText: 'Rate ₹', isDense: true),
+                                      decoration: InputDecoration(labelText: tr('Rate ₹'), isDense: true),
                                     ),
                                   ),
                                   IconButton(
@@ -2265,7 +2265,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                       child: TextFormField(
                                         initialValue: bar.lines[i].rateName,
                                         onChanged: (v) => bar.lines[i].rateName = v,
-                                        decoration: const InputDecoration(labelText: 'Rate name', isDense: true),
+                                        decoration: InputDecoration(labelText: tr('Rate name'), isDense: true),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -2275,7 +2275,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                         initialValue: bar.lines[i].qty,
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         onChanged: (v) => bar.lines[i].qty = v,
-                                        decoration: InputDecoration(labelText: bar.lines[i].use == 'bottle' ? 'Bottles' : 'ML', isDense: true),
+                                        decoration: InputDecoration(labelText: tr(bar.lines[i].use == 'bottle' ? 'Bottles' : 'ML'), isDense: true),
                                       ),
                                     ),
                                     TextButton(
@@ -2300,7 +2300,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                   onChanged: (v) => bar.plain = (use: bar.plain?.use ?? 'ml', qty: v),
                                   decoration: InputDecoration(
-                                      labelText: 'One sale takes (${(bar.plain?.use ?? 'ml') == 'ml' ? 'ML' : 'bottles'})'),
+                                      labelText: tr('One sale takes (${(bar.plain?.use ?? 'ml') == 'ml' ? 'ML' : 'bottles'})')),
                                 ),
                               ),
                               TextButton(
@@ -2362,8 +2362,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                           as TextEditingController,
                                       keyboardType: const TextInputType
                                           .numberWithOptions(decimal: true),
-                                      decoration: const InputDecoration(
-                                          hintText: '₹ price'),
+                                      decoration: InputDecoration(
+                                          hintText: tr('₹ price')),
                                     ),
                                   ),
                                   IconButton(
@@ -2410,8 +2410,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                       TextField(
                           controller: uom,
                           textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(
-                              hintText: 'e.g. KG, ML, PCS')),
+                          decoration: InputDecoration(
+                              hintText: tr('e.g. KG, ML, PCS'))),
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text('Allow decimal quantity',
@@ -2437,8 +2437,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                     controller: convs[i]['label']!,
                                     textCapitalization:
                                         TextCapitalization.characters,
-                                    decoration: const InputDecoration(
-                                        hintText: 'GM'),
+                                    decoration: InputDecoration(
+                                        hintText: tr('GM')),
                                     onChanged: (v) {
                                       final auto = _autoFactor(
                                           uom.text, v);
@@ -2463,7 +2463,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                         .numberWithOptions(decimal: true),
                                     decoration: InputDecoration(
                                         hintText:
-                                            'e.g. 1000 / ${uom.text.trim()}'),
+                                            tr('e.g. 1000 / ${uom.text.trim()}')),
                                   ),
                                 ),
                                 IconButton(
@@ -2509,8 +2509,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                   lbl('Recipe code'),
                                   TextField(
                                       controller: recipeCode,
-                                      decoration: const InputDecoration(
-                                          hintText: 'RC001')),
+                                      decoration: InputDecoration(
+                                          hintText: tr('RC001'))),
                                 ],
                               ),
                             ),
@@ -2524,8 +2524,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                   TextField(
                                       controller: serving,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(
-                                          hintText: 'e.g. 150')),
+                                      decoration: InputDecoration(
+                                          hintText: tr('e.g. 150'))),
                                 ],
                               ),
                             ),
@@ -2539,8 +2539,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                   TextField(
                                       controller: yieldPct,
                                       keyboardType: TextInputType.number,
-                                      decoration: const InputDecoration(
-                                          hintText: 'e.g. 100')),
+                                      decoration: InputDecoration(
+                                          hintText: tr('e.g. 100'))),
                                 ],
                               ),
                             ),
@@ -2614,9 +2614,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                       child: TextField(
                                         controller: ings[i]['name']!,
                                         decoration:
-                                            const InputDecoration(
+                                            InputDecoration(
                                                 hintText:
-                                                    'Ingredient name',
+                                                    tr('Ingredient name'),
                                                 contentPadding:
                                                     EdgeInsets.symmetric(
                                                         horizontal: 10,
@@ -2683,8 +2683,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                                 TextInputType.number,
                                             onChanged: (_) => setS(() {}),
                                             decoration:
-                                                const InputDecoration(
-                                                    hintText: 'Net qty',
+                                                InputDecoration(
+                                                    hintText: tr('Net qty'),
                                                     contentPadding:
                                                         EdgeInsets.symmetric(
                                                             horizontal: 10,
@@ -2698,8 +2698,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                                 TextInputType.number,
                                             onChanged: (_) => setS(() {}),
                                             decoration:
-                                                const InputDecoration(
-                                                    hintText: 'Waste %',
+                                                InputDecoration(
+                                                    hintText: tr('Waste %'),
                                                     contentPadding:
                                                         EdgeInsets.symmetric(
                                                             horizontal: 10,
@@ -2713,8 +2713,8 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                                                     decimal: true),
                                             onChanged: (_) => setS(() {}),
                                             decoration:
-                                                const InputDecoration(
-                                                    hintText: '₹ rate',
+                                                InputDecoration(
+                                                    hintText: tr('₹ rate'),
                                                     contentPadding:
                                                         EdgeInsets.symmetric(
                                                             horizontal: 10,
@@ -2850,7 +2850,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
             initialValue: current,
             isExpanded: true,
             isDense: true,
-            decoration: const InputDecoration(labelText: 'Stock item', isDense: true),
+            decoration: InputDecoration(labelText: tr('Stock item'), isDense: true),
             items: [
               const DropdownMenuItem(value: '', child: Text('No stock deduction', overflow: TextOverflow.ellipsis)),
               if (current.isNotEmpty && !known)
@@ -2872,7 +2872,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
             controller: row['consumeQty'] as TextEditingController,
             enabled: current.isNotEmpty,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Qty per sale', isDense: true),
+            decoration: InputDecoration(labelText: tr('Qty per sale'), isDense: true),
           ),
         ),
       ]),
@@ -3035,11 +3035,11 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                 TextField(
                     controller: name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Station name *', hintText: 'e.g. Kitchen, Bar, Beverage')),
+                    decoration: InputDecoration(labelText: tr('Station name *'), hintText: tr('e.g. Kitchen, Bar, Beverage'))),
                 const SizedBox(height: 10),
                 TextField(
                     controller: printer,
-                    decoration: const InputDecoration(labelText: 'Windows printer name *', hintText: 'e.g. KOT-Printer-1')),
+                    decoration: InputDecoration(labelText: tr('Windows printer name *'), hintText: tr('e.g. KOT-Printer-1'))),
                 const SizedBox(height: 12),
                 Text('Categories in this station', style: AppText.caption.copyWith(fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
@@ -3161,9 +3161,9 @@ class _MenuScreenState extends ConsumerState<MenuScreen>
                   controller: name,
                   autofocus: true,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                      labelText: 'Category name *',
-                      hintText: 'e.g. Student')),
+                  decoration: InputDecoration(
+                      labelText: tr('Category name *'),
+                      hintText: tr('e.g. Student'))),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(

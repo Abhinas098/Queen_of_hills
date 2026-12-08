@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../i18n/material.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 import 'app_text.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -422,8 +422,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
     // `headed`: a static _lbl heading sits above this field, so the inner label becomes a plain
     // placeholder (no second label inside the border).
     final deco = headed
-        ? InputDecoration(hintText: _hintFor(label, options.isEmpty ? 'Type' : 'Type or select'))
-        : InputDecoration(labelText: label);
+        ? InputDecoration(hintText: tr(_hintFor(label, options.isEmpty ? 'Type' : 'Type or select')))
+        : InputDecoration(labelText: tr(label));
     if (options.isEmpty) {
       return TextField(
           controller: controller,
@@ -482,8 +482,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
       initialValue: v,
       isExpanded: true,
       decoration: headed
-          ? InputDecoration(hintText: _hintFor(label, 'Select'))
-          : InputDecoration(labelText: label),
+          ? InputDecoration(hintText: tr(_hintFor(label, 'Select')))
+          : InputDecoration(labelText: tr(label)),
       items: [
         if (noneLabel != null) DropdownMenuItem<T>(value: null, child: Text(noneLabel)),
         for (final o in options) DropdownMenuItem(value: o, child: Text(text(o))),
@@ -527,7 +527,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
           controller: c,
           textCapitalization: TextCapitalization.words,
           onChanged: (_) => onChanged?.call(),
-          decoration: InputDecoration(hintText: _hintFor(label, 'Type')));
+          decoration: InputDecoration(hintText: tr(_hintFor(label, 'Type'))));
     }
     return _dropField<String>(
       headed: true,
@@ -713,22 +713,22 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                 isScrollable: _transferOn,
                 tabAlignment: _transferOn ? TabAlignment.start : null,
                 tabs: [
-                  const Tab(text: 'Purchase'),
-                  const Tab(text: 'Store'),
-                  const Tab(text: 'Activity'),
-                  const Tab(text: 'Reports'),
-                  if (_transferOn) const Tab(text: 'Allocation'),
+                  Tab(text: tr('Purchase')),
+                  Tab(text: tr('Store')),
+                  Tab(text: tr('Activity')),
+                  Tab(text: tr('Reports')),
+                  if (_transferOn) Tab(text: tr('Allocation')),
                 ]),
         actions: [
           // Web Inventory.jsx: the "Spoilage Report" tab exists only with the real ledger module.
           if (canOpen(ref, '/inventory/spoilage-report'))
             IconButton(
-                tooltip: 'Spoilage Report',
+                tooltip: tr('Spoilage Report'),
                 icon: const Icon(Icons.warning_amber_rounded),
                 onPressed: () => context.push('/inventory/spoilage-report')),
           if (_canWrite)
             IconButton(
-                tooltip: 'New receipt note',
+                tooltip: tr('New receipt note'),
                 icon: const Icon(Icons.add_rounded),
                 onPressed: () => _receiptEditor(null)),
         ],
@@ -810,7 +810,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _load(),
             decoration: InputDecoration(
-              hintText: 'Party name, voucher no., supplier invoice no…',
+              hintText: tr('Party name, voucher no., supplier invoice no…'),
               prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted),
               suffixIcon: _rSearch.text.isNotEmpty
                   ? IconButton(
@@ -822,7 +822,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                     )
                   : IconButton(
                       icon: const Icon(Icons.tune_rounded, size: 18),
-                      tooltip: 'Search',
+                      tooltip: tr('Search'),
                       onPressed: _load,
                     ),
               filled: true,
@@ -852,7 +852,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               const SizedBox(width: 8),
               if (partyOptions.isNotEmpty)
                 PopupMenuButton<String>(
-                  tooltip: 'Party name',
+                  tooltip: tr('Party name'),
                   onSelected: (v) => setState(() => _rParty = v),
                   itemBuilder: (_) => [
                     const PopupMenuItem(value: '', child: Text('All Parties')),
@@ -870,7 +870,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               if (_rParty.isNotEmpty)
                 IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Clear party',
+                    tooltip: tr('Clear party'),
                     onPressed: () => setState(() => _rParty = ''),
                     icon: const Icon(Icons.clear_rounded, size: 18)),
               const SizedBox(width: 8),
@@ -1359,7 +1359,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               controller: c,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setS(() {}),
-              decoration: InputDecoration(labelText: label, prefixText: prefix));
+              decoration: InputDecoration(labelText: tr(label), prefixText: prefix));
 
           return Padding(
             padding: EdgeInsets.only(
@@ -1383,7 +1383,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                             'Supplier invoice no',
                             TextField(
                                 controller: invNo,
-                                decoration: const InputDecoration(hintText: 'e.g. INV-2041')))),
+                                decoration: InputDecoration(hintText: tr('e.g. INV-2041'))))),
                     const SizedBox(width: 10),
                     Expanded(
                         child: _col(
@@ -1418,7 +1418,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                       gstLookupFill(ctx, setS);
                     },
                     decoration: InputDecoration(
-                      hintText: '15-character GSTIN (optional)',
+                      hintText: tr('15-character GSTIN (optional)'),
                       counterText: '',
                       suffixIcon: gstin.text.trim().isEmpty
                           ? null
@@ -1436,7 +1436,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                             TextField(
                                 controller: state,
                                 textCapitalization: TextCapitalization.words,
-                                decoration: const InputDecoration(hintText: 'e.g. West Bengal')))),
+                                decoration: InputDecoration(hintText: tr('e.g. West Bengal'))))),
                     const SizedBox(width: 8),
                     SizedBox(
                         width: 84,
@@ -1457,8 +1457,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                                 controller: pincode,
                                 keyboardType: TextInputType.number,
                                 maxLength: 6,
-                                decoration: const InputDecoration(
-                                    hintText: 'e.g. 700001', counterText: '')))),
+                                decoration: InputDecoration(
+                                    hintText: tr('e.g. 700001'), counterText: '')))),
                     const SizedBox(width: 8),
                     Expanded(
                         child: _col(
@@ -1479,7 +1479,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                   TextField(
                       controller: address,
                       maxLines: 2,
-                      decoration: const InputDecoration(hintText: 'Street, area…')),
+                      decoration: InputDecoration(hintText: tr('Street, area…'))),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: interstate,
@@ -1543,7 +1543,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                           Expanded(
                               child: TextField(
                                   controller: rows[i]['category']!,
-                                  decoration: const InputDecoration(labelText: 'Category'))),
+                                  decoration: InputDecoration(labelText: tr('Category')))),
                           const SizedBox(width: 8),
                           Expanded(child: _unitField(rows[i]['unit']!, setS, headed: false)),
                         ]),
@@ -1552,8 +1552,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
                           TextField(
                               controller: rows[i]['location']!,
                               textCapitalization: TextCapitalization.words,
-                              decoration: const InputDecoration(
-                                  labelText: 'Location', hintText: 'e.g. Main Store'))
+                              decoration: InputDecoration(
+                                  labelText: tr('Location'), hintText: tr('e.g. Main Store')))
                         else
                           _dropField<String>(
                             label: 'Location',
@@ -1791,11 +1791,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
             ),
             if (_canWrite) ...[
               IconButton(
-                  tooltip: 'Transfer stock',
+                  tooltip: tr('Transfer stock'),
                   onPressed: _transferDialog,
                   icon: const Icon(Icons.swap_horiz_rounded)),
               IconButton(
-                  tooltip: 'Return / Spoilage',
+                  tooltip: tr('Return / Spoilage'),
                   onPressed: _spoilageDialog,
                   icon: const Icon(Icons.assignment_return_outlined, color: AppColors.error)),
             ],
@@ -1941,7 +1941,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
     Widget picker(String label, IconData icon, String value, List<String> options,
             ValueChanged<String> onPick) =>
         PopupMenuButton<String>(
-          tooltip: label,
+          tooltip: tr(label),
           onSelected: (v) => setState(() => onPick(v)),
           itemBuilder: (_) => [
             PopupMenuItem(value: '', child: Text('All ${label.toLowerCase()}s')),
@@ -2023,7 +2023,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               if (_actTab == 0 && rates.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 PopupMenuButton<String>(
-                  tooltip: 'GST rate',
+                  tooltip: tr('GST rate'),
                   onSelected: (v) => setState(() => _aGst = v),
                   itemBuilder: (_) => [
                     const PopupMenuItem(value: '', child: Text('All rates')),
@@ -2039,7 +2039,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               ],
               if (_aItem.isNotEmpty || _aSection.isNotEmpty || _aGst.isNotEmpty || _aFrom != null || _aTo != null)
                 IconButton(
-                    tooltip: 'Clear filters',
+                    tooltip: tr('Clear filters'),
                     onPressed: () => setState(() {
                           _aItem = _aSection = _aGst = '';
                           _aFrom = _aTo = null;
@@ -2134,7 +2134,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
           if (onExport != null && rows.isNotEmpty)
             IconButton(
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Export CSV',
+                tooltip: tr('Export CSV'),
                 onPressed: onExport,
                 icon: const Icon(Icons.download_rounded, size: 20)),
         ]),
@@ -2618,8 +2618,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               controller: amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setS(() => amountEdited = true),
-              decoration: const InputDecoration(
-                  hintText: 'Total price for the above quantity', prefixText: '₹ ')),
+              decoration: InputDecoration(
+                  hintText: tr('Total price for the above quantity'), prefixText: '₹ ')),
           if (rateVaries)
             Container(
               margin: const EdgeInsets.only(top: 8),
@@ -2832,7 +2832,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
           TextField(
               controller: chef,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Who used it')),
+              decoration: InputDecoration(hintText: tr('Who used it'))),
           const SizedBox(height: 16),
           FilledButton(
             onPressed: busy
@@ -2960,8 +2960,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
               controller: amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setS(() => amountEdited = true),
-              decoration: const InputDecoration(
-                  hintText: 'Total price for the above quantity', prefixText: '₹ ')),
+              decoration: InputDecoration(
+                  hintText: tr('Total price for the above quantity'), prefixText: '₹ ')),
           Row(children: [
             Expanded(
                 child: _col('GST %',
@@ -2975,7 +2975,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen>
           _lbl('Reason'),
           TextField(
               controller: reason,
-              decoration: const InputDecoration(hintText: 'e.g. Expired, Damaged in transit')),
+              decoration: InputDecoration(hintText: tr('e.g. Expired, Damaged in transit'))),
           const SizedBox(height: 16),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.error),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/auth/permissions.dart';
@@ -178,7 +178,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
         title: Text(_label),
         actions: [
           IconButton(
-              tooltip: 'Add $_noun',
+              tooltip: tr('Add $_noun'),
               icon: const Icon(Icons.add_rounded),
               onPressed: () => _editor(null)),
         ],
@@ -189,7 +189,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
           child: TextField(
             controller: _search,
             decoration: InputDecoration(
-                hintText: 'Search $_noun…',
+                hintText: tr('Search $_noun…'),
                 prefixIcon: const Icon(Icons.search_rounded,
                     color: AppColors.muted),
                 suffixIcon: _search.text.isNotEmpty
@@ -275,9 +275,9 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
                                         // Web ChannelMaster row switch: ON = the channel has its own tables.
                                         if (_group == 'channels')
                                           Tooltip(
-                                            message: r['anyTable'] == true
+                                            message: tr(r['anyTable'] == true
                                                 ? 'Works on any table (no table assignment)'
-                                                : 'Filters to this channel’s own assigned tables',
+                                                : 'Filters to this channel’s own assigned tables'),
                                             child: Switch(
                                               value: r['anyTable'] != true,
                                               onChanged: (v) => _setAnyTable(r, !v),
@@ -287,7 +287,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
                                         if (_group == 'channels' &&
                                             (r['key'] ?? '').toString().isNotEmpty)
                                           IconButton(
-                                              tooltip: 'Open POS',
+                                              tooltip: tr('Open POS'),
                                               icon: const Icon(
                                                   Icons.launch_rounded,
                                                   size: 20),
@@ -298,7 +298,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
                                         // cannot be deleted). Hidden = no pill on the floor.
                                         if (_group == 'channels')
                                           IconButton(
-                                              tooltip: hiddenChannel ? 'Show on the Tables screen' : 'Hide from the Tables screen',
+                                              tooltip: tr(hiddenChannel ? 'Show on the Tables screen' : 'Hide from the Tables screen'),
                                               icon: Icon(
                                                   hiddenChannel ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                                                   size: 20),
@@ -313,7 +313,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
                                         if (!(_group == 'channels' &&
                                             const ['dine-in', 'bar'].contains((r['key'] ?? '').toString())))
                                           IconButton(
-                                              tooltip: 'Delete $_noun',
+                                              tooltip: tr('Delete $_noun'),
                                               icon: const Icon(
                                                   Icons
                                                       .delete_outline_rounded,
@@ -423,7 +423,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: ctrls[f.key]!.text.trim(),
                     isExpanded: true,
-                    decoration: InputDecoration(labelText: f.label),
+                    decoration: InputDecoration(labelText: tr(f.label)),
                     items: [
                       const DropdownMenuItem(value: '', child: Text('—')),
                       for (final o in {
@@ -452,7 +452,7 @@ class _MasterListScreenState extends ConsumerState<MasterListScreen> {
                             ? TextCapitalization.none
                             : TextCapitalization.words),
                     decoration: InputDecoration(
-                        labelText: f.required ? '${f.label} *' : f.label),
+                        labelText: tr(f.required ? '${f.label} *' : f.label)),
                   ),
                 const SizedBox(height: 10),
               ],

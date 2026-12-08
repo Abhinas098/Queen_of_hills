@@ -5,6 +5,7 @@ import router from 'routes';
 
 // project imports
 import Locales from '../src/ui-component/Locales';
+import { LanguageProvider } from '../src/i18n';
 import NavigationScroll from '../src/layout/NavigationScroll';
 import Snackbar from '../src/ui-component/extended/Snackbar';
 import Notistack from '../src/ui-component/third-party/Notistack';
@@ -21,6 +22,7 @@ export default function App() {
   return (
     <ThemeCustomization>
       {/* <RTLLayout> */}
+      <LanguageProvider>
       <Locales>
         <NavigationScroll>
           <AuthProvider>
@@ -33,6 +35,7 @@ export default function App() {
           </AuthProvider>
         </NavigationScroll>
       </Locales>
+      </LanguageProvider>
       {/* </RTLLayout> */}
     </ThemeCustomization>
   );

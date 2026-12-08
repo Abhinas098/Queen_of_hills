@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/utils/format.dart';
@@ -96,7 +96,7 @@ void _uomDialog(BuildContext context, WidgetRef ref, MenuItem item) {
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => setS(() {}),
                   onSubmitted: (_) => confirm(),
-                  decoration: const InputDecoration(labelText: 'Quantity'),
+                  decoration: InputDecoration(labelText: tr('Quantity')),
                 ),
               ),
               const SizedBox(width: 10),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../notifications/presentation/notification_sheet.dart';
 import 'package:go_router/go_router.dart';
@@ -238,7 +238,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
         actions: [
           if (NotificationBell.shownFor(ref)) const NotificationBell(),
           IconButton(
-              tooltip: 'Refresh',
+              tooltip: tr('Refresh'),
               icon: const Icon(Icons.refresh_rounded),
               onPressed: () => ref.read(kitchenProvider.notifier).load()),
         ],
@@ -378,7 +378,7 @@ class _OrderRow extends ConsumerWidget {
       width: 32,
       height: 32,
       child: PopupMenuButton<String>(
-        tooltip: 'More',
+        tooltip: tr('More'),
         padding: EdgeInsets.zero,
         // (`constraints` would size the open menu, not the button — use `style`.)
         style: IconButton.styleFrom(
@@ -702,7 +702,7 @@ Future<String?> _askReason(BuildContext context, String title, String hint) {
       content: TextField(
           controller: c,
           autofocus: true,
-          decoration: InputDecoration(hintText: hint)),
+          decoration: InputDecoration(hintText: tr(hint))),
       actions: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text(L.back)),
         FilledButton(

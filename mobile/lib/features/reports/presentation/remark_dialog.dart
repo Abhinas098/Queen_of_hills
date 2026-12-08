@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
@@ -29,7 +29,7 @@ Future<String?> askBillRemark(BuildContext context, {required String billNo, boo
           textCapitalization: TextCapitalization.sentences,
           onChanged: (_) => setD(() {}),
           decoration: InputDecoration(
-              hintText: settle ? 'Write a remark for this settlement' : 'Why was this bill changed?'),
+              hintText: tr(settle ? 'Write a remark for this settlement' : 'Why was this bill changed?')),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),

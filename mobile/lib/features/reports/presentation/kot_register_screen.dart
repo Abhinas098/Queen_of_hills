@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/restaurant_repository.dart';
 import '../../../core/naming.dart';
@@ -261,7 +261,7 @@ class _KotRegisterScreenState extends ConsumerState<KotRegisterScreen> {
         actions: [
           if (reportSendEnabled(ref.watch(currentUserProvider)?.printConfig ?? const {}))
             IconButton(
-                tooltip: 'Send report',
+                tooltip: tr('Send report'),
                 icon: const Icon(Icons.send_rounded),
                 onPressed: list.isEmpty
                     ? null
@@ -278,15 +278,15 @@ class _KotRegisterScreenState extends ConsumerState<KotRegisterScreen> {
                                 layout: t.layout));
                       }),
           IconButton(
-              tooltip: 'Export CSV',
+              tooltip: tr('Export CSV'),
               icon: const Icon(Icons.download_rounded),
               onPressed: list.isEmpty ? null : _export),
           IconButton(
-              tooltip: 'Reset filters & dates (show all)',
+              tooltip: tr('Reset filters & dates (show all)'),
               icon: const Icon(Icons.restart_alt_rounded),
               onPressed: _resetAll),
           IconButton(
-              tooltip: 'Date range',
+              tooltip: tr('Date range'),
               icon: const Icon(Icons.calendar_month_rounded),
               onPressed: () async {
                 final r = await showDateRangePicker(

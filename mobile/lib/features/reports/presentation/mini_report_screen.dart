@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -450,7 +450,7 @@ class _MiniReportScreenState extends ConsumerState<MiniReportScreen> {
       appBar: AppBar(
         title: Text(_title),
         actions: [
-          IconButton(tooltip: 'Export', icon: const Icon(Icons.file_download_outlined), onPressed: _export),
+          IconButton(tooltip: tr('Export'), icon: const Icon(Icons.file_download_outlined), onPressed: _export),
         ],
       ),
       body: AdaptiveColumn(children: [

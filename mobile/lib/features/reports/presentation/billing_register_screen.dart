@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/auth/permissions.dart';
@@ -464,25 +464,25 @@ class _BillingRegisterScreenState
               (ref.watch(currentUserProvider)?.can(Permits.einvoice) ?? true) &&
               einvoicePicked.isNotEmpty)
             IconButton(
-                tooltip: 'Generate E-Invoices (${einvoicePicked.length})',
+                tooltip: tr('Generate E-Invoices (${einvoicePicked.length})'),
                 icon: const Icon(Icons.receipt_rounded),
                 onPressed: () => BillCard._bulkEinvoice(context, ref, einvoicePicked,
                     onDone: _load)),
           if (reportSendEnabled(ref.watch(currentUserProvider)?.printConfig ?? const {}))
             IconButton(
-                tooltip: 'Send report',
+                tooltip: tr('Send report'),
                 icon: const Icon(Icons.send_rounded),
                 onPressed: list.isEmpty ? null : _send),
           IconButton(
-              tooltip: 'Export CSV',
+              tooltip: tr('Export CSV'),
               icon: const Icon(Icons.download_rounded),
               onPressed: list.isEmpty ? null : _export),
           IconButton(
-              tooltip: 'Reset filters & dates (show all)',
+              tooltip: tr('Reset filters & dates (show all)'),
               icon: const Icon(Icons.restart_alt_rounded),
               onPressed: _resetAll),
           IconButton(
-              tooltip: 'Date range',
+              tooltip: tr('Date range'),
               icon: const Icon(Icons.calendar_month_rounded),
               onPressed: () => _pickDates()),
         ],
@@ -1283,7 +1283,7 @@ class BillCard extends ConsumerWidget {
           content: TextField(
               controller: c,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'Email address')),
+              decoration: InputDecoration(labelText: tr('Email address'))),
           actions: [
             TextButton(onPressed: () => Navigator.of(ctx).pop(false),
                 child: const Text('Cancel')),
@@ -1335,10 +1335,10 @@ class BillCard extends ConsumerWidget {
           Text('${eligible.length} eligible bills will be filed with the GST portal.',
               style: AppText.caption),
           const SizedBox(height: 10),
-          TextField(controller: uid, decoration: const InputDecoration(labelText: 'User ID *')),
+          TextField(controller: uid, decoration: InputDecoration(labelText: tr('User ID *'))),
           const SizedBox(height: 10),
           TextField(controller: pwd, obscureText: true,
-              decoration: const InputDecoration(labelText: 'Password *')),
+              decoration: InputDecoration(labelText: tr('Password *'))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false),
@@ -1393,12 +1393,12 @@ class BillCard extends ConsumerWidget {
                 style: AppText.caption),
             if (cancel) ...[
               const SizedBox(height: 10),
-              TextField(controller: reason, decoration: const InputDecoration(labelText: 'Reason for Cancellation *')),
+              TextField(controller: reason, decoration: InputDecoration(labelText: tr('Reason for Cancellation *'))),
             ],
             const SizedBox(height: 10),
-            TextField(controller: uid, decoration: const InputDecoration(labelText: 'User ID *')),
+            TextField(controller: uid, decoration: InputDecoration(labelText: tr('User ID *'))),
             const SizedBox(height: 10),
-            TextField(controller: pwd, obscureText: true, decoration: const InputDecoration(labelText: 'Password *')),
+            TextField(controller: pwd, obscureText: true, decoration: InputDecoration(labelText: tr('Password *'))),
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 10),

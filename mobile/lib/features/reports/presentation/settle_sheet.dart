@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import '../../../shared/widgets/cheque_photo_field.dart';
 import '../../../core/naming.dart';
 import '../../../core/theme/app_colors.dart';
@@ -138,7 +138,7 @@ class _SettleSheetState extends State<SettleSheet> {
             readOnly: readOnly,
             onTap: onTap,
             onChanged: (_) => setState(() => _error = null),
-            decoration: InputDecoration(isDense: true, hintText: hint)),
+            decoration: InputDecoration(isDense: true, hintText: tr(hint))),
       ]),
     );
   }
@@ -270,12 +270,12 @@ class _SettleSheetState extends State<SettleSheet> {
               controller: leg.amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => _onLegAmountChanged(i),
-              decoration: InputDecoration(isDense: true, prefixText: '₹ ', hintText: 'Amount ${i + 1}'),
+              decoration: InputDecoration(isDense: true, prefixText: '₹ ', hintText: tr('Amount ${i + 1}')),
             ),
           ),
           if (_legs.length > 2)
             IconButton(
-                tooltip: 'Remove leg ${i + 1}',
+                tooltip: tr('Remove leg ${i + 1}'),
                 icon: const Icon(Icons.delete_outline_rounded, size: 18),
                 onPressed: () => _removeLeg(i)),
         ]),
@@ -288,7 +288,7 @@ class _SettleSheetState extends State<SettleSheet> {
                     controller: leg.upiTxn,
                     decoration: InputDecoration(
                         isDense: true,
-                        hintText: widget.cardUpiMandatory ? 'Transaction ID *' : 'Transaction ID (optional)')),
+                        hintText: tr(widget.cardUpiMandatory ? 'Transaction ID *' : 'Transaction ID (optional)'))),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -315,13 +315,13 @@ class _SettleSheetState extends State<SettleSheet> {
                     controller: leg.cardNo,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
-                        isDense: true, hintText: widget.cardUpiMandatory ? 'Card No. *' : 'Card No. (optional)')),
+                        isDense: true, hintText: tr(widget.cardUpiMandatory ? 'Card No. *' : 'Card No. (optional)'))),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                     controller: leg.cardUtr,
-                    decoration: const InputDecoration(isDense: true, hintText: 'UTR ID (optional)')),
+                    decoration: InputDecoration(isDense: true, hintText: tr('UTR ID (optional)'))),
               ),
             ]),
           ),

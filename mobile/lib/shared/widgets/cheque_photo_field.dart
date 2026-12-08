@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../core/data/restaurant_repository.dart';
@@ -105,7 +105,7 @@ class _ChequePhotoFieldState extends ConsumerState<ChequePhotoField> {
           TextButton(onPressed: _choose, child: Text(has ? 'Replace' : 'Attach')),
           if (has)
             IconButton(
-                tooltip: 'Remove',
+                tooltip: tr('Remove'),
                 icon: const Icon(Icons.close_rounded, size: 18),
                 onPressed: () => widget.onChanged('')),
         ],

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
@@ -3257,13 +3257,13 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
           // Web DailySalesReport "Print Receipt" — the day summary on an 80 mm roll.
           if (widget.kind == 'daily-sales')
             IconButton(
-                tooltip: 'Print Receipt',
+                tooltip: tr('Print Receipt'),
                 icon: const Icon(Icons.receipt_long_rounded),
                 onPressed: _loading ? null : _printDailySales),
           // Web All Item Sales opens item by item; this screen lists the bill lines.
           if (widget.kind == 'all-item-sale')
             IconButton(
-                tooltip: 'Item wise',
+                tooltip: tr('Item wise'),
                 icon: const Icon(Icons.summarize_rounded),
                 onPressed: _loading
                     ? null
@@ -3274,15 +3274,15 @@ class _GenericReportScreenState extends ConsumerState<GenericReportScreen> {
                             ])))),
           if (_canSend)
             IconButton(
-                tooltip: 'Send report',
+                tooltip: tr('Send report'),
                 icon: const Icon(Icons.send_rounded),
                 onPressed: (!canExport || _loading) ? null : _sendReport),
           IconButton(
-              tooltip: 'Export CSV',
+              tooltip: tr('Export CSV'),
               icon: const Icon(Icons.download_rounded),
               onPressed: (!canExport || _loading) ? null : _export),
           IconButton(
-              tooltip: 'Date range',
+              tooltip: tr('Date range'),
               icon: const Icon(Icons.calendar_month_rounded),
               onPressed: _pickDates),
         ],

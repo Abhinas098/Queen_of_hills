@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -379,7 +379,7 @@ class _ReportSendBodyState extends State<ReportSendBody> {
                 ),
               ),
               IconButton(
-                  tooltip: 'Remove ${r['name'] ?? 'recipient'}',
+                  tooltip: tr('Remove ${r['name'] ?? 'recipient'}'),
                   icon: const Icon(Icons.close_rounded, size: 18, color: AppColors.muted),
                   onPressed: _busy ? null : () => _delete(r)),
             ]),

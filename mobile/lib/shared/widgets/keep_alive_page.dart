@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import '../../core/i18n/widgets.dart';
 
 /// Keeps a tab's page alive while another tab is shown, so switching back does not load it again.
 /// Give it a new key to make the page start over.

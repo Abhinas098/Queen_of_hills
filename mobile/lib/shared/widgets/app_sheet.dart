@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../core/i18n/material.dart';
 
 /// The ONLY way to open a bottom sheet in this app (`test/app_sheet_test.dart` enforces it), because
 /// a plain `showModalBottomSheet` hides its last option three different ways:

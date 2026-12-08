@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import '../../../core/utils/format.dart';
 
 /// Happy Hour colours — the web's royal purple (#6D28D9 → #4C1D95), used on every Happy Hour surface.

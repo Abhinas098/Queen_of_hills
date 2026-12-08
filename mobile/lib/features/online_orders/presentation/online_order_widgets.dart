@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_exception.dart';
@@ -91,8 +91,8 @@ class OrderLines extends StatelessWidget {
             Expanded(
               child: Text.rich(TextSpan(children: [
                 TextSpan(text: i.name, style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
-                if (i.unmatched) TextSpan(text: '  not on your menu yet', style: AppText.caption.copyWith(color: AppColors.warningDark, fontWeight: FontWeight.w700)),
-                if (i.notes.isNotEmpty) TextSpan(text: '\n${i.notes}', style: AppText.caption),
+                if (i.unmatched) TextSpan(text: tr('  not on your menu yet'), style: AppText.caption.copyWith(color: AppColors.warningDark, fontWeight: FontWeight.w700)),
+                if (i.notes.isNotEmpty) TextSpan(text: tr('\n${i.notes}'), style: AppText.caption),
               ])),
             ),
           ]),

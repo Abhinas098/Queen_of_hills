@@ -11,6 +11,7 @@ import SearchSection from './SearchSection';
 import BusinessDateSection from './BusinessDateSection';
 import NotificationSection from './NotificationSection';
 import useAuth from '../../../hooks/useAuth';
+import { LanguageSwitcher } from '../../../i18n';
 
 import { handlerDrawerOpen, useGetMenuMaster } from '../../../api/menu';
 import { MenuOrientation, ThemeMode } from 'config';
@@ -74,6 +75,9 @@ export default function Header() {
       <Box sx={{ display: { xs: 'none', lg: 'block' } }}>
         <FullScreenSection />
       </Box>
+
+      {/* language */}
+      <LanguageSwitcher />
 
       {/* profile */}
       <ProfileSection />

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/billing/bill_calc.dart' show isBarCategory;
 import '../../../core/billing/restaurant_tax.dart';
@@ -1228,7 +1228,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             _gstAutofill(b);
           },
           decoration: InputDecoration(
-            labelText: 'GSTIN *',
+            labelText: tr('GSTIN *'),
             counterText: '',
             suffixIcon: b.gstBusy
                 ? const Padding(
@@ -1250,7 +1250,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
           enabled: !locked,
           keyboardType: keyboard,
           onChanged: onChanged ?? (_) => setState(() {}),
-          decoration: InputDecoration(labelText: label, suffixText: suffix),
+          decoration: InputDecoration(labelText: tr(label), suffixText: suffix),
         ),
       );
 
@@ -1436,7 +1436,7 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
             child: DropdownButtonFormField<String>(
               isExpanded: true,
               initialValue: b.legs[k].method,
-              decoration: const InputDecoration(labelText: 'Method', isDense: true),
+              decoration: InputDecoration(labelText: tr('Method'), isDense: true),
               items: [for (final m in _legMethods) DropdownMenuItem(value: m.$1, child: Text(m.$2))],
               onChanged: (v) => setState(() => b.legs[k].method = v ?? b.legs[k].method),
             ),
@@ -1447,11 +1447,11 @@ class _SplitSheetState extends ConsumerState<_SplitSheet> {
               controller: b.legs[k].amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Amount', isDense: true),
+              decoration: InputDecoration(labelText: tr('Amount'), isDense: true),
             ),
           ),
           IconButton(
-            tooltip: 'Remove payment',
+            tooltip: tr('Remove payment'),
             onPressed: b.legs.length <= 2
                 ? null
                 : () => setState(() => b.legs.removeAt(k).dispose()),

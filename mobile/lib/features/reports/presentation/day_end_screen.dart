@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -211,7 +211,7 @@ class _RestaurantDayEndScreenState extends ConsumerState<RestaurantDayEndScreen>
     final fy = (data?['fyYear'] as num?)?.toInt();
     return Scaffold(
       appBar: AppBar(title: const Text('Restaurant Day End'), actions: [
-        IconButton(tooltip: 'Export', onPressed: data == null || _loading ? null : _export, icon: const Icon(Icons.ios_share_rounded)),
+        IconButton(tooltip: tr('Export'), onPressed: data == null || _loading ? null : _export, icon: const Icon(Icons.ios_share_rounded)),
       ]),
       body: RefreshIndicator(
         onRefresh: _load,

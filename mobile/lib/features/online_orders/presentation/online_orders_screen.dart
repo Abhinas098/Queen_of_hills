@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -221,7 +221,7 @@ class _OnlineOrdersScreenState extends ConsumerState<OnlineOrdersScreen> {
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${o.source} · ${o.orderNo}', style: AppText.caption),
           const SizedBox(height: 10),
-          TextField(controller: c, autofocus: true, decoration: const InputDecoration(labelText: 'Reason *', hintText: 'e.g. Customer asked to cancel')),
+          TextField(controller: c, autofocus: true, decoration: InputDecoration(labelText: tr('Reason *'), hintText: tr('e.g. Customer asked to cancel'))),
           if (o.platformManaged) ...[
             const SizedBox(height: 10),
             Text('This does not cancel it on ${o.source}. Do that in the ${o.source} partner app too.', style: AppText.caption.copyWith(color: AppColors.warningDark, fontWeight: FontWeight.w700)),

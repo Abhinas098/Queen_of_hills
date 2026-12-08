@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'app.dart';
 import 'core/alerts/alert_settings.dart';
@@ -34,6 +34,7 @@ void main() {
 
     await ServerEndpoint.load();
     await AlertSettings.load();
+    await I18n.load(); // saved language (English by default) before the first frame
 
 
     // SessionScope = a fresh ProviderScope per signed-in session: sign-out drops ALL in-memory

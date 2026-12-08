@@ -104,7 +104,8 @@ export default function LegalPage({ page }) {
   }, [page]);
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'grey.50', py: { xs: 2, sm: 5 } }}>
+    // Legal text stays in English: a translation could change its legal meaning.
+    <Box translate="no" sx={{ minHeight: '100vh', bgcolor: 'grey.50', py: { xs: 2, sm: 5 } }}>
       <Container maxWidth="md" sx={{ px: { xs: 2, sm: 3 } }}>
         <Stack direction="row" justifyContent="space-between" flexWrap="wrap" useFlexGap spacing={1} sx={{ mb: 2 }}>
           <Typography component={Link} to="/login" color="primary" variant="body2">

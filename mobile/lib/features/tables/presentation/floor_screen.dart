@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../notifications/presentation/notification_sheet.dart';
@@ -279,7 +279,7 @@ class _FloorScreenState extends ConsumerState<FloorScreen> {
         actions: [
           if (NotificationBell.shownFor(ref)) const NotificationBell(),
           IconButton(
-              tooltip: 'Refresh',
+              tooltip: tr('Refresh'),
               icon: const Icon(Icons.refresh_rounded),
               onPressed: () {
                 HapticFeedback.selectionClick();
@@ -629,7 +629,7 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
                   enabled: !editing,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
-                      hintText: isBar ? 'Indoor, Outdoor, Lounge…' : 'Indoor, Garden, Lounge…'),
+                      hintText: tr(isBar ? 'Indoor, Outdoor, Lounge…' : 'Indoor, Garden, Lounge…')),
                   onChanged: (_) => setS(suggest),
                 ),
                 if (!editing && quickAreas.isNotEmpty) ...[
@@ -663,22 +663,22 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
                   controller: code,
                   textCapitalization: TextCapitalization.characters,
                   decoration: InputDecoration(
-                      hintText: 'T1',
-                      helperText: editing ? null : 'Auto-filled from area, but you can change it'),
+                      hintText: tr('T1'),
+                      helperText: tr(editing ? null : 'Auto-filled from area, but you can change it')),
                   onChanged: (_) => setS(() {}),
                 ),
                 lbl('Display Name *'),
                 TextField(
                   controller: name,
-                  decoration: const InputDecoration(hintText: 'T 1'),
+                  decoration: InputDecoration(hintText: tr('T 1')),
                   onChanged: (_) => setS(() {}),
                 ),
                 lbl('Seats'),
                 TextField(
                     controller: seats,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                        hintText: 'e.g. 4', helperText: 'Optional — defaults to 1')),
+                    decoration: InputDecoration(
+                        hintText: tr('e.g. 4'), helperText: tr('Optional — defaults to 1'))),
                 lbl('Waiters (optional)'),
                 Consumer(builder: (_, sheetRef, _) {
                   final waiters = sheetRef.watch(tableWaitersProvider);
@@ -696,7 +696,7 @@ void showTableEditor(BuildContext context, WidgetRef ref, RestaurantTable? t, {b
                 const Text('They get the alerts of this table. With none chosen, every waiter is alerted.',
                     style: AppText.caption),
                 lbl('Notes'),
-                TextField(controller: notes, decoration: const InputDecoration(hintText: 'Optional notes')),
+                TextField(controller: notes, decoration: InputDecoration(hintText: tr('Optional notes'))),
                 if (conflict != null || touchedError != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
@@ -1143,7 +1143,7 @@ class TableCard extends ConsumerWidget {
         ),
       ),
     );
-    return tooltip == null ? btn : Tooltip(message: tooltip, child: btn);
+    return tooltip == null ? btn : Tooltip(message: tr(tooltip), child: btn);
   }
 
   /// Bottom action — shared-image spec: beige "Table Ops" + orange + / teal pay,
@@ -1183,13 +1183,13 @@ class TableCard extends ConsumerWidget {
         return Row(children: [
           _imgPrimary(label: L.settleBill, onTap: settle, bg: _kTeal, fg: Colors.white),
           const SizedBox(width: 8),
-          _imgSquare(icon: Icons.more_horiz_rounded, bg: _kBeige, fg: _kBeigeFg, tooltip: 'Table Ops', onTap: openOps),
+          _imgSquare(icon: Icons.more_horiz_rounded, bg: _kBeige, fg: _kBeigeFg, tooltip: tr('Table Ops'), onTap: openOps),
         ]);
       }
       return Row(children: [
         _imgPrimary(label: 'Table Ops', onTap: openOps, bg: _kBeige, fg: _kBeigeFg, border: _kBeigeLine),
         const SizedBox(width: 8),
-        _imgSquare(icon: Icons.add_rounded, bg: _kOrange, fg: Colors.white, tooltip: 'Add KOT', onTap: addKot),
+        _imgSquare(icon: Icons.add_rounded, bg: _kOrange, fg: Colors.white, tooltip: tr('Add KOT'), onTap: addKot),
       ]);
     }
     return Row(children: [
@@ -1200,7 +1200,7 @@ class TableCard extends ConsumerWidget {
             icon: Icons.event_seat_rounded,
             bg: _kPurpleTint,
             fg: _kPurple,
-            tooltip: isReserved ? 'Add reservation' : 'Reserve table',
+            tooltip: tr(isReserved ? 'Add reservation' : 'Reserve table'),
             onTap: canManage
                 ? () => showReserveTable(context, ref, table, onChanged: () => ref.read(floorProvider.notifier).load())
                 : null),
@@ -1219,7 +1219,7 @@ class TableCard extends ConsumerWidget {
       width: 34,
       height: 34,
       child: PopupMenuButton<String>(
-        tooltip: 'More',
+        tooltip: tr('More'),
         padding: EdgeInsets.zero,
         style: IconButton.styleFrom(
             minimumSize: const Size(34, 34), tapTargetSize: MaterialTapTargetSize.shrinkWrap, padding: EdgeInsets.zero),

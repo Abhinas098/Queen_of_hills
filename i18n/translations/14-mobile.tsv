@@ -1,0 +1,476 @@
+Invoice No. | इनवॉइस नं. | ইনভয়েস নং
+invoice value | इनवॉइस मूल्य | ইনভয়েসের মূল্য
+Invoice value | इनवॉइस मूल्य | ইনভয়েসের মূল্য
+Issued to: {0} | किसे जारी: {0} | কাকে দেওয়া: {0}
+Issues {0} | निर्गम {0} | ইস্যু {0}
+Item and a positive quantity are required | आइटम और सकारात्मक मात्रा ज़रूरी हैं | আইটেম ও ধনাত্মক পরিমাণ আবশ্যক
+Item cancel | आइटम रद्द | আইটেম বাতিল
+Item Cancel | आइटम रद्द | আইটেম বাতিল
+Item from Main | मुख्य स्टोर से आइटम | প্রধান স্টোর থেকে আইটেম
+Item History — {0} | आइटम इतिहास — {0} | আইটেমের ইতিহাস — {0}
+Item name | आइटम का नाम | আইটেমের নাম
+Item name * | आइटम का नाम * | আইটেমের নাম *
+Item not available | आइटम उपलब्ध नहीं | আইটেম পাওয়া যাচ্ছে না
+Item wise | आइटम के अनुसार | আইটেম অনুযায়ী
+Item Wise Sales | आइटम के अनुसार बिक्री | আইটেম অনুযায়ী বিক্রি
+Item, store location, section and a positive quantity are required | आइटम, स्टोर स्थान, सेक्शन और सकारात्मक मात्रा ज़रूरी हैं | আইটেম, স্টোর লোকেশন, সেকশন ও ধনাত্মক পরিমাণ আবশ্যক
+Items matched | आइटम मिलाए गए | আইটেম মেলানো হয়েছে
+items sold | बिके आइटम | বিক্রি হওয়া আইটেম
+Items sold | बिके आइटम | বিক্রি হওয়া আইটেম
+Its bottles are taken out of stock again. | इसकी बोतलें फिर से स्टॉक से निकाली जाती हैं। | এর বোতল আবার স্টক থেকে বাদ যায়।
+Its quantity goes back into stock. | इसकी मात्रा वापस स्टॉक में जाती है। | এর পরিমাণ আবার স্টকে ফিরে যায়।
+Keep the lists your purchases, stock and reports are built on. | वे सूचियाँ रखें जिन पर आपकी ख़रीद, स्टॉक और रिपोर्ट बनती हैं। | যে তালিকার উপর আপনার কেনা, স্টক ও রিপোর্ট তৈরি হয় সেগুলি রাখুন।
+Key (auto from name) | कुंजी (नाम से अपने-आप) | কী (নাম থেকে নিজে থেকে)
+Kitchen & KOT Controls | किचन और KOT नियंत्रण | কিচেন ও KOT নিয়ন্ত্রণ
+Kitchen is too busy | किचन बहुत व्यस्त है | কিচেন খুব ব্যস্ত
+KOT {0} | KOT {0} | KOT {0}
+KOT Amt | KOT राशि | KOT পরিমাণ
+KOT edits and cancellations | KOT बदलाव और रद्दीकरण | KOT সম্পাদনা ও বাতিল
+KOT is set to "Do not print" for this restaurant ID. | इस रेस्टोरेंट ID के लिए KOT "प्रिंट न करें" पर सेट है। | এই রেস্টুরেন্ট ID-র জন্য KOT "প্রিন্ট করবেন না"-তে সেট।
+KOT no | KOT नं. | KOT নং
+KOT not printed: {0} | KOT प्रिंट नहीं हुआ: {0} | KOT প্রিন্ট হয়নি: {0}
+KOT Print | KOT प्रिंट | KOT প্রিন্ট
+KOT sent to the printer. | KOT प्रिंटर को भेजा गया। | KOT প্রিন্টারে পাঠানো হয়েছে।
+KOT total | KOT कुल | KOT মোট
+KOT value | KOT मूल्य | KOT মূল্য
+KOT vs Billing | KOT बनाम बिलिंग | KOT বনাম বিলিং
+KOTs raised | बने KOT | তৈরি KOT
+last {0} | पिछले {0} | গত {0}
+Last {0} | पिछले {0} | গত {0}
+Last visit | आख़िरी विज़िट | শেষ ভিজিট
+Later | बाद में | পরে
+Liquor bills only | केवल शराब बिल | শুধু মদের বিল
+liquor items | शराब आइटम | মদের আইটেম
+Liquor sale | शराब बिक्री | মদ বিক্রি
+Load more | और लोड करें | আরও লোড করুন
+Load more ({0}) | और लोड करें ({0}) | আরও লোড করুন ({0})
+Local | स्थानीय | স্থানীয়
+Login Password (leave blank to keep) | लॉगिन पासवर्ड (वही रखने के लिए ख़ाली छोड़ें) | লগইন পাসওয়ার্ড (একই রাখতে ফাঁকা রাখুন)
+LOW | कम | কম
+low stock | कम स्टॉक | কম স্টক
+Low stock alert (bottles) | कम स्टॉक चेतावनी (बोतलें) | কম স্টক সতর্কতা (বোতল)
+Lunch | दोपहर का खाना | দুপুরের খাবার
+Main has only {0} {1}. Main may send less. | मुख्य स्टोर में केवल {0} {1} है। मुख्य स्टोर कम भेज सकता है। | প্রধান স্টোরে শুধু {0} {1} আছে। প্রধান স্টোর কম পাঠাতে পারে।
+Main Kitchen | मुख्य किचन | প্রধান কিচেন
+Main Store | मुख्य स्टोर | প্রধান স্টোর
+Manual edit | मैन्युअल बदलाव | হাতে করা সম্পাদনা
+Match | मिलाएं | মেলান
+Match every item to your menu first. | पहले हर आइटम को अपने मेन्यू से मिलाएं। | আগে প্রতিটি আইটেম আপনার মেনুর সাথে মেলান।
+Meal period | भोजन का समय | খাবারের সময়
+Meal period * | भोजन का समय * | খাবারের সময় *
+Merged tables | जोड़ी गई टेबलें | যুক্ত টেবিল
+Mobile | मोबाइल | মোবাইল
+Modified KOT Report | बदले गए KOT रिपोर्ट | পরিবর্তিত KOT রিপোর্ট
+Module | मॉड्यूल | মডিউল
+MTD last month | MTD पिछला महीना | MTD গত মাস
+MTD this month | MTD यह महीना | MTD এই মাস
+Name is required | नाम ज़रूरी है | নাম আবশ্যক
+Nature of Document | दस्तावेज़ का प्रकार | নথির ধরন
+NC / complimentary | NC / मुफ़्त | NC / কমপ্লিমেন্টারি
+NC & White Bills | NC और व्हाइट बिल | NC ও হোয়াইট বিল
+NC orders | NC ऑर्डर | NC অর্ডার
+NC reason | NC कारण | NC কারণ
+NC value | NC मूल्य | NC মূল্য
+Net | शुद्ध | নিট
+Net {0} | शुद्ध {0} | নিট {0}
+net sale | शुद्ध बिक्री | নিট বিক্রি
+Net sale | शुद्ध बिक्री | নিট বিক্রি
+Nett Issued | शुद्ध जारी | নিট ইস্যু
+New {0} order | नया {0} ऑर्डर | নতুন {0} অর্ডার
+New discount {0} · about {1} after tax (the server works out the exact bill). | नई छूट {0} · टैक्स के बाद लगभग {1} (सही बिल सर्वर तय करता है)। | নতুন ছাড় {0} · ট্যাক্সের পরে প্রায় {1} (সঠিক বিল সার্ভার হিসাব করে)।
+New entry | नई प्रविष्टि | নতুন এন্ট্রি
+New receipt | नई रसीद | নতুন রসিদ
+New receipt note | नया रसीद नोट | নতুন রসিদ নোট
+New Zomato and Swiggy orders ring here as soon as they arrive. | नए Zomato और Swiggy ऑर्डर आते ही यहाँ बजते हैं। | নতুন Zomato ও Swiggy অর্ডার আসামাত্র এখানে বাজে।
+Next 30 days | अगले 30 दिन | পরের ৩০ দিন
+Next 7 days | अगले 7 दिन | পরের ৭ দিন
+Nil Rated | शून्य दर | শূন্য হার
+Nil Rated Invoices | शून्य दर इनवॉइस | শূন্য হারের ইনভয়েস
+No {0} yet | अभी कोई {0} नहीं | এখনও কোনো {0} নেই
+No bar items in this report | इस रिपोर्ट में कोई बार आइटम नहीं | এই রিপোর্টে কোনো বার আইটেম নেই
+No bar items yet — add them in Bar Items. | अभी कोई बार आइटम नहीं — बार आइटम में जोड़ें। | এখনও কোনো বার আইটেম নেই — বার আইটেমে যোগ করুন।
+No bar items yet. Use Add Item, or turn on "Bar Item" on a menu item. | अभी कोई बार आइटम नहीं। "आइटम जोड़ें" का उपयोग करें, या किसी मेन्यू आइटम पर "Bar Item" चालू करें। | এখনও কোনো বার আইটেম নেই। "আইটেম যোগ করুন" ব্যবহার করুন, বা কোনো মেনু আইটেমে "Bar Item" চালু করুন।
+No bills | कोई बिल नहीं | কোনো বিল নেই
+No breakage, wastage, complimentary or returns yet. | अभी कोई टूट-फूट, बर्बादी, मुफ़्त या वापसी नहीं। | এখনও কোনো ভাঙা, অপচয়, কমপ্লিমেন্টারি বা ফেরত নেই।
+No cashier on this row. | इस पंक्ति में कोई कैशियर नहीं। | এই সারিতে কোনো ক্যাশিয়ার নেই।
+No category sales in this range. | इस सीमा में कोई श्रेणी बिक्री नहीं। | এই পরিসরে কোনো ক্যাটাগরি বিক্রি নেই।
+No changes recorded for this bill. | इस बिल के लिए कोई बदलाव दर्ज नहीं। | এই বিলের জন্য কোনো পরিবর্তন নথিভুক্ত নেই।
+No channel sales in this range. | इस सीमा में कोई चैनल बिक्री नहीं। | এই পরিসরে কোনো চ্যানেল বিক্রি নেই।
+No consumption in this range. | इस सीमा में कोई खपत नहीं। | এই পরিসরে কোনো ব্যবহার নেই।
+No data | कोई डेटा नहीं | কোনো ডেটা নেই
+No discount | कोई छूट नहीं | কোনো ছাড় নেই
+No edits recorded for this bill. | इस बिल के लिए कोई बदलाव दर्ज नहीं। | এই বিলের জন্য কোনো সম্পাদনা নথিভুক্ত নেই।
+No edits recorded yet. | अभी कोई बदलाव दर्ज नहीं। | এখনও কোনো সম্পাদনা নথিভুক্ত নেই।
+No eligible GST bills in this range. | इस सीमा में कोई योग्य GST बिल नहीं। | এই পরিসরে কোনো যোগ্য GST বিল নেই।
+No GSTIN | GSTIN नहीं | GSTIN নেই
+No internet connection. Please check your network. | इंटरनेट कनेक्शन नहीं है। कृपया अपना नेटवर्क जाँचें। | ইন্টারনেট সংযোগ নেই। আপনার নেটওয়ার্ক দেখুন।
+No item lines on this KOT. | इस KOT में कोई आइटम लाइन नहीं। | এই KOT-এ কোনো আইটেম লাইন নেই।
+No item lines recorded. | कोई आइटम लाइन दर्ज नहीं। | কোনো আইটেম লাইন নথিভুক্ত নেই।
+No item sales in this range. | इस सीमा में कोई आइटम बिक्री नहीं। | এই পরিসরে কোনো আইটেম বিক্রি নেই।
+No items picked | कोई आइटम नहीं चुना | কোনো আইটেম বেছে নেওয়া হয়নি
+No KOTs | कोई KOT नहीं | কোনো KOT নেই
+No KOTs found for {0}. Only KOTs still open in the kitchen are listed. | {0} के लिए कोई KOT नहीं मिला। केवल किचन में अभी खुले KOT दिखाए जाते हैं। | {0}-এর জন্য কোনো KOT পাওয়া যায়নি। শুধু কিচেনে এখনও খোলা KOT দেখানো হয়।
+No ledger rows | कोई खाता पंक्ति नहीं | কোনো খতিয়ানের সারি নেই
+No match for "{0}" | "{0}" से कुछ मेल नहीं खाता | "{0}"-এর সাথে কিছু মেলেনি
+No movement in this period. | इस अवधि में कोई आवाजाही नहीं। | এই সময়ে কোনো চলাচল নেই।
+No new orders | कोई नया ऑर्डर नहीं | কোনো নতুন অর্ডার নেই
+No printer is chosen for this restaurant ID. | इस रेस्टोरेंट ID के लिए कोई प्रिंटर नहीं चुना गया। | এই রেস্টুরেন্ট ID-র জন্য কোনো প্রিন্টার বেছে নেওয়া হয়নি।
+No receipt notes | कोई रसीद नोट नहीं | কোনো রসিদ নোট নেই
+No receipt notes found for the selected period. | चुनी गई अवधि में कोई रसीद नोट नहीं मिला। | নির্বাচিত সময়ে কোনো রসিদ নোট পাওয়া যায়নি।
+No recipients yet. Tap Add above. | अभी कोई प्राप्तकर्ता नहीं। ऊपर "जोड़ें" टैप करें। | এখনও কোনো প্রাপক নেই। উপরে "যোগ করুন" ট্যাপ করুন।
+No returns or spoilage in this range. | इस सीमा में कोई वापसी या ख़राबी नहीं। | এই পরিসরে কোনো ফেরত বা নষ্ট নেই।
+No returns or spoilage recorded. | कोई वापसी या ख़राबी दर्ज नहीं। | কোনো ফেরত বা নষ্ট নথিভুক্ত নেই।
+No special customers here | यहाँ कोई ख़ास ग्राहक नहीं | এখানে কোনো বিশেষ গ্রাহক নেই
+No staff found | कोई स्टाफ़ नहीं मिला | কোনো কর্মী পাওয়া যায়নি
+No stock movement for this range and filters. | इस सीमा और फ़िल्टर के लिए कोई स्टॉक आवाजाही नहीं। | এই পরিসর ও ফিল্টারে কোনো স্টক চলাচল নেই।
+No store stock | स्टोर में स्टॉक नहीं | স্টোরে স্টক নেই
+No table orders yet. | अभी कोई टेबल ऑर्डर नहीं। | এখনও কোনো টেবিল অর্ডার নেই।
+No tables created yet. | अभी कोई टेबल नहीं बनाई गई। | এখনও কোনো টেবিল তৈরি হয়নি।
+No unread alerts | कोई बिना पढ़ी चेतावनी नहीं | কোনো না-পড়া সতর্কতা নেই
+No visits in this range. | इस सीमा में कोई विज़िट नहीं। | এই পরিসরে কোনো ভিজিট নেই।
+None | कोई नहीं | কিছুই না
+Not Applicable (no room) | लागू नहीं (कोई कमरा नहीं) | প্রযোজ্য নয় (কোনো রুম নেই)
+Not now | अभी नहीं | এখন নয়
+not on your menu yet | अभी आपके मेन्यू में नहीं | এখনও আপনার মেনুতে নেই
+Not printed: {0} | प्रिंट नहीं हुआ: {0} | প্রিন্ট হয়নি: {0}
+Note: {0} | नोट: {0} | নোট: {0}
+Nothing allotted in this range. | इस सीमा में कुछ आवंटित नहीं। | এই পরিসরে কিছু বরাদ্দ হয়নি।
+Nothing found | कुछ नहीं मिला | কিছু পাওয়া যায়নি
+Nothing in the kitchen | किचन में कुछ नहीं | কিচেনে কিছু নেই
+Nothing in this period | इस अवधि में कुछ नहीं | এই সময়ে কিছু নেই
+Nothing in this period. | इस अवधि में कुछ नहीं। | এই সময়ে কিছু নেই।
+Nothing is waiting. | कुछ भी प्रतीक्षा में नहीं है। | কিছুই অপেক্ষায় নেই।
+Nothing matches this search. | इस खोज से कुछ मेल नहीं खाता। | এই অনুসন্ধানে কিছু মেলেনি।
+Nothing ready | कुछ तैयार नहीं | কিছু তৈরি নেই
+Nothing recorded for {0}. | {0} के लिए कुछ दर्ज नहीं। | {0}-এর জন্য কিছু নথিভুক্ত নেই।
+Nothing to export. | एक्सपोर्ट करने को कुछ नहीं। | এক্সপোর্ট করার মতো কিছু নেই।
+Nothing to send. | भेजने को कुछ नहीं। | পাঠানোর মতো কিছু নেই।
+Notification | सूचना | বিজ্ঞপ্তি
+Offer {0} on the day | उस दिन {0} ऑफ़र | সেই দিনে {0} অফার
+Offer % | ऑफ़र % | অফার %
+Offer ₹ | ऑफ़र ₹ | অফার ₹
+Offer deleted | ऑफ़र हटाया गया | অফার মুছে ফেলা হয়েছে
+Offer lines, normal vs charged, saved | ऑफ़र लाइनें, सामान्य बनाम लिया गया, बचत | অফার লাইন, সাধারণ বনাম নেওয়া, সাশ্রয়
+Offer name * | ऑफ़र का नाम * | অফারের নাম *
+Offer saved | ऑफ़र सेव हुआ | অফার সেভ হয়েছে
+Offer settings saved | ऑफ़र सेटिंग्स सेव हुईं | অফার সেটিংস সেভ হয়েছে
+Offer type | ऑफ़र प्रकार | অফারের ধরন
+Offer: {0} | ऑफ़र: {0} | অফার: {0}
+Okay, Send KOT | ठीक है, KOT भेजें | ঠিক আছে, KOT পাঠান
+On Account balance | ऑन अकाउंट शेष | অন অ্যাকাউন্ট ব্যালান্স
+Once per occasion per year. A customer's own offer replaces the common one. | हर अवसर पर साल में एक बार। ग्राहक का अपना ऑफ़र सामान्य ऑफ़र की जगह लेता है। | প্রতি উপলক্ষে বছরে একবার। গ্রাহকের নিজস্ব অফার সাধারণ অফারের জায়গা নেয়।
+Only https:// servers are allowed in this build | इस बिल्ड में केवल https:// सर्वर की अनुमति है | এই বিল্ডে শুধু https:// সার্ভার অনুমোদিত
+Only tagged items show up on Bar Stock Report & Excise Report | केवल टैग किए आइटम बार स्टॉक रिपोर्ट और एक्साइज़ रिपोर्ट में दिखते हैं | শুধু ট্যাগ করা আইটেম বার স্টক রিপোর্ট ও এক্সাইজ রিপোর্টে দেখায়
+Open {0} | {0} खोलें | {0} খুলুন
+open bottle | खुली बोतल | খোলা বোতল
+Open KOTs: value vs bill | खुले KOT: मूल्य बनाम बिल | খোলা KOT: মূল্য বনাম বিল
+Open table | खुली टेबल | খোলা টেবিল
+Open the app to answer. | जवाब देने के लिए ऐप खोलें। | উত্তর দিতে অ্যাপ খুলুন।
+Open-item sale | खुले आइटम की बिक्री | ওপেন আইটেম বিক্রি
+Opening {0} | शुरुआती {0} | শুরুর {0}
+Opening / received / sold / closing | शुरुआती / प्राप्त / बिका / अंतिम | শুরু / প্রাপ্ত / বিক্রি / সমাপ্তি
+Opening balance | शुरुआती शेष | শুরুর ব্যালান্স
+Opening cash | शुरुआती नकद | শুরুর নগদ
+Order / KOT no | ऑर्डर / KOT नं. | অর্ডার / KOT নং
+Order copy | ऑर्डर कॉपी | অর্ডার কপি
+Order items | ऑर्डर आइटम | অর্ডারের আইটেম
+Order no, customer, bill no | ऑर्डर नं., ग्राहक, बिल नं. | অর্ডার নং, গ্রাহক, বিল নং
+Other Services | अन्य सेवाएँ | অন্যান্য পরিষেবা
+Out for delivery | डिलीवरी के लिए निकला | ডেলিভারির জন্য বেরিয়েছে
+Outside delivery area | डिलीवरी क्षेत्र से बाहर | ডেলিভারি এলাকার বাইরে
+Own Offer | अपना ऑफ़र | নিজস্ব অফার
+Own offer {0} | अपना ऑफ़र {0} | নিজস্ব অফার {0}
+Paid on {0} | {0} को भुगतान हुआ | {0}-এ পরিশোধ হয়েছে
+Paid out | भुगतान किया | প্রদত্ত
+Partial receipt | आंशिक रसीद | আংশিক রসিদ
+Particulars (Party) | विवरण (पार्टी) | বিবরণ (পার্টি)
+Particulars (State - Rate) | विवरण (राज्य - दर) | বিবরণ (রাজ্য - হার)
+Party GSTIN | पार्टी GSTIN | পার্টির GSTIN
+Party name | पार्टी का नाम | পার্টির নাম
+Party Name | पार्टी का नाम | পার্টির নাম
+Party name * | पार्टी का नाम * | পার্টির নাম *
+Party name is required | पार्टी का नाम ज़रूरी है | পার্টির নাম আবশ্যক
+Party name, voucher no., supplier invoice no… | पार्टी का नाम, वाउचर नं., सप्लायर इनवॉइस नं… | পার্টির নাম, ভাউচার নং, সরবরাহকারীর ইনভয়েস নং…
+Pastry | पेस्ट्री | পেস্ট্রি
+Pax is required before sending KOT — enter it above and try again. | KOT भेजने से पहले Pax ज़रूरी है — ऊपर डालें और फिर से कोशिश करें। | KOT পাঠানোর আগে Pax আবশ্যক — উপরে দিয়ে আবার চেষ্টা করুন।
+Paying by {0} | {0} से भुगतान | {0} দিয়ে পেমেন্ট
+Payment method | भुगतान तरीका | পেমেন্টের পদ্ধতি
+Payment mode | भुगतान तरीका | পেমেন্টের পদ্ধতি
+Payment time | भुगतान का समय | পেমেন্টের সময়
+PEOPLE | लोग | লোক
+Phone (10 digits) | फ़ोन (10 अंक) | ফোন (১০ সংখ্যা)
+Phone * | फ़ोन * | ফোন *
+Pick a date | तारीख़ चुनें | তারিখ বেছে নিন
+Pick both dates for a custom range | कस्टम सीमा के लिए दोनों तारीख़ें चुनें | কাস্টম পরিসরের জন্য দুটি তারিখই বেছে নিন
+Pick both locations | दोनों स्थान चुनें | দুটি লোকেশনই বেছে নিন
+Pick date | तारीख़ चुनें | তারিখ বেছে নিন
+Pick the day and month (the year is not saved) | दिन और महीना चुनें (साल सेव नहीं होता) | দিন ও মাস বেছে নিন (বছর সেভ হয় না)
+PIN code | पिन कोड | পিন কোড
+Pincode | पिनकोड | পিনকোড
+Pincode must be 6 digits. | पिनकोड 6 अंकों का होना चाहिए। | পিনকোড ৬ সংখ্যার হতে হবে।
+Plain text, any spreadsheet | सादा टेक्स्ट, कोई भी स्प्रेडशीट | সাধারণ টেক্সট, যেকোনো স্প্রেডশিট
+Platform payout (bank transfer) | प्लेटफ़ॉर्म भुगतान (बैंक ट्रांसफ़र) | প্ল্যাটফর্ম পেআউট (ব্যাংক ট্রান্সফার)
+Please update ServeOps | कृपया ServeOps अपडेट करें | অনুগ্রহ করে ServeOps আপডেট করুন
+Posted to room | कमरे में पोस्ट | রুমে পোস্ট করা
+Preparing file… | फ़ाइल तैयार हो रही है… | ফাইল তৈরি হচ্ছে…
+Price after matching | मिलान के बाद क़ीमत | মেলানোর পরে দাম
+Print Agent Settings | प्रिंट एजेंट सेटिंग्स | প্রিন্ট এজেন্ট সেটিংস
+Printing the bill… | बिल प्रिंट हो रहा है… | বিল প্রিন্ট হচ্ছে…
+Process | प्रक्रिया करें | প্রক্রিয়া করুন
+PROVISIONAL — final bill printed, payment not yet settled | अस्थायी — अंतिम बिल प्रिंट हुआ, भुगतान अभी नहीं निपटा | অস্থায়ী — চূড়ান্ত বিল প্রিন্ট হয়েছে, পেমেন্ট এখনও সেটেল হয়নি
+Puff | पफ़ | পাফ
+Qty {0} | मात्रा {0} | পরিমাণ {0}
+Qty {0} · Rate {1}{2} | मात्रा {0} · दर {1}{2} | পরিমাণ {0} · দাম {1}{2}
+Quantity used * | इस्तेमाल मात्रा * | ব্যবহৃত পরিমাণ *
+Quick Bill | त्वरित बिल | দ্রুত বিল
+Rate (Rs.) | दर (रु.) | দাম (টাকা)
+Rate % (new effective rate) | दर % (नई प्रभावी दर) | হার % (নতুন কার্যকর হার)
+Raw material used by a section | किसी सेक्शन द्वारा इस्तेमाल कच्चा माल | কোনো সেকশনে ব্যবহৃত কাঁচামাল
+Read | पढ़ा गया | পড়া হয়েছে
+Reason for changing the bill date * | बिल तारीख़ बदलने का कारण * | বিলের তারিখ বদলের কারণ *
+Reason, User ID and Password are required. | कारण, यूज़र ID और पासवर्ड ज़रूरी हैं। | কারণ, ইউজার ID ও পাসওয়ার্ড আবশ্যক।
+Receipts (purchase) | प्राप्तियाँ (ख़रीद) | প্রাপ্তি (কেনা)
+Receipts {0} | प्राप्तियाँ {0} | প্রাপ্তি {0}
+Received (allotted in) | प्राप्त (आवंटित) | প্রাপ্ত (বরাদ্দ)
+Received by | प्राप्तकर्ता | গ্রহণ করেছেন
+RECIPIENTS ({0} active) | प्राप्तकर्ता ({0} सक्रिय) | প্রাপক ({0} জন সক্রিয়)
+Record a new supplier invoice | नया सप्लायर इनवॉइस दर्ज करें | নতুন সরবরাহকারীর ইনভয়েস নথিভুক্ত করুন
+Record Return / Spoilage | वापसी / ख़राबी दर्ज करें | ফেরত / নষ্ট নথিভুক্ত করুন
+Reject request {0}? No stock moves. | अनुरोध {0} अस्वीकार करें? कोई स्टॉक नहीं जाएगा। | অনুরোধ {0} প্রত্যাখ্যান করবেন? কোনো স্টক সরবে না।
+Reject request? | अनुरोध अस्वीकार करें? | অনুরোধ প্রত্যাখ্যান করবেন?
+Remind staff before a table booking | टेबल बुकिंग से पहले स्टाफ़ को याद दिलाएं | টেবিল বুকিংয়ের আগে কর্মীদের মনে করান
+Remove {0}? | {0} हटाएं? | {0} সরাবেন?
+Remove anything after the domain (no ? or #) | डोमेन के बाद का सब हटाएं (? या # नहीं) | ডোমেনের পরের সব সরান (? বা # নয়)
+Remove group | समूह हटाएं | গ্রুপ সরান
+Remove leg | हिस्सा हटाएं | অংশ সরান
+Remove leg {0} | हिस्सा {0} हटाएं | অংশ {0} সরান
+Remove slot | स्लॉट हटाएं | স্লট সরান
+reorder {0} | दोबारा ऑर्डर {0} | পুনঃঅর্ডার {0}
+Reorder level | दोबारा ऑर्डर स्तर | পুনঃঅর্ডার স্তর
+Repeat customers | दोबारा आने वाले ग्राहक | পুনরায় আসা গ্রাহক
+repeat sales | दोबारा बिक्री | পুনরায় বিক্রি
+repeat visits | दोबारा विज़िट | পুনরায় ভিজিট
+Repeated ×{0} | ×{0} दोबारा | ×{0} পুনরায়
+Replace | बदलें | বদলান
+Request {0} confirmed. Stock sent to {1}. | अनुरोध {0} की पुष्टि हुई। स्टॉक {1} को भेजा गया। | অনুরোধ {0} নিশ্চিত হয়েছে। স্টক {1}-এ পাঠানো হয়েছে।
+Request {0} sent to Main Inventory | अनुरोध {0} मुख्य इन्वेंट्री को भेजा गया | অনুরোধ {0} প্রধান ইনভেন্টরিতে পাঠানো হয়েছে
+Request cancelled. Stock is back in Main. | अनुरोध रद्द हुआ। स्टॉक मुख्य स्टोर में वापस है। | অনুরোধ বাতিল হয়েছে। স্টক প্রধান স্টোরে ফিরে এসেছে।
+Request rejected | अनुरोध अस्वीकृत | অনুরোধ প্রত্যাখ্যাত
+Request timed out. Please check your connection and retry. | अनुरोध का समय ख़त्म हो गया। कृपया कनेक्शन जाँचें और फिर से कोशिश करें। | অনুরোধের সময় শেষ। সংযোগ দেখে আবার চেষ্টা করুন।
+Request timed out. Please retry. | अनुरोध का समय ख़त्म हो गया। कृपया फिर से कोशिश करें। | অনুরোধের সময় শেষ। আবার চেষ্টা করুন।
+Reset | रीसेट करें | রিসেট করুন
+Reset filters & dates (show all) | फ़िल्टर और तारीख़ें रीसेट करें (सब दिखाएं) | ফিল্টার ও তারিখ রিসেট করুন (সব দেখান)
+Restaurant Day End | रेस्टोरेंट दिन समाप्ति | রেস্টুরেন্ট দিন শেষ
+Restaurant GST Report | रेस्टोरेंट GST रिपोर्ट | রেস্টুরেন্ট GST রিপোর্ট
+Restaurant GST summary | रेस्टोरेंट GST सारांश | রেস্টুরেন্ট GST সারসংক্ষেপ
+Restaurant is closing | रेस्टोरेंट बंद हो रहा है | রেস্টুরেন্ট বন্ধ হচ্ছে
+Revenue by menu category | मेन्यू श्रेणी के अनुसार आय | মেনু ক্যাটাগরি অনুযায়ী আয়
+Revenue by order type | ऑर्डर प्रकार के अनुसार आय | অর্ডারের ধরন অনুযায়ী আয়
+Reverses a filed GST record. Re-enter your e-invoice credentials to confirm. | दर्ज GST रिकॉर्ड को पलटता है। पुष्टि के लिए अपने ई-इनवॉइस लॉगिन विवरण फिर से डालें। | জমা দেওয়া GST রেকর্ড ফিরিয়ে নেয়। নিশ্চিত করতে আপনার ই-ইনভয়েস লগইন তথ্য আবার দিন।
+Role | भूमिका | ভূমিকা
+Room {0} · {1} | कमरा {0} · {1} | রুম {0} · {1}
+Room {0} (current) | कमरा {0} (मौजूदा) | রুম {0} (বর্তমান)
+Room bill settled on | कमरे का बिल निपटाने की तारीख़ | রুমের বিল সেটেলের তারিখ
+Room service mode | रूम सर्विस मोड | রুম সার্ভিস মোড
+Row {0} | पंक्ति {0} | সারি {0}
+Running now — only the admin can change it. | अभी चल रहा है — केवल एडमिन इसे बदल सकते हैं। | এখন চলছে — শুধু অ্যাডমিন এটি বদলাতে পারেন।
+Sale type | बिक्री प्रकार | বিক্রির ধরন
+SALES | बिक्री | বিক্রি
+Sales, taxes and collections | बिक्री, टैक्स और संग्रह | বিক্রি, ট্যাক্স ও সংগ্রহ
+Same day | उसी दिन | একই দিনে
+Same item only. Staff add each earned free unit with "Add Free". | केवल वही आइटम। स्टाफ़ हर मिली मुफ़्त इकाई "मुफ़्त जोड़ें" से जोड़ता है। | শুধু একই আইটেম। কর্মীরা প্রতিটি প্রাপ্য ফ্রি একক "ফ্রি যোগ করুন" দিয়ে যোগ করেন।
+Save changes | बदलाव सेव करें | পরিবর্তন সেভ করুন
+Save Count | गिनती सेव करें | গণনা সেভ করুন
+Save recipient | प्राप्तकर्ता सेव करें | প্রাপক সেভ করুন
+Saved | सेव हुआ | সেভ হয়েছে
+Saved {0} | {0} बचत | {0} সাশ্রয়
+Sealed | सील बंद | সিল করা
+sealed btl | सील बंद बोतल | সিল করা বোতল
+Search {0}… | {0} खोजें… | {0} খুঁজুন…
+Search bar items | बार आइटम खोजें | বার আইটেম খুঁজুন
+Search bill no, table, guest… | बिल नं., टेबल, मेहमान खोजें… | বিল নং, টেবিল, অতিথি খুঁজুন…
+Search bill, guest, company, table… | बिल, मेहमान, कंपनी, टेबल खोजें… | বিল, অতিথি, কোম্পানি, টেবিল খুঁজুন…
+Search bill, guest, reference, staff… | बिल, मेहमान, संदर्भ, स्टाफ़ खोजें… | বিল, অতিথি, রেফারেন্স, কর্মী খুঁজুন…
+Search bill, order, guest, reason, staff… | बिल, ऑर्डर, मेहमान, कारण, स्टाफ़ खोजें… | বিল, অর্ডার, অতিথি, কারণ, কর্মী খুঁজুন…
+Search cashier… | कैशियर खोजें… | ক্যাশিয়ার খুঁজুন…
+Search dish, bill, table… | व्यंजन, बिल, टेबल खोजें… | পদ, বিল, টেবিল খুঁজুন…
+Search guest, company, bill, GSTIN… | मेहमान, कंपनी, बिल, GSTIN खोजें… | অতিথি, কোম্পানি, বিল, GSTIN খুঁজুন…
+Search item or location… | आइटम या स्थान खोजें… | আইটেম বা লোকেশন খুঁজুন…
+Search item, brand, supplier… | आइटम, ब्रांड, सप्लायर खोजें… | আইটেম, ব্র্যান্ড, সরবরাহকারী খুঁজুন…
+Search item… | आइटम खोजें… | আইটেম খুঁজুন…
+Search KOT, table, item, remark… | KOT, टेबल, आइटम, टिप्पणी खोजें… | KOT, টেবিল, আইটেম, মন্তব্য খুঁজুন…
+Search name or mobile… | नाम या मोबाइल खोजें… | নাম বা মোবাইল খুঁজুন…
+Search name or phone | नाम या फ़ोन खोजें | নাম বা ফোন খুঁজুন
+Search name, phone, emp ID… | नाम, फ़ोन, कर्मचारी ID खोजें… | নাম, ফোন, কর্মী ID খুঁজুন…
+Search order, bill, table, waiter, reason… | ऑर्डर, बिल, टेबल, वेटर, कारण खोजें… | অর্ডার, বিল, টেবিল, ওয়েটার, কারণ খুঁজুন…
+Search party | पार्टी खोजें | পার্টি খুঁজুন
+Search receipt, bill, guest, method… | रसीद, बिल, मेहमान, तरीका खोजें… | রসিদ, বিল, অতিথি, পদ্ধতি খুঁজুন…
+Search stock | स्टॉक खोजें | স্টক খুঁজুন
+Search… | खोजें… | খুঁজুন…
+Seated Guests | बैठे मेहमान | বসা অতিথি
+Section, meal period and chef name are required | सेक्शन, भोजन का समय और शेफ़ का नाम ज़रूरी हैं | সেকশন, খাবারের সময় ও শেফের নাম আবশ্যক
+Select all ({0}) | सभी चुनें ({0}) | সব নির্বাচন করুন ({0})
+Select bar item | बार आइटम चुनें | বার আইটেম বেছে নিন
+Select item | आइटम चुनें | আইটেম বেছে নিন
+Send a test | टेस्ट भेजें | টেস্ট পাঠান
+Send a test greeting | टेस्ट शुभकामना भेजें | টেস্ট শুভেচ্ছা পাঠান
+Send report | रिपोर्ट भेजें | রিপোর্ট পাঠান
+Sent once per occasion per year, to customers who agreed. | सहमत ग्राहकों को हर अवसर पर साल में एक बार भेजा जाता है। | সম্মত গ্রাহকদের প্রতি উপলক্ষে বছরে একবার পাঠানো হয়।
+Server-wise sales | सर्वर (वेटर) के अनुसार बिक्री | সার্ভার (ওয়েটার) অনুযায়ী বিক্রি
+Service charge | सर्विस चार्ज | সার্ভিস চার্জ
+Session expired. Please sign in again. | सत्र समाप्त हो गया। कृपया फिर से साइन इन करें। | সেশন শেষ হয়েছে। আবার সাইন ইন করুন।
+Settle {0} • {1} | {0} निपटाएं • {1} | {0} সেটেল করুন • {1}
+Settle now | अभी निपटाएं | এখনই সেটেল করুন
+Settled By | निपटाने वाला | সেটেল করেছেন
+Settled receipt sent to printer | निपटान रसीद प्रिंटर को भेजी गई | সেটেলমেন্টের রসিদ প্রিন্টারে পাঠানো হয়েছে
+Settled via | निपटान का तरीका | সেটেলের মাধ্যম
+Settled via hotel checkout | होटल चेकआउट से निपटाया गया | হোটেল চেকআউটের মাধ্যমে সেটেল হয়েছে
+Settlement due | निपटान बाकी | সেটেলমেন্ট বাকি
+Settlement pending | निपटान बाकी | সেটেলমেন্ট বাকি
+Share % | हिस्सा % | অংশ %
+Short / excess | कम / ज़्यादा | কম / বেশি
+Short by {0} — increase amount tendered or the guest/company's balance is insufficient. | {0} कम — दी गई राशि बढ़ाएं, या मेहमान/कंपनी का शेष पर्याप्त नहीं है। | {0} কম — দেওয়া টাকা বাড়ান, বা অতিথি/কোম্পানির ব্যালান্স যথেষ্ট নয়।
+Show {0} bill{1} | {0} बिल दिखाएं | {0}টি বিল দেখান
+Show {0} item{1} | {0} आइटम दिखाएं | {0}টি আইটেম দেখান
+Show {0} KOT{1} | {0} KOT दिखाएं | {0}টি KOT দেখান
+Show {0} member{1} | {0} सदस्य दिखाएं | {0} জন সদস্য দেখান
+Show {0} result{1} | {0} परिणाम दिखाएं | {0}টি ফলাফল দেখান
+Show {0} stock line{1} | {0} स्टॉक लाइनें दिखाएं | {0}টি স্টক লাইন দেখান
+Show all {0} items | सभी {0} आइटम दिखाएं | সব {0}টি আইটেম দেখান
+Show on the Tables screen | टेबल स्क्रीन पर दिखाएं | টেবিল স্ক্রিনে দেখান
+Snacks | स्नैक्स | স্ন্যাকস
+Sold (consumed) | बिका (खपत) | বিক্রি (ব্যবহৃত)
+Sold {0} | {0} बिका | {0} বিক্রি
+Something went wrong. Please try again. | कुछ गलत हो गया। कृपया फिर से कोशिश करें। | কিছু ভুল হয়েছে। আবার চেষ্টা করুন।
+Special ₹ | विशेष ₹ | বিশেষ ₹
+Split amounts ({0}) must add up to the bill total ({1}) | बँटी राशियाँ ({0}) बिल के कुल ({1}) के बराबर होनी चाहिए | ভাগ করা পরিমাণ ({0}) বিলের মোটের ({1}) সমান হতে হবে
+Split amounts must add up to {0} (now {1}). | बँटी राशियाँ {0} के बराबर होनी चाहिए (अभी {1})। | ভাগ করা পরিমাণ {0}-এর সমান হতে হবে (এখন {1})।
+Split Bill Printed | बँटा बिल प्रिंट हुआ | ভাগ করা বিল প্রিন্ট হয়েছে
+Split legs | बँटवारे के हिस्से | ভাগের অংশ
+Split needs at least 2 payment methods with an amount. | बँटवारे के लिए राशि सहित कम से कम 2 भुगतान तरीके चाहिए। | ভাগের জন্য টাকাসহ অন্তত ২টি পেমেন্ট পদ্ধতি লাগবে।
+Start | शुरू | শুরু
+State code | राज्य कोड | রাজ্যের কোড
+Stock appears once receipt notes with a location and unit are recorded. | स्थान और इकाई सहित रसीद नोट दर्ज होने पर स्टॉक दिखेगा। | লোকেশন ও এককসহ রসিদ নোট নথিভুক্ত হলে স্টক দেখাবে।
+Stock before the first receipt note goes in with Physical Count. | पहले रसीद नोट से पहले का स्टॉक भौतिक गिनती से डाला जाता है। | প্রথম রসিদ নোটের আগের স্টক বাস্তব গণনা দিয়ে দেওয়া হয়।
+Stock goes back to the figure before it. | स्टॉक उससे पहले की संख्या पर लौट जाता है। | স্টক তার আগের সংখ্যায় ফিরে যায়।
+Stock Group Master | स्टॉक ग्रुप मास्टर | স্টক গ্রুপ মাস্টার
+Stock Item | स्टॉक आइटम | স্টক আইটেম
+Stock returned to supplier or written off | सप्लायर को लौटाया या बट्टे खाते डाला गया स्टॉक | সরবরাহকারীকে ফেরত বা বাতিল করা স্টক
+Store → section. Tap a row to edit. | स्टोर → सेक्शन। बदलने के लिए पंक्ति टैप करें। | স্টোর → সেকশন। সম্পাদনা করতে সারিতে ট্যাপ করুন।
+Store location | स्टोर स्थान | স্টোর লোকেশন
+Store location is required | स्टोर स्थान ज़रूरी है | স্টোর লোকেশন আবশ্যক
+Street, area… | गली, इलाका… | রাস্তা, এলাকা…
+super admin | सुपर एडमिन | সুপার অ্যাডমিন
+Supplier * | सप्लायर * | সরবরাহকারী *
+Supplier / party | सप्लायर / पार्टी | সরবরাহকারী / পার্টি
+Supplier Inv: {0} | सप्लायर इनवॉइस: {0} | সরবরাহকারীর ইনভয়েস: {0}
+Supplier invoice no | सप्लायर इनवॉइस नं. | সরবরাহকারীর ইনভয়েস নং
+Supplier Return | सप्लायर वापसी | সরবরাহকারীকে ফেরত
+Supplies | आपूर्ति | সরবরাহ
+Supply | आपूर्ति | সরবরাহ
+Swiggy orders cannot be rejected from here. Reject it in the Swiggy partner app first, then confirm. | Swiggy ऑर्डर यहाँ से अस्वीकार नहीं किए जा सकते। पहले Swiggy पार्टनर ऐप में अस्वीकार करें, फिर पुष्टि करें। | Swiggy অর্ডার এখান থেকে প্রত্যাখ্যান করা যায় না। আগে Swiggy পার্টনার অ্যাপে প্রত্যাখ্যান করুন, তারপর নিশ্চিত করুন।
+Swipe through with the arrows | तीरों से आगे-पीछे करें | তীর দিয়ে এগিয়ে-পিছিয়ে দেখুন
+System {0} + {1} ml → counted {2} + {3} ml · | सिस्टम {0} + {1} ml → गिना {2} + {3} ml · | সিস্টেম {0} + {1} ml → গোনা {2} + {3} ml ·
+System event | सिस्टम घटना | সিস্টেম ঘটনা
+System: {0} sealed + {1} ml | सिस्टम: {0} सील बंद + {1} ml | সিস্টেম: {0} সিল করা + {1} ml
+Table {0} · {1} | टेबल {0} · {1} | টেবিল {0} · {1}
+Table {0} is yours | टेबल {0} आपकी है | টেবিল {0} আপনার
+Table {0}: {1} | टेबल {0}: {1} | টেবিল {0}: {1}
+Table {0}: new order {1} | टेबल {0}: नया ऑर्डर {1} | টেবিল {0}: নতুন অর্ডার {1}
+Table {0}: order {1} sent to kitchen | टेबल {0}: ऑर्डर {1} किचन भेजा गया | টেবিল {0}: অর্ডার {1} কিচেনে পাঠানো হয়েছে
+Table / room | टेबल / कमरा | টেবিল / রুম
+Table code | टेबल कोड | টেবিল কোড
+tables hit | टेबलें प्रभावित | টেবিল প্রভাবিত
+Tagged against the HO advance ledger — no money changes hands at the counter. | HO अग्रिम खाते से टैग — काउंटर पर कोई पैसा नहीं लिया-दिया जाता। | HO অগ্রিম খতিয়ানে ট্যাগ করা — কাউন্টারে কোনো টাকা লেনদেন হয় না।
+Take photo | फ़ोटो लें | ছবি তুলুন
+Tally OK | Tally ठीक | Tally ঠিক আছে
+Tap + to record a supplier invoice. | सप्लायर इनवॉइस दर्ज करने के लिए + टैप करें। | সরবরাহকারীর ইনভয়েস নথিভুক্ত করতে + ট্যাপ করুন।
+Tap an item for its history. | इतिहास के लिए किसी आइटम पर टैप करें। | ইতিহাস দেখতে কোনো আইটেমে ট্যাপ করুন।
+Tap to change range | सीमा बदलने के लिए टैप करें | পরিসর বদলাতে ট্যাপ করুন
+Tap to choose a menu item | मेन्यू आइटम चुनने के लिए टैप करें | মেনু আইটেম বেছে নিতে ট্যাপ করুন
+Tax Amount | टैक्स राशि | ট্যাক্সের পরিমাণ
+Tax Rate | टैक्स दर | ট্যাক্সের হার
+Tax type (GST / VAT) | टैक्स प्रकार (GST / VAT) | ট্যাক্সের ধরন (GST / VAT)
+Tax type must be GST or VAT | टैक्स प्रकार GST या VAT होना चाहिए | ট্যাক্সের ধরন GST বা VAT হতে হবে
+Taxable | कर योग्य | করযোগ্য
+Taxable value | कर योग्य मूल्य | করযোগ্য মূল্য
+Team Directory | टीम डायरेक्टरी | দলের ডিরেক্টরি
+Test greeting sent | टेस्ट शुभकामना भेजी गई | টেস্ট শুভেচ্ছা পাঠানো হয়েছে
+The address must start with https:// | पता https:// से शुरू होना चाहिए | ঠিকানা https:// দিয়ে শুরু হতে হবে
+The customer agreed to get greeting messages. | ग्राहक शुभकामना संदेश पाने के लिए सहमत है। | গ্রাহক শুভেচ্ছা বার্তা পেতে সম্মত।
+The customer's own offer needs a value above 0 (at most 100 for a percentage) | ग्राहक के अपने ऑफ़र का मान 0 से ज़्यादा होना चाहिए (प्रतिशत के लिए अधिकतम 100) | গ্রাহকের নিজস্ব অফারের মান 0-এর বেশি হতে হবে (শতাংশের জন্য সর্বোচ্চ 100)
+The downloaded file is damaged. Try again. | डाउनलोड की गई फ़ाइल ख़राब है। फिर से कोशिश करें। | ডাউনলোড করা ফাইল নষ্ট। আবার চেষ্টা করুন।
+The following KOT will be saved | नीचे दिया KOT सेव होगा | নিচের KOT সেভ হবে
+The offer applies only if the bill is made within the offer time, whenever the items were added. | ऑफ़र तभी लागू होगा जब बिल ऑफ़र के समय में बने, आइटम चाहे कभी भी जोड़े गए हों। | বিল অফারের সময়ের মধ্যে তৈরি হলেই অফার প্রযোজ্য, আইটেম যখনই যোগ হোক।
+The offer must still be running when the bill is paid. | बिल के भुगतान के समय ऑफ़र चालू होना चाहिए। | বিল পরিশোধের সময় অফার চালু থাকতে হবে।
+The price then stays, even if payment is later. | फिर क़ीमत वही रहती है, भले भुगतान बाद में हो। | তারপর দাম একই থাকে, পেমেন্ট পরে হলেও।
+The rule this offer was saved with is switched off. Pick another. | जिस नियम से यह ऑफ़र सेव हुआ था वह बंद है। कोई और चुनें। | যে নিয়মে এই অফার সেভ হয়েছিল তা বন্ধ। অন্যটি বেছে নিন।
+The server is not responding right now. Please try again in a minute. | सर्वर अभी जवाब नहीं दे रहा है। कृपया एक मिनट में फिर से कोशिश करें। | সার্ভার এখন সাড়া দিচ্ছে না। এক মিনিট পরে আবার চেষ্টা করুন।
+The update downloads inside the app, then Android asks you to tap Install. The first | अपडेट ऐप के अंदर डाउनलोड होता है, फिर Android आपसे Install टैप करने को कहता है। पहली | আপডেট অ্যাপের ভেতরে ডাউনলোড হয়, তারপর Android আপনাকে Install ট্যাপ করতে বলে। প্রথম
+The update opens in the App Store or TestFlight. Your data stays on the server. | अपडेट App Store या TestFlight में खुलता है। आपका डेटा सर्वर पर ही रहता है। | আপডেট App Store বা TestFlight-এ খোলে। আপনার ডেটা সার্ভারেই থাকে।
+This company is not GST registered, so it has no GST reports. | यह कंपनी GST पंजीकृत नहीं है, इसलिए इसकी कोई GST रिपोर्ट नहीं है। | এই কোম্পানি GST নিবন্ধিত নয়, তাই এর কোনো GST রিপোর্ট নেই।
+This does not cancel it on {0}. Do that in the {1} partner app too. | इससे यह {0} पर रद्द नहीं होता। इसे {1} पार्टनर ऐप में भी करें। | এতে {0}-এ বাতিল হয় না। {1} পার্টনার অ্যাপেও এটি করুন।
+This month | इस महीने | এই মাস
+This removes it from {0}. | इससे यह {0} से हट जाएगा। | এতে এটি {0} থেকে সরে যাবে।
+This section could not be displayed. Go back and try again. | यह सेक्शन दिखाया नहीं जा सका। वापस जाकर फिर से कोशिश करें। | এই অংশ দেখানো যায়নি। ফিরে গিয়ে আবার চেষ্টা করুন।
+This ticket was cancelled without subsequent modifications. | यह टिकट बिना किसी बाद के बदलाव के रद्द हुआ। | এই টিকিট পরবর্তী কোনো পরিবর্তন ছাড়াই বাতিল হয়েছে।
+This version ({0}) is no longer supported. Install v{1} | यह वर्ज़न ({0}) अब समर्थित नहीं है। v{1} इंस्टॉल करें | এই ভার্সন ({0}) আর সমর্থিত নয়। v{1} ইনস্টল করুন
+This week | इस सप्ताह | এই সপ্তাহ
+Tick the bills first, or use Select all. | पहले बिलों पर टिक करें, या "सभी चुनें" का उपयोग करें। | আগে বিলগুলিতে টিক দিন, বা "সব নির্বাচন" ব্যবহার করুন।
+Tickets fired in this range appear here. | इस सीमा में भेजे गए टिकट यहाँ दिखते हैं। | এই পরিসরে পাঠানো টিকিট এখানে দেখায়।
+Time (India, HH:MM) | समय (भारत, HH:MM) | সময় (ভারত, HH:MM)
+Time rule | समय नियम | সময়ের নিয়ম
+time, allow installs from ServeOps. Your data stays on the server. | बार, ServeOps से इंस्टॉल की अनुमति दें। आपका डेटा सर्वर पर ही रहता है। | বার, ServeOps থেকে ইনস্টলের অনুমতি দিন। আপনার ডেটা সার্ভারেই থাকে।
+Title | शीर्षक | শিরোনাম
+To {0} | {0} को | {0}-এ
+to keep taking orders and printing bills. | ताकि ऑर्डर लेना और बिल प्रिंट करना जारी रहे। | যাতে অর্ডার নেওয়া ও বিল প্রিন্ট চলতে থাকে।
+To location | किस स्थान पर | কোন লোকেশনে
+To location * | किस स्थान पर * | কোন লোকেশনে *
+TOTAL · {0} bills | कुल · {0} बिल | মোট · {0}টি বিল
+Total Amount Excl. GST | GST रहित कुल राशि | GST ছাড়া মোট পরিমাণ
+Total Amount Incl. GST | GST सहित कुल राशि | GST সহ মোট পরিমাণ
+total guests (pax) | कुल मेहमान (pax) | মোট অতিথি (pax)
+Total invoices | कुल इनवॉइस | মোট ইনভয়েস
+Total revenue | कुल आय | মোট আয়
+Total sales | कुल बिक्री | মোট বিক্রি
+total value | कुल मूल्य | মোট মূল্য
+Total Value (excl. GST) | कुल मूल्य (GST रहित) | মোট মূল্য (GST ছাড়া)
+Total Value (incl. GST) | कुल मूल्य (GST सहित) | মোট মূল্য (GST সহ)
+Total Value Excl. GST | GST रहित कुल मूल्य | GST ছাড়া মোট মূল্য
+Total Value Incl. GST | GST सहित कुल मूल्य | GST সহ মোট মূল্য
+Totals | कुल योग | মোট
+Transaction ID is required for the UPI part of the split payment. | बँटे भुगतान के UPI हिस्से के लिए ट्रांज़ैक्शन ID ज़रूरी है। | ভাগ করা পেমেন্টের UPI অংশের জন্য ট্রানজ্যাকশন ID আবশ্যক।
+Transfer stock | स्टॉक ट्रांसफ़र करें | স্টক স্থানান্তর করুন
+Try a different search. | कोई दूसरी खोज आज़माएं। | অন্য অনুসন্ধান চেষ্টা করুন।
+Try again | फिर से कोशिश करें | আবার চেষ্টা করুন
+Try another date range or filter. | कोई दूसरी तारीख़ सीमा या फ़िल्टर आज़माएं। | অন্য তারিখের পরিসর বা ফিল্টার চেষ্টা করুন।
+Txn | लेनदेन | লেনদেন
+Type or select | लिखें या चुनें | লিখুন বা বেছে নিন
+Unexpected answer from the server. | सर्वर से अनपेक्षित जवाब। | সার্ভার থেকে অপ্রত্যাশিত উত্তর।
+Unexpected response from the server. Pull to refresh or try again. | सर्वर से अनपेक्षित जवाब। रीफ़्रेश करने के लिए नीचे खींचें या फिर से कोशिश करें। | সার্ভার থেকে অপ্রত্যাশিত উত্তর। রিফ্রেশ করতে নিচে টানুন বা আবার চেষ্টা করুন।
+unique guests | अलग मेहमान | আলাদা অতিথি
+Update available · v{0} | अपडेट उपलब्ध · v{0} | আপডেট আছে · v{0}
+Update now | अभी अपडेट करें | এখনই আপডেট করুন
+Update Receipt Note | रसीद नोट अपडेट करें | রসিদ নোট আপডেট করুন
+Update team member details | टीम सदस्य का विवरण अपडेट करें | দলের সদস্যের বিবরণ আপডেট করুন
+UPI app (optional) | UPI ऐप (वैकल्पिक) | UPI অ্যাপ (ঐচ্ছিক)
+UPI collection | UPI संग्रह | UPI সংগ্রহ
+UPI Transaction ID is required. | UPI ट्रांज़ैक्शन ID ज़रूरी है। | UPI ট্রানজ্যাকশন ID আবশ্যক।
+Upload failed — no URL returned. | अपलोड नहीं हुआ — कोई URL नहीं मिला। | আপলোড ব্যর্থ — কোনো URL পাওয়া যায়নি।
+Use browser | ब्राउज़र का उपयोग करें | ব্রাউজার ব্যবহার করুন
+Used this year | इस साल इस्तेमाल हुआ | এই বছর ব্যবহৃত
+Used this year{0} | इस साल इस्तेमाल हुआ{0} | এই বছর ব্যবহৃত{0}
+User ID and Password are required. | यूज़र ID और पासवर्ड ज़रूरी हैं। | ইউজার ID ও পাসওয়ার্ড আবশ্যক।
+Value (Rs.) | मूल्य (रु.) | মূল্য (টাকা)
+Value {0} / incl. GST {1} | मूल्य {0} / GST सहित {1} | মূল্য {0} / GST সহ {1}
+Value {0} + GST {1} = {2} | मूल्य {0} + GST {1} = {2} | মূল্য {0} + GST {1} = {2}
+value lost | मूल्य का नुकसान | মূল্যের ক্ষতি
+Vch No. From | वाउचर नं. से | ভাউচার নং থেকে
+Vch No. To | वाउचर नं. तक | ভাউচার নং পর্যন্ত
+Vch Type | वाउचर प्रकार | ভাউচারের ধরন
+View notifications | सूचनाएँ देखें | বিজ্ঞপ্তি দেখুন
+Void | रद्द (वॉइड) | বাতিল (ভয়েড)
+void bills | रद्द बिल | বাতিল বিল
+Void reason | रद्द करने का कारण | বাতিলের কারণ
+void value | रद्द मूल्य | বাতিল মূল্য
+Voided bills | रद्द किए गए बिल | বাতিল করা বিল

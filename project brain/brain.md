@@ -23843,3 +23843,11 @@ Notes: `.claude/session-notes/2026-12-08-table-speed-and-waiters.md`.
 ## §280. Restaurant sidebar follows the work order (2026-12-08)
 
 `menu-items/restaurantManagement.js`: Table, Menu Item, Table QR & NFC, Print Stations; then POS, Take Away, QR Orders, Online Orders, Kitchen; then stock, offers, masters/staff/settings, reports. Only the order changed.
+
+## §281. Translation: English, Hindi, Bengali, web and phone (2026-12-08)
+
+- Source of every translation: `i18n/translations/*.tsv`; `node i18n/build.js` generates the web and phone JSON. English is the default and the fallback.
+- Web: `client/src/i18n/` translates the rendered DOM; `translate="no"` opts out (bill preview, legal page).
+- Phone: screens import `core/i18n/material.dart` (translating `Text`); String labels use `tr()`.
+- Printed bills, KOTs, their previews and legal text stay English. Server error messages are not translated.
+- Matching rules are written twice (`translate.js`, `i18n.dart`); change both. Details: `.claude/session-notes/2026-12-08-i18n-translation.md`.

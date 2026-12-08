@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -469,7 +469,7 @@ void showPrintKotSheet(BuildContext context, WidgetRef ref, RestaurantTable tabl
                       title: Text(_kotTitle(o), style: AppText.title),
                       subtitle: _kotSummary(o),
                       trailing: IconButton(
-                        tooltip: 'Print this KOT',
+                        tooltip: tr('Print this KOT'),
                         icon: const Icon(Icons.print_rounded),
                         onPressed: () => printThese([o]),
                       ),
@@ -555,9 +555,9 @@ void showCancelKotSheet(BuildContext context, WidgetRef ref, RestaurantTable tab
               TextField(
                 controller: reason,
                 onChanged: (_) => setS(() {}),
-                decoration: const InputDecoration(
-                    labelText: 'Reason for Cancellation *',
-                    hintText: 'e.g. Customer changed mind, wrong table entry…'),
+                decoration: InputDecoration(
+                    labelText: tr('Reason for Cancellation *'),
+                    hintText: tr('e.g. Customer changed mind, wrong table entry…')),
               ),
               const SizedBox(height: 14),
               Row(children: [
@@ -677,9 +677,9 @@ void showItemVoidSheet(BuildContext context, WidgetRef ref, RestaurantTable tabl
               TextField(
                 controller: reason,
                 onChanged: (_) => setS(() {}),
-                decoration: const InputDecoration(
-                    labelText: 'Reason for Cancellation *',
-                    hintText: 'e.g. Guest canceled item, duplicate entry…'),
+                decoration: InputDecoration(
+                    labelText: tr('Reason for Cancellation *'),
+                    hintText: tr('e.g. Guest canceled item, duplicate entry…')),
               ),
               const SizedBox(height: 14),
               Row(children: [
@@ -832,7 +832,7 @@ void showTransferKotSheet(BuildContext context, WidgetRef ref, RestaurantTable t
                           Row(children: [
                             Expanded(child: Text('${numQty(it.quantity)} × ${it.name}')),
                             IconButton(
-                              tooltip: L.transferThisItem,
+                              tooltip: tr(L.transferThisItem),
                               icon: const Icon(Icons.drive_file_move_outline),
                               onPressed: () async {
                                 Navigator.of(ctx).pop();
@@ -1075,19 +1075,19 @@ void showReserveTable(BuildContext context, WidgetRef ref, RestaurantTable table
               TextField(
                   controller: name,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Customer Name *', hintText: 'e.g. Rahul Sharma')),
+                  decoration: InputDecoration(labelText: tr('Customer Name *'), hintText: tr('e.g. Rahul Sharma'))),
               const SizedBox(height: 10),
               TextField(
                   controller: phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(labelText: 'Phone Number *', hintText: '+91 98765 43210')),
+                  decoration: InputDecoration(labelText: tr('Phone Number *'), hintText: '+91 98765 43210')),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(
                   child: TextField(
                       controller: guests,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Number of Guests')),
+                      decoration: InputDecoration(labelText: tr('Number of Guests'))),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1131,15 +1131,15 @@ void showReserveTable(BuildContext context, WidgetRef ref, RestaurantTable table
                   controller: advance,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => setS(() {}),
-                  decoration: const InputDecoration(labelText: 'Advance Amount *', hintText: 'e.g. 500 (enter 0 for none)')),
+                  decoration: InputDecoration(labelText: tr('Advance Amount *'), hintText: tr('e.g. 500 (enter 0 for none)'))),
               const SizedBox(height: 10),
               TextField(
                   controller: notes,
                   maxLines: 2,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                      labelText: 'Notes / special request',
-                      hintText: 'e.g. Window seat, wheelchair, anniversary…')),
+                  decoration: InputDecoration(
+                      labelText: tr('Notes / special request'),
+                      hintText: tr('e.g. Window seat, wheelchair, anniversary…'))),
               const SizedBox(height: 14),
               FilledButton(
                 onPressed: busy || (conflict?.error ?? false)

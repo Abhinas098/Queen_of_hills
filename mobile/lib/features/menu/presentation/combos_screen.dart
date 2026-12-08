@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -187,7 +187,7 @@ class _ComboFormState extends ConsumerState<_ComboForm> {
                     controller: q,
                     autofocus: true,
                     onChanged: (_) => setS(() {}),
-                    decoration: const InputDecoration(hintText: 'Search items', prefixIcon: Icon(Icons.search_rounded))),
+                    decoration: InputDecoration(hintText: tr('Search items'), prefixIcon: Icon(Icons.search_rounded))),
               ),
               Expanded(
                 child: Builder(builder: (_) {
@@ -284,7 +284,7 @@ class _ComboFormState extends ConsumerState<_ComboForm> {
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 20), children: [
           Text(widget.combo == null ? 'New Combo' : 'Edit Combo', style: AppText.h2),
           const SizedBox(height: 12),
-          TextField(controller: _name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Combo name *')),
+          TextField(controller: _name, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr('Combo name *'))),
           const SizedBox(height: 12),
           Row(children: [
             const Expanded(child: Text('ITEMS IN THE COMBO', style: AppText.label)),
@@ -344,23 +344,23 @@ class _ComboFormState extends ConsumerState<_ComboForm> {
                     controller: _price,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(labelText: 'Combo price ₹ *'))),
+                    decoration: InputDecoration(labelText: tr('Combo price ₹ *')))),
             const SizedBox(width: 10),
-            Expanded(child: TextField(controller: _prep, decoration: const InputDecoration(labelText: 'Prep time *'))),
+            Expanded(child: TextField(controller: _prep, decoration: InputDecoration(labelText: tr('Prep time *')))),
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: TextField(controller: _cat, decoration: const InputDecoration(labelText: 'Category *'))),
+            Expanded(child: TextField(controller: _cat, decoration: InputDecoration(labelText: tr('Category *')))),
             const SizedBox(width: 10),
-            Expanded(child: TextField(controller: _sub, decoration: const InputDecoration(labelText: 'Sub category *'))),
+            Expanded(child: TextField(controller: _sub, decoration: InputDecoration(labelText: tr('Sub category *')))),
           ]),
           const SizedBox(height: 10),
-          TextField(controller: _hsn, decoration: const InputDecoration(labelText: 'HSN')),
+          TextField(controller: _hsn, decoration: InputDecoration(labelText: tr('HSN'))),
           if (menu.stations.isNotEmpty) ...[
             const SizedBox(height: 10),
             DropdownButtonFormField<String?>(
               initialValue: menu.stations.any((s) => s.id == _station) ? _station : null,
-              decoration: const InputDecoration(labelText: 'KOT station (parts print at their own station)'),
+              decoration: InputDecoration(labelText: tr('KOT station (parts print at their own station)')),
               items: [
                 const DropdownMenuItem<String?>(value: null, child: Text('Default printer')),
                 for (final s in menu.stations) DropdownMenuItem<String?>(value: s.id, child: Text(s.name)),
@@ -369,7 +369,7 @@ class _ComboFormState extends ConsumerState<_ComboForm> {
             ),
           ],
           const SizedBox(height: 10),
-          TextField(controller: _desc, maxLines: 2, decoration: const InputDecoration(labelText: 'Description')),
+          TextField(controller: _desc, maxLines: 2, decoration: InputDecoration(labelText: tr('Description'))),
           if (_err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_err!, style: const TextStyle(color: AppColors.error))),
           const SizedBox(height: 12),
           FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Saving…' : 'Save Combo')),

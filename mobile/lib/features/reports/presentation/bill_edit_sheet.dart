@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/billing/gstin_lookup.dart';
 import '../../../core/data/restaurant_repository.dart';
@@ -245,7 +245,7 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
         onTap: onTap,
         textCapitalization: cap,
         onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(labelText: label),
+        decoration: InputDecoration(labelText: tr(label)),
       ),
     );
   }
@@ -284,7 +284,7 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
             _gstAutofill(v);
           },
           decoration: InputDecoration(
-            labelText: 'GSTIN',
+            labelText: tr('GSTIN'),
             counterText: '',
             suffixIcon: _gstBusy
                 ? const Padding(
@@ -314,7 +314,7 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
         child: DropdownButtonFormField<String>(
           initialValue: _upiApps.contains(current) ? current : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'UPI app (optional)'),
+          decoration: InputDecoration(labelText: tr('UPI app (optional)')),
           items: [for (final a in _upiApps) DropdownMenuItem(value: a, child: Text(a))],
           onChanged: (v) => setState(() => on(v ?? '')),
         ),
@@ -353,7 +353,7 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
             child: DropdownButtonFormField<String>(
               initialValue: l.method,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Method'),
+              decoration: InputDecoration(labelText: tr('Method')),
               items: [for (final m in _legPm) DropdownMenuItem(value: m, child: Text(paymentMethodLabel(m)))],
               onChanged: (v) => setState(() => l.method = v ?? 'cash'),
             ),
@@ -365,27 +365,27 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
               controller: l.amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'Amount ₹'),
+              decoration: InputDecoration(labelText: tr('Amount ₹')),
             ),
           ),
           if (legs.length > 2)
             IconButton(
-                tooltip: 'Remove leg',
+                tooltip: tr('Remove leg'),
                 icon: const Icon(Icons.close_rounded, size: 18),
                 onPressed: () => setState(() => legs.removeAt(i).dispose())),
         ]),
         const SizedBox(height: 8),
         if (l.method == 'banktransfer') ...[
-          TextField(controller: l.bankName, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Bank Name *')),
+          TextField(controller: l.bankName, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr('Bank Name *'))),
           const SizedBox(height: 8),
-          TextField(controller: l.utrId, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'UTR ID *')),
+          TextField(controller: l.utrId, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr('UTR ID *'))),
         ] else if (l.method == 'upi') ...[
           _upiAppPicker(l.upiApp, (v) => l.upiApp = v),
-          TextField(controller: l.upiTxn, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Transaction ID')),
+          TextField(controller: l.upiTxn, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr('Transaction ID'))),
         ] else if (l.method == 'card') ...[
-          TextField(controller: l.cardNo, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Card No.')),
+          TextField(controller: l.cardNo, onChanged: (_) => setState(() {}), decoration: InputDecoration(labelText: tr('Card No.'))),
           const SizedBox(height: 8),
-          TextField(controller: l.cardUtr, decoration: const InputDecoration(labelText: 'UTR ID (optional)')),
+          TextField(controller: l.cardUtr, decoration: InputDecoration(labelText: tr('UTR ID (optional)'))),
         ],
       ]),
     );
@@ -594,15 +594,15 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                  labelText: _discMode == 'percent' ? 'Discount %' : 'Discount amount ₹',
-                  errorText: d.problem.isEmpty ? null : d.problem),
+                  labelText: tr(_discMode == 'percent' ? 'Discount %' : 'Discount amount ₹'),
+                  errorText: tr(d.problem.isEmpty ? null : d.problem)),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: DropdownButtonFormField<String>(
               initialValue: _discType,
-              decoration: const InputDecoration(labelText: 'Discount Type'),
+              decoration: InputDecoration(labelText: tr('Discount Type')),
               items: const [
                 DropdownMenuItem(value: 'general', child: Text('General')),
                 DropdownMenuItem(value: 'staff', child: Text('Staff')),
@@ -717,7 +717,7 @@ class _BillEditSheetState extends ConsumerState<BillEditSheet> {
             DropdownButtonFormField<String>(
               initialValue: bookingItems.any((d) => d.value == _roomId) ? _roomId : '',
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Hotel room tag'),
+              decoration: InputDecoration(labelText: tr('Hotel room tag')),
               items: bookingItems,
               onChanged: (v) => setState(() => _roomId = v ?? ''),
             ),

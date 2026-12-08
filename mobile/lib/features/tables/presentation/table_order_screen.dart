@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/billing/gstin_lookup.dart';
@@ -302,9 +302,9 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
   Widget _ncButton() {
     final tag = ref.watch(ncTagProvider(widget.tableId));
     return Tooltip(
-      message: tag != null
+      message: tr(tag != null
           ? 'NC Tagged ✓${tag.reason.isEmpty ? '' : ' — ${tag.reason}'} (tap to clear)'
-          : 'NC — Non-Chargeable',
+          : 'NC — Non-Chargeable'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 2),
         child: InkWell(
@@ -358,8 +358,8 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
               minLines: 2,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                  labelText: 'Reason (optional)', hintText: 'e.g. Staff meal, Complimentary, Spoilage…')),
+              decoration: InputDecoration(
+                  labelText: tr('Reason (optional)'), hintText: tr('e.g. Staff meal, Complimentary, Spoilage…'))),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(L.cancel)),
@@ -598,7 +598,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
           if (_ncAvailable) _ncButton(),
           if (table != null)
             IconButton(
-              tooltip: L.tableOps,
+              tooltip: tr(L.tableOps),
               icon: const Icon(Icons.restaurant_rounded),
               onPressed: () => showTableOpsMenu(context, ref,
                   table: table, orders: active, onChanged: _reload),
@@ -607,8 +607,8 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
         bottom: TabBar(
           controller: _tabs,
           tabs: [
-            const Tab(text: 'Menu'),
-            Tab(text: '${L.orderItems}${cart.isEmpty ? '' : ' (${cart.count})'}'),
+            Tab(text: tr('Menu')),
+            Tab(text: tr('${L.orderItems}${cart.isEmpty ? '' : ' (${cart.count})'}')),
           ],
         ),
       ),
@@ -676,7 +676,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
           ),
         ),
         IconButton(
-          tooltip: L.guestDetails,
+          tooltip: tr(L.guestDetails),
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.badge_outlined),
           onPressed: _guestDetails,
@@ -753,8 +753,8 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
             const SizedBox(height: 8),
             TextField(
               onChanged: (v) => setS(() => query = v.trim().toLowerCase()),
-              decoration: const InputDecoration(
-                  hintText: 'Search by room number or guest name…', prefixIcon: Icon(Icons.search_rounded)),
+              decoration: InputDecoration(
+                  hintText: tr('Search by room number or guest name…'), prefixIcon: Icon(Icons.search_rounded)),
             ),
             Flexible(
               child: FutureBuilder<List<Map<String, dynamic>>>(
@@ -847,7 +847,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
               TextField(
                   controller: pax,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Number of Guests', hintText: 'Number of guests')),
+                  decoration: InputDecoration(labelText: tr('Number of Guests'), hintText: tr('Number of guests'))),
               const SizedBox(height: 10),
               SegmentedButton<bool>(
                 showSelectedIcon: false,
@@ -859,44 +859,44 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
                 onSelectionChanged: (s) => setS(() => isCompany = s.first),
               ),
               const SizedBox(height: 10),
-              TextField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Guest Name', hintText: 'Enter guest name')),
+              TextField(controller: name, textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: tr('Guest Name'), hintText: tr('Enter guest name'))),
               const SizedBox(height: 10),
-              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone Number', hintText: '+91 00000 00000')),
+              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: tr('Phone Number'), hintText: '+91 00000 00000')),
               const SizedBox(height: 10),
-              TextField(controller: address, decoration: const InputDecoration(labelText: 'Address', hintText: 'Street, City, State')),
+              TextField(controller: address, decoration: InputDecoration(labelText: tr('Address'), hintText: tr('Street, City, State'))),
               const SizedBox(height: 10),
               // State on its own line, State Code + PIN Code side by side — three fields in one row left
               // "State Code" too narrow to read or type (label cut to "Co…").
               TextField(
                   controller: state,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'State')),
+                  decoration: InputDecoration(labelText: tr('State'))),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(
                     child: TextField(
                         controller: stateCode,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'State Code'))),
+                        decoration: InputDecoration(labelText: tr('State Code')))),
                 const SizedBox(width: 10),
                 Expanded(
                     child: TextField(
                         controller: pincode,
                         keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(labelText: 'PIN Code'))),
+                        decoration: InputDecoration(labelText: tr('PIN Code')))),
               ]),
               const SizedBox(height: 10),
               TextField(
                   controller: notes,
                   maxLines: 2,
-                  decoration: const InputDecoration(
-                      labelText: 'Order note (KOT + bill)',
-                      hintText: 'e.g. Jain food, birthday, less spicy…')),
+                  decoration: InputDecoration(
+                      labelText: tr('Order note (KOT + bill)'),
+                      hintText: tr('e.g. Jain food, birthday, less spicy…'))),
               if (isCompany) ...[
                 const SizedBox(height: 10),
-                TextField(controller: company, decoration: const InputDecoration(labelText: 'Company Name', hintText: 'Company / Business name')),
+                TextField(controller: company, decoration: InputDecoration(labelText: tr('Company Name'), hintText: tr('Company / Business name'))),
                 const SizedBox(height: 10),
-                TextField(controller: gstin, textCapitalization: TextCapitalization.characters, onChanged: fillFromGstin, decoration: const InputDecoration(labelText: 'GST Number', hintText: '22AAAAA0000A1Z5')),
+                TextField(controller: gstin, textCapitalization: TextCapitalization.characters, onChanged: fillFromGstin, decoration: InputDecoration(labelText: tr('GST Number'), hintText: tr('22AAAAA0000A1Z5'))),
               ],
               const SizedBox(height: 16),
               Row(children: [
@@ -998,19 +998,19 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
               if (_typing) _showSearchAtTop();
             },
             decoration: InputDecoration(
-                hintText: catSearch ? 'Search items or categories' : L.searchMenu,
+                hintText: tr(catSearch ? 'Search items or categories' : L.searchMenu),
                 prefixIcon: const Icon(Icons.search_rounded),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear search',
+                        tooltip: tr('Clear search'),
                         icon: const Icon(Icons.close_rounded),
                         onPressed: _search.clear)),
           ),
         ),
         const SizedBox(width: 8),
         IconButton.outlined(
-          tooltip: catSearch ? 'Category search on' : 'Category search off',
+          tooltip: tr(catSearch ? 'Category search on' : 'Category search off'),
           isSelected: catSearch,
           onPressed: () => ref.read(categorySearchProvider.notifier).toggle(),
           icon: Icon(catSearch ? Icons.manage_search_rounded : Icons.category_outlined),
@@ -1018,7 +1018,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
         if (hasPhotos) ...[
           const SizedBox(width: 8),
           IconButton.outlined(
-            tooltip: photoView ? 'List view' : 'Visual Photo',
+            tooltip: tr(photoView ? 'List view' : 'Visual Photo'),
             isSelected: photoView,
             onPressed: () => ref.read(menuPhotoViewProvider.notifier).state = !photoView,
             icon: Icon(photoView ? Icons.view_list_rounded : Icons.photo_library_outlined),
@@ -1181,7 +1181,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
                 ? const SizedBox.shrink()
                 : FloatingActionButton.small(
                     heroTag: null,
-                    tooltip: 'Back to search',
+                    tooltip: tr('Back to search'),
                     backgroundColor: AppColors.navy,
                     foregroundColor: Colors.white,
                     onPressed: () {
@@ -1385,14 +1385,14 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
                         style: AppText.bodySm),
                     if (canTransfer)
                       IconButton(
-                        tooltip: L.transferThisItem,
+                        tooltip: tr(L.transferThisItem),
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.drive_file_move_outline, size: 20),
                         onPressed: () => _transferItem(o, it),
                       ),
                     if (canCancel)
                       IconButton(
-                        tooltip: L.cancelThisItem,
+                        tooltip: tr(L.cancelThisItem),
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.cancel_outlined, size: 20, color: AppColors.error),
                         onPressed: () => _cancelItem(o, it),
@@ -1431,9 +1431,9 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
             TextField(
                 controller: c,
                 autofocus: true,
-                decoration: const InputDecoration(
-                    labelText: 'Reason for Cancellation *',
-                    hintText: 'e.g. Guest changed mind, kitchen out of stock…')),
+                decoration: InputDecoration(
+                    labelText: tr('Reason for Cancellation *'),
+                    hintText: tr('e.g. Guest changed mind, kitchen out of stock…'))),
             if (slipOn)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
@@ -1632,7 +1632,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
 
     Widget btn(String label, IconData icon, VoidCallback? onTap, {String? tip, bool on = false}) => Expanded(
           child: Tooltip(
-            message: tip ?? '',
+            message: tr(tip ?? ''),
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(64, 44),
@@ -1711,7 +1711,7 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
         const SizedBox(width: 10),
         Expanded(
           child: Tooltip(
-            message: 'Print Kitchen Order Ticket (KOT)',
+            message: tr('Print Kitchen Order Ticket (KOT)'),
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50)),
               icon: const Icon(Icons.print_rounded, size: 18),
@@ -1773,8 +1773,8 @@ class _TableOrderScreenState extends ConsumerState<TableOrderScreen>
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                    labelText: 'Pax *',
-                    helperText: seats > 0 ? 'This table seats $seats' : null)),
+                    labelText: tr('Pax *'),
+                    helperText: tr(seats > 0 ? 'This table seats $seats' : null))),
               if (saleTypes.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('Sale Type', style: AppText.caption),
@@ -2390,10 +2390,10 @@ class CartLineTileState extends ConsumerState<CartLineTile> {
             autofocus: confirmed && widget.line.notes.isEmpty,
             onChanged: (v) => ref.read(cartProvider.notifier).setNotes(id, v),
             style: const TextStyle(fontSize: 13),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               isDense: true,
-              hintText: 'e.g. Extra spicy, no onion, less oil...',
-              labelText: L.specialInstruction,
+              hintText: tr('e.g. Extra spicy, no onion, less oil...'),
+              labelText: tr(L.specialInstruction),
               prefixIcon: Icon(Icons.sticky_note_2_outlined, size: 18),
             ),
           ),
@@ -2446,7 +2446,7 @@ class CartLineTileState extends ConsumerState<CartLineTile> {
               ),
               const Spacer(),
               IconButton(
-                tooltip: _noteOpen ? 'Close note' : 'Add note for kitchen',
+                tooltip: tr(_noteOpen ? 'Close note' : 'Add note for kitchen'),
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.sticky_note_2_outlined,
                     color: line.notes.isNotEmpty ? AppColors.warning : AppColors.muted),
@@ -2454,14 +2454,14 @@ class CartLineTileState extends ConsumerState<CartLineTile> {
               ),
               if (widget.onTransferItem != null)
                 IconButton(
-                  tooltip: L.transferThisItem,
+                  tooltip: tr(L.transferThisItem),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.swap_horiz_rounded, color: AppColors.bar),
                   onPressed: widget.onTransferItem,
                 ),
               if (widget.onCancelItem != null)
                 IconButton(
-                  tooltip: L.cancelThisItem,
+                  tooltip: tr(L.cancelThisItem),
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.cancel_rounded, color: AppColors.error),
                   onPressed: widget.onCancelItem,
@@ -2514,7 +2514,7 @@ class CartLineTileState extends ConsumerState<CartLineTile> {
               controller: c,
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Quantity')),
+              decoration: InputDecoration(labelText: tr('Quantity'))),
           if (line.minQty > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -2653,9 +2653,9 @@ class _DiscountSheetState extends ConsumerState<_DiscountSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onSubmitted: (_) => _apply(),
           decoration: InputDecoration(
-              labelText: _type == 'percent' ? 'Discount %' : 'Discount Amount (₹)',
-              hintText: _type == 'percent' ? 'e.g. 10' : 'e.g. 50',
-              errorText: _err),
+              labelText: tr(_type == 'percent' ? 'Discount %' : 'Discount Amount (₹)'),
+              hintText: tr(_type == 'percent' ? 'e.g. 10' : 'e.g. 50'),
+              errorText: tr(_err)),
         ),
         const SizedBox(height: 14),
         FilledButton(

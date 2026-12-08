@@ -1,0 +1,357 @@
+# Core (continued): common words, auth, settings, sidebar.
+# Format: English | हिन्दी | বাংলা
+Copy | कॉपी करें | কপি করুন
+Copy Items to New Order | आइटम नए ऑर्डर में कॉपी करें | আইটেম নতুন অর্ডারে কপি করুন
+Correct Business Date | बिज़नेस तारीख सुधारें | ব্যবসার তারিখ সংশোধন করুন
+Could not accept the order | ऑर्डर स्वीकार नहीं हो सका | অর্ডার গ্রহণ করা যায়নি
+Could not do that | यह नहीं हो सका | এটি করা যায়নি
+Could not load the offers | ऑफ़र लोड नहीं हो सके | অফার লোড করা যায়নি
+Could not refresh some restaurant data. What you see may be out of date. | रेस्टोरेंट का कुछ डेटा रीफ़्रेश नहीं हो सका। जो दिख रहा है वह पुराना हो सकता है। | রেস্টুরেন্টের কিছু ডেটা রিফ্রেশ করা যায়নি। যা দেখছেন তা পুরোনো হতে পারে।
+Could not reject the order | ऑर्डर अस्वीकार नहीं हो सका | অর্ডার বাতিল করা যায়নি
+Could not save settings | सेटिंग सहेजी नहीं जा सकी | সেটিংস সংরক্ষণ করা যায়নি
+Could not save the offers | ऑफ़र सहेजे नहीं जा सके | অফার সংরক্ষণ করা যায়নি
+Could not send the test order | टेस्ट ऑर्डर नहीं भेजा जा सका | টেস্ট অর্ডার পাঠানো যায়নি
+Could not switch restaurant. | रेस्टोरेंट नहीं बदला जा सका। | রেস্টুরেন্ট বদলানো যায়নি।
+Countdown: | उलटी गिनती: | কাউন্টডাউন:
+Create | बनाएँ | তৈরি করুন
+Create secure login password | सुरक्षित लॉगिन पासवर्ड बनाएँ | নিরাপদ লগইন পাসওয়ার্ড তৈরি করুন
+Created | बनाया गया | তৈরি হয়েছে
+Current | वर्तमान | বর্তমান
+Current Balance | वर्तमान बैलेंस | বর্তমান ব্যালেন্স
+Current Value | वर्तमान मूल्य | বর্তমান মূল্য
+Current: | वर्तमान: | বর্তমান:
+Currently: {0} | अभी: {0} | এখন: {0}
+Custom | कस्टम | কাস্টম
+Custom Date Range | कस्टम तारीख सीमा | কাস্টম তারিখের পরিসর
+Customer | ग्राहक | গ্রাহক
+Customer Bill Preview | ग्राहक बिल पूर्वावलोकन | গ্রাহকের বিলের প্রিভিউ
+Customer Details | ग्राहक विवरण | গ্রাহকের বিবরণ
+Customer Name | ग्राहक का नाम | গ্রাহকের নাম
+Customer Name * | ग्राहक का नाम * | গ্রাহকের নাম *
+Customer note: | ग्राहक का नोट: | গ্রাহকের নোট:
+Customer saves | ग्राहक की बचत | গ্রাহকের সাশ্রয়
+Daily Sales Report | दैनिक बिक्री रिपोर्ट | দৈনিক বিক্রির রিপোর্ট
+Dashboard | डैशबोर्ड | ড্যাশবোর্ড
+data | डेटा | ডেটা
+Data Backup | डेटा बैकअप | ডেটা ব্যাকআপ
+Date | तारीख | তারিখ
+Date & Time | तारीख और समय | তারিখ ও সময়
+Date: | तारीख: | তারিখ:
+Day End Report | डे एंड रिपोर्ट | ডে এন্ড রিপোর্ট
+Days | दिन | দিন
+Days After | इतने दिन बाद | এত দিন পরে
+Days Before | इतने दिन पहले | এত দিন আগে
+Days Before (0 = on the day) | इतने दिन पहले (0 = उसी दिन) | এত দিন আগে (0 = সেই দিনেই)
+Decrease quantity | मात्रा घटाएँ | পরিমাণ কমান
+Default: {0} | डिफ़ॉल्ट: {0} | ডিফল্ট: {0}
+Delete note | नोट हटाएँ | নোট মুছুন
+Delete Staff | स्टाफ हटाएँ | স্টাফ মুছুন
+Delete Table | टेबल हटाएँ | টেবিল মুছুন
+Deliver to: | यहाँ डिलीवर करें: | এখানে ডেলিভারি:
+Delivery | डिलीवरी | ডেলিভারি
+Delivery / billing address | डिलीवरी / बिलिंग पता | ডেলিভারি / বিলিংয়ের ঠিকানা
+Department | विभाग | বিভাগ
+Department * | विभाग * | বিভাগ *
+Designation / Role * | पद / भूमिका * | পদ / ভূমিকা *
+Designation Master | पद मास्टर | পদ মাস্টার
+Details auto-filled from GSTIN | GSTIN से विवरण अपने-आप भरे गए | GSTIN থেকে বিবরণ নিজে থেকে পূরণ হয়েছে
+Did not receive the email? Check your spam filter, or | ईमेल नहीं मिला? अपना स्पैम फ़ोल्डर देखें, या | ইমেল পাননি? স্প্যাম ফোল্ডার দেখুন, অথবা
+Differences — Version {0} → Version {1} | अंतर — संस्करण {0} → संस्करण {1} | পার্থক্য — সংস্করণ {0} → সংস্করণ {1}
+Dine | डाइन | ডাইন
+Dine In | डाइन इन | ডাইন ইন
+Dining Duration: | बैठने का समय: | বসার সময়:
+Disable {0} | {0} बंद करें | {0} বন্ধ করুন
+Disabled | बंद | বন্ধ
+Disc | छूट | ছাড়
+Disc % | छूट % | ছাড় %
+Disc applied: -Rs.{0} | छूट लगी: -Rs.{0} | ছাড় দেওয়া হয়েছে: -Rs.{0}
+Discount | छूट | ছাড়
+Discount @ {0} | छूट @ {0} | ছাড় @ {0}
+Discount % | छूट % | ছাড় %
+Discount Amount (?) | छूट राशि (?) | ছাড়ের পরিমাণ (?)
+Discount applied: {0} | छूट लगी: {0} | ছাড় দেওয়া হয়েছে: {0}
+Discount In | छूट इसमें | ছাড়ের ধরন
+Discount Report | छूट रिपोर्ट | ছাড়ের রিপোর্ট
+Discount Value * | छूट मूल्य * | ছাড়ের মান *
+Dismiss | हटाएँ | বন্ধ করুন
+Document ID | दस्तावेज़ ID | ডকুমেন্ট ID
+Documentation | दस्तावेज़ीकरण | ডকুমেন্টেশন
+Don't have an account? | खाता नहीं है? | অ্যাকাউন্ট নেই?
+Done | हो गया | হয়ে গেছে
+Download now | अभी डाउनलोड करें | এখনই ডাউনলোড করুন
+Due | बकाया | বকেয়া
+DUE | बकाया | বকেয়া
+e.g. 10 | जैसे 10 | যেমন 10
+e.g. 101 | जैसे 101 | যেমন 101
+e.g. 50 | जैसे 50 | যেমন 50
+e.g. EMP002 | जैसे EMP002 | যেমন EMP002
+e.g. Extra spicy, no onion, less oil... | जैसे ज़्यादा तीखा, बिना प्याज़, कम तेल... | যেমন বেশি ঝাল, পেঁয়াজ ছাড়া, কম তেল...
+e.g. Operations / Floor | जैसे ऑपरेशंस / फ़्लोर | যেমন অপারেশনস / ফ্লোর
+e.g. Rahul Sharma | जैसे राहुल शर्मा | যেমন রাহুল শর্মা
+e.g. Regular guest, loyalty offer, complaint waiver… | जैसे नियमित मेहमान, लॉयल्टी ऑफ़र, शिकायत पर छूट… | যেমন নিয়মিত অতিথি, লয়্যালটি অফার, অভিযোগে মওকুফ…
+e.g. Staff meal, Complimentary, Spoilage… | जैसे स्टाफ भोजन, कॉम्प्लिमेंटरी, खराब माल… | যেমন স্টাফ মিল, কমপ্লিমেন্টারি, নষ্ট মাল…
+e.g. Staff meal, guest complaint waiver… | जैसे स्टाफ भोजन, मेहमान की शिकायत पर छूट… | যেমন স্টাফ মিল, অতিথির অভিযোগে মওকুফ…
+each | प्रत्येक | প্রতিটি
+Early Checkout Report | जल्दी चेकआउट रिपोर्ट | আগাম চেকআউট রিপোর্ট
+Edit {0} | {0} बदलें | {0} সম্পাদনা করুন
+Edit Details | विवरण बदलें | বিবরণ সম্পাদনা করুন
+Edit KOT | KOT बदलें | KOT সম্পাদনা করুন
+Edit Table | टेबल बदलें | টেবিল সম্পাদনা করুন
+Email (optional) | ईमेल (वैकल्पिक) | ইমেল (ঐচ্ছিক)
+Email (SMTP) Settings | ईमेल (SMTP) सेटिंग | ইমেল (SMTP) সেটিংস
+Email (SMTP) settings saved | ईमेल (SMTP) सेटिंग सहेजी गई | ইমেল (SMTP) সেটিংস সংরক্ষিত
+Email Address | ईमेल पता | ইমেল ঠিকানা
+Email Address * | ईमेल पता * | ইমেল ঠিকানা *
+Email Address / Username | ईमेल पता / यूज़रनेम | ইমেল ঠিকানা / ইউজারনেম
+Email not provided | ईमेल नहीं दिया गया | ইমেল দেওয়া হয়নি
+Email Password | ईमेल पासवर्ड | ইমেল পাসওয়ার্ড
+Employee ID * | कर्मचारी ID * | কর্মচারী ID *
+Enable {0} | {0} चालू करें | {0} চালু করুন
+Enable Cloud Sync | क्लाउड सिंक चालू करें | ক্লাউড সিঙ্ক চালু করুন
+Enable sound | आवाज़ चालू करें | শব্দ চালু করুন
+Enabled | चालू | চালু
+Enabled events appear in the bell at the top of every page, with an unread count that is shared across a staff member's devices. | चालू घटनाएँ हर पेज के ऊपर घंटी में दिखती हैं, और न पढ़ी गई गिनती स्टाफ सदस्य के सभी डिवाइस पर एक जैसी रहती है। | চালু ঘটনাগুলি প্রতিটি পেজের উপরে বেলে দেখায়, আর না-পড়া সংখ্যা স্টাফ সদস্যের সব ডিভাইসে একই থাকে।
+English | अंग्रेज़ी | ইংরেজি
+Enter 10 digit phone number | 10 अंकों का फ़ोन नंबर डालें | 10 সংখ্যার ফোন নম্বর লিখুন
+enter a 10 digit phone number. | 10 अंकों का फ़ोन नंबर डालें। | 10 সংখ্যার ফোন নম্বর লিখুন।
+Enter a discount % per item directly in the table above. | ऊपर की तालिका में हर आइटम पर सीधे छूट % डालें। | উপরের টেবিলে প্রতিটি আইটেমে সরাসরি ছাড় % লিখুন।
+Enter customer name | ग्राहक का नाम डालें | গ্রাহকের নাম লিখুন
+Enter new password if resetting | रीसेट करना हो तो नया पासवर्ड डालें | রিসেট করলে নতুন পাসওয়ার্ড লিখুন
+Enter Pax | पैक्स (मेहमानों की संख्या) डालें | প্যাক্স (অতিথির সংখ্যা) লিখুন
+Enter Pax * | पैक्स (मेहमानों की संख्या) डालें * | প্যাক্স (অতিথির সংখ্যা) লিখুন *
+Enter reason for cancelling this KOT… | यह KOT रद्द करने का कारण लिखें… | এই KOT বাতিলের কারণ লিখুন…
+Enter Swiftly API key | Swiftly API की डालें | Swiftly API কী লিখুন
+enter the cash received. | प्राप्त नकद राशि डालें। | পাওয়া নগদ টাকা লিখুন।
+Enter the e-invoice account's User ID and Password (from Super Admin → GST E-Invoice) to proceed. You won't be asked again for 1 hour. | आगे बढ़ने के लिए ई-इनवॉइस खाते का यूज़र ID और पासवर्ड (सुपर एडमिन → GST ई-इनवॉइस से) डालें। 1 घंटे तक फिर नहीं पूछा जाएगा। | এগোতে ই-ইনভয়েস অ্যাকাউন্টের ইউজার ID ও পাসওয়ার্ড (সুপার অ্যাডমিন → GST ই-ইনভয়েস থেকে) লিখুন। 1 ঘণ্টা আর জিজ্ঞাসা করা হবে না।
+Enter Verification Code | वेरिफ़िकेशन कोड डालें | যাচাইকরণ কোড লিখুন
+Enter your details to continue | जारी रखने के लिए अपना विवरण डालें | চালিয়ে যেতে আপনার বিবরণ দিন
+Enter your email address below and we'll send you a password reset OTP. | नीचे अपना ईमेल पता डालें, हम पासवर्ड रीसेट OTP भेजेंगे। | নিচে আপনার ইমেল ঠিকানা লিখুন, আমরা পাসওয়ার্ড রিসেট OTP পাঠাব।
+Enter your own Swiftly API key to send bills & reports from your number. | अपने नंबर से बिल और रिपोर्ट भेजने के लिए अपनी Swiftly API की डालें। | নিজের নম্বর থেকে বিল ও রিপোর্ট পাঠাতে নিজের Swiftly API কী লিখুন।
+Enter your password | अपना पासवर्ड डालें | আপনার পাসওয়ার্ড লিখুন
+Entered By: | दर्ज करने वाले: | যিনি লিখেছেন:
+Estimate Bill | अनुमानित बिल | আনুমানিক বিল
+Estimated Bill | अनुमानित बिल | আনুমানিক বিল
+Estimated Bill: | अनुमानित बिल: | আনুমানিক বিল:
+Event Report | इवेंट रिपोर्ट | ইভেন্ট রিপোর্ট
+Event Type Master | इवेंट प्रकार मास्टर | ইভেন্টের ধরন মাস্টার
+Excise Report | एक्साइज़ रिपोर्ट | আবগারি রিপোর্ট
+Exit Fullscreen | फ़ुलस्क्रीन से बाहर निकलें | ফুলস্ক্রিন থেকে বেরোন
+Export / Send | एक्सपोर्ट / भेजें | এক্সপোর্ট / পাঠান
+Export / Send Report | रिपोर्ट एक्सपोर्ट करें / भेजें | রিপোর্ট এক্সপোর্ট / পাঠান
+Export as Excel | Excel में एक्सपोर्ट करें | Excel-এ এক্সপোর্ট করুন
+Export as PDF | PDF में एक्सपोर्ट करें | PDF-এ এক্সপোর্ট করুন
+Exporting… | एक्सपोर्ट हो रहा है… | এক্সপোর্ট হচ্ছে…
+Failed to add recipient | प्राप्तकर्ता नहीं जोड़ा जा सका | প্রাপক যোগ করা যায়নি
+Failed to load communication settings | संचार सेटिंग लोड नहीं हो सकी | যোগাযোগ সেটিংস লোড করা যায়নি
+Failed to load notification settings | सूचना सेटिंग लोड नहीं हो सकी | নোটিফিকেশন সেটিংস লোড করা যায়নি
+Failed to load sync settings | सिंक सेटिंग लोड नहीं हो सकी | সিঙ্ক সেটিংস লোড করা যায়নি
+Failed to remove staff member | स्टाफ सदस्य नहीं हटाया जा सका | স্টাফ সদস্য সরানো যায়নি
+Failed to save email settings | ईमेल सेटिंग सहेजी नहीं जा सकी | ইমেল সেটিংস সংরক্ষণ করা যায়নি
+Failed to save notification settings | सूचना सेटिंग सहेजी नहीं जा सकी | নোটিফিকেশন সেটিংস সংরক্ষণ করা যায়নি
+Failed to save settings | सेटिंग सहेजी नहीं जा सकी | সেটিংস সংরক্ষণ করা যায়নি
+Failed to save WhatsApp API key | WhatsApp API की सहेजी नहीं जा सकी | WhatsApp API কী সংরক্ষণ করা যায়নি
+Failed to set business date | बिज़नेस तारीख सेट नहीं हो सकी | ব্যবসার তারিখ সেট করা যায়নি
+Failed to update staff | स्टाफ अपडेट नहीं हो सका | স্টাফ আপডেট করা যায়নি
+Fast role presets | तेज़ भूमिका प्रीसेट | দ্রুত ভূমিকা প্রিসেট
+Files a real government IRN — re-enter to confirm | सरकारी IRN वास्तव में दर्ज होगा — पुष्टि के लिए फिर से डालें | সত্যিকারের সরকারি IRN দাখিল হবে — নিশ্চিত করতে আবার লিখুন
+fill {0} to open the payment methods. | भुगतान के तरीके खोलने के लिए {0} भरें। | পেমেন্টের পদ্ধতি খুলতে {0} পূরণ করুন।
+fill Customer Name, Company Name and a valid GSTIN for the company bill. | कंपनी बिल के लिए ग्राहक का नाम, कंपनी का नाम और सही GSTIN भरें। | কোম্পানি বিলের জন্য গ্রাহকের নাম, কোম্পানির নাম ও সঠিক GSTIN দিন।
+Fill details | विवरण भरें | বিবরণ পূরণ করুন
+Fill in Customer Name/Company and Phone to continue. | जारी रखने के लिए ग्राहक का नाम/कंपनी और फ़ोन भरें। | চালিয়ে যেতে গ্রাহকের নাম/কোম্পানি ও ফোন দিন।
+fill the customer or company name and phone number for Pay Later. | बाद में भुगतान के लिए ग्राहक या कंपनी का नाम और फ़ोन नंबर भरें। | পরে পেমেন্টের জন্য গ্রাহক বা কোম্পানির নাম ও ফোন নম্বর দিন।
+fill the payment details. | भुगतान विवरण भरें। | পেমেন্টের বিবরণ দিন।
+Fill them in under | इन्हें यहाँ भरें: | এগুলি এখানে পূরণ করুন:
+Filter & Sync Dashboard by Date | तारीख के अनुसार डैशबोर्ड फ़िल्टर और सिंक करें | তারিখ অনুযায়ী ড্যাশবোর্ড ফিল্টার ও সিঙ্ক করুন
+Filter metrics by date period | तारीख अवधि के अनुसार आँकड़े फ़िल्टर करें | তারিখের সময়কাল অনুযায়ী হিসাব ফিল্টার করুন
+Final Bill | फ़ाइनल बिल | ফাইনাল বিল
+First Name | पहला नाम | প্রথম নাম
+First Name* | पहला नाम* | প্রথম নাম*
+Flat amount | फ्लैट राशि | ফ্ল্যাট পরিমাণ
+Floor | फ़्लोर | ফ্লোর
+Floor Operations | फ़्लोर संचालन | ফ্লোর পরিচালনা
+Food and bar | खाना और बार | খাবার ও বার
+Food bill | खाने का बिल | খাবারের বিল
+Food Billing Register | खाना बिलिंग रजिस्टर | খাবারের বিলিং রেজিস্টার
+Food Plan | फ़ूड प्लान | ফুড প্ল্যান
+Food Sale | खाने की बिक्री | খাবার বিক্রি
+For example Kitchen | उदाहरण: किचन | যেমন রান্নাঘর
+For the whole company | पूरी कंपनी के लिए | পুরো কোম্পানির জন্য
+Forecast Report | पूर्वानुमान रिपोर्ट | পূর্বাভাস রিপোর্ট
+Forgot password? | पासवर्ड भूल गए? | পাসওয়ার্ড ভুলে গেছেন?
+Forgot Password? | पासवर्ड भूल गए? | পাসওয়ার্ড ভুলে গেছেন?
+free item | मुफ़्त आइटम | ফ্রি আইটেম
+Free quantity | मुफ़्त मात्रा | ফ্রি পরিমাণ
+From | से | থেকে
+Full Name * | पूरा नाम * | পুরো নাম *
+Fullscreen | फ़ुलस्क्रीन | ফুলস্ক্রিন
+Function Rooms | फ़ंक्शन रूम | ফাংশন রুম
+Future Booking | भविष्य की बुकिंग | ভবিষ্যতের বুকিং
+Future Booking Adv. Receipt | भविष्य बुकिंग अग्रिम रसीद | ভবিষ্যৎ বুকিংয়ের অগ্রিম রসিদ
+General | सामान्य | সাধারণ
+Give Discount | छूट दें | ছাড় দিন
+Go to payment | भुगतान पर जाएँ | পেমেন্টে যান
+Good Afternoon | शुभ दोपहर | শুভ দুপুর
+Good Evening | शुभ संध्या | শুভ সন্ধ্যা
+Good Morning | सुप्रभात | সুপ্রভাত
+Good Night | शुभ रात्रि | শুভ রাত্রি
+Grand Total | कुल योग | সর্বমোট
+Group menu items by kitchen section (Kitchen, Bar, Beverage…) | मेनू आइटम को किचन सेक्शन (किचन, बार, पेय…) के अनुसार समूह में रखें | মেনু আইটেম রান্নাঘরের বিভাগ (কিচেন, বার, পানীয়…) অনুযায়ী সাজান
+Groups | समूह | গ্রুপ
+Grow. | बढ़ें। | বাড়ুন।
+GST Reports | GST रिपोर्ट | GST রিপোর্ট
+Gst Wise Guest | GST अनुसार मेहमान | GST অনুযায়ী অতিথি
+GSTIN: | GSTIN: | GSTIN:
+Guest | मेहमान | অতিথি
+Guest Details | मेहमान विवरण | অতিথির বিবরণ
+Guest Feedback Report | मेहमान फ़ीडबैक रिपोर्ट | অতিথির মতামত রিপোর্ট
+Guest Name | मेहमान का नाम | অতিথির নাম
+Guest Name + Phone, or a Company name, is required for On Account billing. | ऑन अकाउंट बिलिंग के लिए मेहमान का नाम + फ़ोन, या कंपनी का नाम ज़रूरी है। | অন অ্যাকাউন্ট বিলিংয়ের জন্য অতিথির নাম + ফোন, অথবা কোম্পানির নাম লাগবে।
+Guest Name, Phone Number and a Reason are required for this discount. | इस छूट के लिए मेहमान का नाम, फ़ोन नंबर और कारण ज़रूरी है। | এই ছাড়ের জন্য অতিথির নাম, ফোন নম্বর ও কারণ লাগবে।
+Guest Name: | मेहमान का नाम: | অতিথির নাম:
+Guest Phone Number | मेहमान का फ़ोन नंबर | অতিথির ফোন নম্বর
+Guest Report | मेहमान रिपोर्ट | অতিথি রিপোর্ট
+Guest says paid by UPI | मेहमान कहता है UPI से भुगतान किया | অতিথি বলছেন UPI-তে পেমেন্ট করেছেন
+Guest Special Requests | मेहमान के विशेष अनुरोध | অতিথির বিশেষ অনুরোধ
+Guest wants to pay by | मेहमान इससे भुगतान करना चाहता है: | অতিথি এভাবে পেমেন্ট করতে চান:
+Guest Wise GST Report | मेहमान अनुसार GST रिपोर्ट | অতিথি অনুযায়ী GST রিপোর্ট
+Guest's choice | मेहमान की पसंद | অতিথির পছন্দ
+Guests | मेहमान | অতিথি
+Guests / Pax: | मेहमान / पैक्स: | অতিথি / প্যাক্স:
+Handle rooms, guests & stays | कमरे, मेहमान और ठहराव संभालें | রুম, অতিথি ও থাকা সামলান
+Happy Hour | हैप्पी आवर | হ্যাপি আওয়ার
+Happy Hour is off for this order | इस ऑर्डर के लिए हैप्पी आवर बंद है | এই অর্ডারে হ্যাপি আওয়ার বন্ধ
+Happy Hour Report | हैप्पी आवर रिपोर्ट | হ্যাপি আওয়ার রিপোর্ট
+here | यहाँ | এখানে
+Hi, Check Your Mail | नमस्ते, अपना मेल देखें | হ্যালো, আপনার মেল দেখুন
+Hide | छिपाएँ | লুকান
+Hide details | विवरण छिपाएँ | বিবরণ লুকান
+Hide Duration | अवधि छिपाएँ | সময়কাল লুকান
+HO Advance | HO अग्रिम | HO অগ্রিম
+Home | होम | হোম
+Hotel | होटल | হোটেল
+Hotel Management | होटल प्रबंधन | হোটেল ব্যবস্থাপনা
+Hotel MIS Report | होटल MIS रिपोर्ट | হোটেল MIS রিপোর্ট
+Hotel Special Instruction | होटल विशेष निर्देश | হোটেলের বিশেষ নির্দেশনা
+How alerts reach staff | अलर्ट स्टाफ तक कैसे पहुँचते हैं | অ্যালার্ট কীভাবে স্টাফের কাছে পৌঁছায়
+in about 30 seconds. | लगभग 30 सेकंड में। | প্রায় 30 সেকেন্ডে।
+in cart | कार्ट में | কার্টে
+IN CART | कार्ट में | কার্টে
+In-House Guest | इन-हाउस मेहमान | ইন-হাউস অতিথি
+In-House Guest — Room | इन-हाउस मेहमान — कमरा | ইন-হাউস অতিথি — রুম
+In-House Guest ✓ | इन-हाउस मेहमान ✓ | ইন-হাউস অতিথি ✓
+Inventory | इन्वेंटरी | ইনভেন্টরি
+Inventory Categories | इन्वेंटरी कैटेगरी | ইনভেন্টরি ক্যাটাগরি
+Inventory Report | इन्वेंटरी रिपोर्ट | ইনভেন্টরি রিপোর্ট
+Invoice List | इनवॉइस सूची | ইনভয়েস তালিকা
+is | है | হল
+is a special customer | विशेष ग्राहक है | বিশেষ গ্রাহক
+it | इसे | এটি
+item | आइटम | আইটেম
+Item | आइटम | আইটেম
+ITEM | आइटम | আইটেম
+Item · KOT / BOT No | आइटम · KOT / BOT नं | আইটেম · KOT / BOT নং
+Item · KOT No | आइटम · KOT नं | আইটেম · KOT নং
+Item Discount | आइटम छूट | আইটেমে ছাড়
+Item reorder (low stock) | आइटम री-ऑर्डर (कम स्टॉक) | আইটেম রি-অর্ডার (কম স্টক)
+Item Type Master | आइटम प्रकार मास्टर | আইটেমের ধরন মাস্টার
+items | आइटम | আইটেম
+Items | आइटम | আইটেম
+Items in this combo | इस कॉम्बो के आइटम | এই কম্বোর আইটেম
+Just now | अभी-अभी | এইমাত্র
+Keep me logged in | मुझे लॉग इन रखें | আমাকে লগ ইন রাখুন
+Kept | रखा गया | রাখা হয়েছে
+Kitchen | किचन | রান্নাঘর
+KITCHEN CHEFS | किचन शेफ | রান্নাঘরের শেফ
+Kitchen Copy | किचन कॉपी | রান্নাঘরের কপি
+Kitchen Inventory | किचन इन्वेंटरी | রান্নাঘরের ইনভেন্টরি
+Kitchen Order Ticket | किचन ऑर्डर टिकट | কিচেন অর্ডার টিকিট
+KITCHEN ORDER TICKET | किचन ऑर्डर टिकट | কিচেন অর্ডার টিকিট
+KOT · Kitchen | KOT · किचन | KOT · রান্নাঘর
+KOT / BOT History | KOT / BOT इतिहास | KOT / BOT ইতিহাস
+KOT / BOT numbers could not be fetched. Printed as one kitchen ticket. | KOT / BOT नंबर नहीं मिल सके। एक किचन टिकट के रूप में प्रिंट हुआ। | KOT / BOT নম্বর পাওয়া যায়নি। একটি কিচেন টিকিট হিসেবে প্রিন্ট হয়েছে।
+KOT / BOT numbers could not be fetched. Printed without numbers. | KOT / BOT नंबर नहीं मिल सके। बिना नंबर के प्रिंट हुआ। | KOT / BOT নম্বর পাওয়া যায়নি। নম্বর ছাড়া প্রিন্ট হয়েছে।
+KOT Confirmation | KOT पुष्टि | KOT নিশ্চিতকরণ
+KOT COPY | KOT कॉपी | KOT কপি
+KOT History | KOT इतिहास | KOT ইতিহাস
+KOT No. | KOT नं. | KOT নং
+KOT preview | KOT पूर्वावलोकन | KOT প্রিভিউ
+KOT Register | KOT रजिस्टर | KOT রেজিস্টার
+Last 1 Year | पिछला 1 साल | গত 1 বছর
+Last 15 Days | पिछले 15 दिन | গত 15 দিন
+Last 3 Days | पिछले 3 दिन | গত 3 দিন
+Last 3 Months | पिछले 3 महीने | গত 3 মাস
+Last 30 Days | पिछले 30 दिन | গত 30 দিন
+Last 6 Months | पिछले 6 महीने | গত 6 মাস
+Last 7 Days | पिछले 7 दिन | গত 7 দিন
+Last Name | उपनाम | পদবি
+Last Name* | उपनाम* | পদবি*
+Last run failed: | पिछली बार विफल रहा: | শেষবার ব্যর্থ হয়েছে:
+Last synced: {0} | आख़िरी सिंक: {0} | শেষ সিঙ্ক: {0}
+Leave any field blank to skip email sending entirely — there is no shared fallback mailbox. | ईमेल बिल्कुल न भेजने के लिए कोई भी फ़ील्ड खाली छोड़ें — कोई साझा बैकअप मेलबॉक्स नहीं है। | ইমেল একেবারে না পাঠাতে যেকোনো ঘর ফাঁকা রাখুন — কোনো শেয়ার করা বিকল্প মেলবক্স নেই।
+Leave blank to skip WhatsApp sending entirely — there is no shared fallback number. | WhatsApp बिल्कुल न भेजने के लिए खाली छोड़ें — कोई साझा बैकअप नंबर नहीं है। | WhatsApp একেবারে না পাঠাতে ফাঁকা রাখুন — কোনো শেয়ার করা বিকল্প নম্বর নেই।
+Legal entity name | कानूनी संस्था का नाम | আইনি প্রতিষ্ঠানের নাম
+Less than the bill draws the rest from the balance above; more than the bill deposits the extra as new credit. | बिल से कम देने पर बाकी ऊपर के बैलेंस से कटेगा; ज़्यादा देने पर अतिरिक्त राशि नए क्रेडिट के रूप में जमा होगी। | বিলের চেয়ে কম দিলে বাকিটা উপরের ব্যালেন্স থেকে কাটবে; বেশি দিলে বাড়তি টাকা নতুন ক্রেডিট হিসেবে জমা হবে।
+Linked · {0} | जुड़ा हुआ · {0} | যুক্ত · {0}
+Liquor Billing Register | शराब बिलिंग रजिस्टर | মদের বিলিং রেজিস্টার
+Live Feed | लाइव फ़ीड | লাইভ ফিড
+Live Summary | लाइव सारांश | লাইভ সারাংশ
+loading | लोड हो रहा है | লোড হচ্ছে
+Loading | लोड हो रहा है | লোড হচ্ছে
+Loading notifications… | सूचनाएँ लोड हो रही हैं… | নোটিফিকেশন লোড হচ্ছে…
+Loading staff… | स्टाफ लोड हो रहा है… | স্টাফ লোড হচ্ছে…
+Loading tables… | टेबल लोड हो रही हैं… | টেবিল লোড হচ্ছে…
+Loading... | लोड हो रहा है... | লোড হচ্ছে...
+Loading… | लोड हो रहा है… | লোড হচ্ছে…
+Local Updated | लोकल अपडेट हुआ | লোকাল আপডেট হয়েছে
+Location Master | लोकेशन मास्टर | লোকেশন মাস্টার
+Locked | लॉक | লক করা
+Login Password * | लॉगिन पासवर्ड * | লগইন পাসওয়ার্ড *
+logo | लोगो | লোগো
+Low-stock alerts use each item's reorder level. Kitchen alerts follow new KOTs. Reservation reminders run a configurable number of minutes before the booking time. | कम-स्टॉक अलर्ट हर आइटम के री-ऑर्डर स्तर पर चलते हैं। किचन अलर्ट नए KOT पर आते हैं। रिज़र्वेशन रिमाइंडर बुकिंग समय से तय मिनट पहले आते हैं। | কম-স্টক অ্যালার্ট প্রতিটি আইটেমের রি-অর্ডার স্তর মেনে চলে। কিচেন অ্যালার্ট নতুন KOT-এ আসে। রিজার্ভেশনের রিমাইন্ডার বুকিংয়ের নির্দিষ্ট মিনিট আগে আসে।
+Mail account password | मेल खाते का पासवर्ड | মেল অ্যাকাউন্টের পাসওয়ার্ড
+mailbox folders | मेलबॉक्स फ़ोल्डर | মেলবক্স ফোল্ডার
+Main Modules | मुख्य मॉड्यूल | প্রধান মডিউল
+Make Bill | बिल बनाएँ | বিল তৈরি করুন
+Manage live seating capacity, active bills, and table turnover speed in real time. | बैठने की क्षमता, चालू बिल और टेबल टर्नओवर की गति रियल टाइम में संभालें। | বসার ক্ষমতা, চালু বিল ও টেবিল টার্নওভারের গতি রিয়েল টাইমে সামলান।
+Manage orders, tables & dining | ऑर्डर, टेबल और डाइनिंग संभालें | অর্ডার, টেবিল ও ডাইনিং সামলান
+Manage restaurant staff accounts, department roles, login credentials, and operational assignments | रेस्टोरेंट स्टाफ खाते, विभागीय भूमिकाएँ, लॉगिन विवरण और काम का बँटवारा संभालें | রেস্টুরেন্ট স্টাফের অ্যাকাউন্ট, বিভাগের ভূমিকা, লগইন তথ্য ও কাজের দায়িত্ব সামলান
+Manage. Operate. | प्रबंधन करें। संचालन करें। | পরিচালনা করুন। চালান।
+Management | प्रबंधन | ব্যবস্থাপনা
+Manager | मैनेजर | ম্যানেজার
+Manager Report | मैनेजर रिपोर्ट | ম্যানেজার রিপোর্ট
+Managers | मैनेजर | ম্যানেজাররা
+Mark all as read | सभी को पढ़ा हुआ मार्क करें | সব পড়া হয়েছে চিহ্নিত করুন
+Mark as Cleaned | साफ़ हुआ मार्क करें | পরিষ্কার হয়েছে চিহ্নিত করুন
+Mark as Non-Chargeable | नॉन-चार्जेबल मार्क करें | নন-চার্জেবল চিহ্নিত করুন
+Mark Available | उपलब्ध मार्क करें | উপলব্ধ চিহ্নিত করুন
+Master | मास्टर | মাস্টার
+Masters | मास्टर्स | মাস্টারস
+Members | सदस्य | সদস্য
+MENU | मेनू | মেনু
+Menu Item | मेनू आइटम | মেনু আইটেম
+Menu Items Error | मेनू आइटम त्रुटि | মেনু আইটেমে ত্রুটি
+min | मिनट | মিনিট
+Minimise | छोटा करें | ছোট করুন
+Modified Bills Report | बदले गए बिलों की रिपोर्ट | পরিবর্তিত বিলের রিপোর্ট
+Modified Orders Report | बदले गए ऑर्डरों की रिपोर्ट | পরিবর্তিত অর্ডারের রিপোর্ট
+Module Permissions | मॉड्यूल अनुमतियाँ | মডিউলের অনুমতি
+Months & Years | महीने और साल | মাস ও বছর
+Mute sound | आवाज़ बंद करें | শব্দ বন্ধ করুন
+My Restaurants ( | मेरे रेस्टोरेंट ( | আমার রেস্টুরেন্ট (
+My tables · {0} | मेरी टेबल · {0} | আমার টেবিল · {0}
+Name * | नाम * | নাম *
+Name: | नाम: | নাম:
+NC — Non-Chargeable | NC — नॉन-चार्जेबल | NC — নন-চার্জেবল
+NC Report | NC रिपोर्ट | NC রিপোর্ট
+NC Tagged ✓ — {0} | NC टैग ✓ — {0} | NC ট্যাগ ✓ — {0}
+Need Help? | मदद चाहिए? | সাহায্য দরকার?
+Needs Payment QR and your UPI ID switched on for this property (ask your platform administrator). | इस प्रॉपर्टी के लिए पेमेंट QR और आपकी UPI ID चालू होनी चाहिए (प्लेटफ़ॉर्म एडमिनिस्ट्रेटर से पूछें)। | এই প্রপার্টির জন্য পেমেন্ট QR ও আপনার UPI ID চালু থাকা দরকার (প্ল্যাটফর্ম অ্যাডমিনিস্ট্রেটরকে জিজ্ঞাসা করুন)।
+Net Bill | शुद्ध बिल | নিট বিল
+Net Payable | देय राशि | প্রদেয় টাকা
+Never synced yet | अभी तक कभी सिंक नहीं हुआ | এখনও কখনো সিঙ্ক হয়নি
+New Business Date | नई बिज़नेस तारीख | নতুন ব্যবসার তারিখ
+New online order | नया ऑनलाइन ऑर्डर | নতুন অনলাইন অর্ডার
+New Order | नया ऑर्डर | নতুন অর্ডার
+New order on KDS | KDS पर नया ऑर्डर | KDS-এ নতুন অর্ডার
+New Password | नया पासवर्ड | নতুন পাসওয়ার্ড
+New total: {0} | नया कुल: {0} | নতুন মোট: {0}

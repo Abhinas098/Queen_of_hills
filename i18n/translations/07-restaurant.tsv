@@ -1,0 +1,415 @@
+# Restaurant (part 3).
+# Format: English | हिन्दी | বাংলা
+Linked item | जुड़ा आइटम | যুক্ত আইটেম
+Liquor | शराब | মদ
+Liquor item | शराब आइटम | মদের আইটেম
+Liquor Item | शराब आइटम | মদের আইটেম
+List view | सूची व्यू | তালিকা ভিউ
+LIVE | लाइव | লাইভ
+Live · every running order | लाइव · हर चालू ऑर्डर | লাইভ · প্রতিটি চলমান অর্ডার
+Live orders · {0} cooking · {1} ready | लाइव ऑर्डर · {0} बन रहे · {1} तैयार | লাইভ অর্ডার · {0}টি রান্না হচ্ছে · {1}টি তৈরি
+Live Sale | लाइव बिक्री | লাইভ বিক্রি
+LIVE SYNC | लाइव सिंक | লাইভ সিঙ্ক
+Live Table Order · Active Waiter Assigned | लाइव टेबल ऑर्डर · सक्रिय वेटर नियुक्त | লাইভ টেবিল অর্ডার · সক্রিয় ওয়েটার নির্ধারিত
+Load from Categories | कैटेगरी से लोड करें | ক্যাটাগরি থেকে আনুন
+Load from Existing Menu Categories ( | मौजूदा मेनू कैटेगरी से लोड करें ( | বর্তমান মেনু ক্যাটাগরি থেকে আনুন (
+Load from menu categories | मेनू कैटेगरी से लोड करें | মেনু ক্যাটাগরি থেকে আনুন
+Load More | और लोड करें | আরও আনুন
+Loading checked-in guests… | चेक-इन मेहमान लोड हो रहे हैं… | চেক-ইন অতিথি লোড হচ্ছে…
+Loading menu catalog... | मेनू कैटलॉग लोड हो रहा है... | মেনু ক্যাটালগ লোড হচ্ছে...
+Loading orders… | ऑर्डर लोड हो रहे हैं… | অর্ডার লোড হচ্ছে…
+Loading the bar item links — try again in a moment. | बार आइटम लिंक लोड हो रहे हैं — थोड़ी देर में फिर कोशिश करें। | বার আইটেমের লিংক লোড হচ্ছে — একটু পরে আবার চেষ্টা করুন।
+Loading the tax rate… | टैक्स दर लोड हो रही है… | করের হার লোড হচ্ছে…
+Loading this item’s bar links… | इस आइटम के बार लिंक लोड हो रहे हैं… | এই আইটেমের বার লিংক লোড হচ্ছে…
+Loading today's data… | आज का डेटा लोड हो रहा है… | আজকের ডেটা লোড হচ্ছে…
+Loading waiters… | वेटर लोड हो रहे हैं… | ওয়েটার লোড হচ্ছে…
+Locked for a bar item | बार आइटम के लिए लॉक | বার আইটেমের জন্য লক
+Locked: taken from the bar rate | लॉक: बार दर से लिया गया | লক: বারের দর থেকে নেওয়া
+Login ID | लॉगिन ID | লগইন ID
+Long-press an area to delete it | हटाने के लिए एरिया को देर तक दबाएँ | মুছতে এলাকায় চেপে ধরে রাখুন
+Lookup In-House Hotel Guest | इन-हाउस होटल मेहमान खोजें | ইন-হাউস হোটেল অতিথি খুঁজুন
+LOW STOCK ALERTS | कम स्टॉक अलर्ट | কম স্টকের অ্যালার্ট
+Main category | मुख्य कैटेगरी | প্রধান ক্যাটাগরি
+Main Category | मुख्य कैटेगरी | প্রধান ক্যাটাগরি
+Main Category * | मुख्य कैटेगरी * | প্রধান ক্যাটাগরি *
+Mains | मुख्य व्यंजन | প্রধান পদ
+Manage | प्रबंधित करें | পরিচালনা করুন
+Manage upcoming reservations or add a new one | आगामी रिज़र्वेशन संभालें या नया जोड़ें | আসন্ন রিজার্ভেশন সামলান বা নতুন যোগ করুন
+Manual item-wise split | आइटम के हिसाब से मैनुअल बँटवारा | আইটেম অনুযায়ী নিজে ভাগ
+Mar | मार्च | মার্চ
+March | मार्च | মার্চ
+Mark {0} | {0} मार्क करें | {0} চিহ্নিত করুন
+Mark All Ready ( | सभी तैयार मार्क करें ( | সব তৈরি চিহ্নিত করুন (
+Mark all ready? | सभी को तैयार मार्क करें? | সব তৈরি চিহ্নিত করবেন?
+Mark as Paid | भुगतान हुआ मार्क करें | পেমেন্ট হয়েছে চিহ্নিত করুন
+Mark Dish Ready | डिश तैयार मार्क करें | পদ তৈরি চিহ্নিত করুন
+Mark every bill as paid to complete the order. | ऑर्डर पूरा करने के लिए हर बिल को भुगतान हुआ मार्क करें। | অর্ডার সম্পূর্ণ করতে প্রতিটি বিল পেমেন্ট হয়েছে চিহ্নিত করুন।
+Mark in stock | स्टॉक में मार्क करें | স্টকে আছে চিহ্নিত করুন
+Mark out | खत्म मार्क करें | শেষ চিহ্নিত করুন
+Mark ready | तैयार मार्क करें | তৈরি চিহ্নিত করুন
+Mark Ready | तैयार मार्क करें | তৈরি চিহ্নিত করুন
+Mark served | परोसा गया मार्क करें | পরিবেশিত চিহ্নিত করুন
+Mark this bill as an event sale | इस बिल को इवेंट बिक्री मार्क करें | এই বিলকে ইভেন্ট বিক্রি চিহ্নিত করুন
+MASTER POS FEED | मास्टर POS फ़ीड | মাস্টার POS ফিড
+Menu | मेनू | মেনু
+Menu Item SKU / Code | मेनू आइटम SKU / कोड | মেনু আইটেম SKU / কোড
+Menu Items | मेनू आइटम | মেনু আইটেম
+Menu Items Catalog | मेनू आइटम कैटलॉग | মেনু আইটেম ক্যাটালগ
+Menu Placement | मेनू में स्थान | মেনুতে অবস্থান
+Menu Selling Price: ₹{0} | मेनू बिक्री मूल्य: ₹{0} | মেনুর বিক্রয়মূল্য: ₹{0}
+Merge {0} | {0} मर्ज करें | {0} একসঙ্গে করুন
+Merge {0} Tables | {0} टेबल मर्ज करें | {0}টি টেবিল একসঙ্গে করুন
+Merge Bill | बिल मर्ज करें | বিল একসঙ্গে করুন
+MERGE BILL / TABLES | बिल / टेबल मर्ज करें | বিল / টেবিল একসঙ্গে করুন
+Merge Table | टेबल मर्ज करें | টেবিল একসঙ্গে করুন
+Merge with Table | टेबल के साथ मर्ज करें | টেবিলের সঙ্গে একসঙ্গে করুন
+Merging… | मर्ज हो रहा है… | একসঙ্গে করা হচ্ছে…
+Method | तरीका | পদ্ধতি
+Min Required: | न्यूनतम ज़रूरी: | ন্যূনতম দরকার:
+Mon | सोम | সোম
+Monday | सोमवार | সোমবার
+Monthly Average | मासिक औसत | মাসিক গড়
+Monthly average · orders per hour | मासिक औसत · प्रति घंटा ऑर्डर | মাসিক গড় · ঘণ্টাপ্রতি অর্ডার
+More | और | আরও
+More {0} | और {0} | আরও {0}
+more items (Click for details) | और आइटम (विवरण के लिए क्लिक करें) | আরও আইটেম (বিবরণের জন্য ক্লিক করুন)
+Move | ले जाएँ | সরান
+Move {0} to another table | {0} को दूसरी टेबल पर ले जाएँ | {0} অন্য টেবিলে সরান
+Move specific orders to another table | कुछ ऑर्डर दूसरी टेबल पर ले जाएँ | নির্দিষ্ট অর্ডার অন্য টেবিলে সরান
+MTD {0} | महीने में अब तक {0} | মাসে এ পর্যন্ত {0}
+Multi-guest settlement | कई मेहमानों का भुगतान | একাধিক অতিথির পেমেন্ট
+Must pick | चुनना ज़रूरी | বাছতেই হবে
+My tables ({0}) | मेरी टेबल ({0}) | আমার টেবিল ({0})
+Namaste, welcome back. | नमस्ते, फिर से स्वागत है। | নমস্কার, আবার স্বাগতম।
+Name | नाम | নাম
+Name A–Z | नाम A–Z | নাম A–Z
+Name and phone are required | नाम और फ़ोन ज़रूरी हैं | নাম ও ফোন দরকার
+Name, Category, Sub Category, Price and Prep Time are required | नाम, कैटेगरी, सब-कैटेगरी, कीमत और तैयारी का समय ज़रूरी हैं | নাম, ক্যাটাগরি, সাব-ক্যাটাগরি, দাম ও প্রস্তুতির সময় দরকার
+Name, e.g. Spice level | नाम, जैसे तीखापन | নাম, যেমন ঝালের মাত্রা
+Name, item filter and photo | नाम, आइटम फ़िल्टर और फ़ोटो | নাম, আইটেম ফিল্টার ও ছবি
+Named pricing tiers (e.g. Student, Staff). Set the actual price per category on each menu item. | नाम वाले मूल्य स्तर (जैसे छात्र, स्टाफ)। असली कीमत हर मेनू आइटम पर कैटेगरी के हिसाब से सेट करें। | নামযুক্ত দামের স্তর (যেমন ছাত্র, স্টাফ)। প্রতিটি মেনু আইটেমে ক্যাটাগরি অনুযায়ী আসল দাম দিন।
+Named pricing tiers items can offer, e.g. "Student" | आइटम के लिए नाम वाले मूल्य स्तर, जैसे "Student" | আইটেমের জন্য নামযুক্ত দামের স্তর, যেমন "Student"
+NC ({0}) | NC ({0}) | NC ({0})
+NC Orders | NC ऑर्डर | NC অর্ডার
+NC Orders ( | NC ऑर्डर ( | NC অর্ডার (
+NC Reason: | NC कारण: | NC কারণ:
+NC Reason: {0} | NC कारण: {0} | NC কারণ: {0}
+NC tag removed | NC टैग हटाया गया | NC ট্যাগ সরানো হয়েছে
+NC Tagged ✓{0} (tap to clear) | NC टैग ✓{0} (हटाने के लिए टैप करें) | NC ট্যাগ ✓{0} (সরাতে ট্যাপ করুন)
+Needs cleaning | सफ़ाई चाहिए | পরিষ্কার দরকার
+Net qty | शुद्ध मात्रा | নিট পরিমাণ
+Net Qty (per portion) | शुद्ध मात्रा (प्रति हिस्सा) | নিট পরিমাণ (প্রতি অংশ)
+Net Sales (₹) | शुद्ध बिक्री (₹) | নিট বিক্রি (₹)
+New bar item (name follows the menu item) | नया बार आइटम (नाम मेनू आइटम जैसा) | নতুন বার আইটেম (নাম মেনু আইটেমের মতো)
+New Combo | नया कॉम्बो | নতুন কম্বো
+New item | नया आइटम | নতুন আইটেম
+New Item | नया आइटम | নতুন আইটেম
+New orders appear here as soon as they are sent to the kitchen. | नए ऑर्डर किचन भेजते ही यहाँ दिखते हैं। | নতুন অর্ডার রান্নাঘরে পাঠানোমাত্র এখানে দেখায়।
+New rate | नई दर | নতুন দর
+New Rate | नई दर | নতুন দর
+New rate — {0} | नई दर — {0} | নতুন দর — {0}
+New Rate % | नई दर % | নতুন দর %
+New rate added, effective {0} | नई दर जोड़ी गई, {0} से लागू | নতুন দর যোগ হয়েছে, {0} থেকে কার্যকর
+New rate for " | नई दर " | নতুন দর "
+New Reservation | नया रिज़र्वेशन | নতুন রিজার্ভেশন
+New room order | नया रूम ऑर्डर | নতুন রুম অর্ডার
+New Table | नई टेबल | নতুন টেবিল
+Next | आगे | পরবর্তী
+Next suggested table is {0} / {1} | अगली सुझाई गई टेबल {0} / {1} है | পরের প্রস্তাবিত টেবিল {0} / {1}
+Next: Select Table | आगे: टेबल चुनें | পরবর্তী: টেবিল বাছুন
+No | नहीं | না
+No {0} items | कोई {0} आइटम नहीं | কোনো {0} আইটেম নেই
+No Active Bill | कोई चालू बिल नहीं | কোনো চালু বিল নেই
+No active KOT to split. | बाँटने के लिए कोई सक्रिय KOT नहीं। | ভাগ করার মতো কোনো সক্রিয় KOT নেই।
+No active KOTs found for this table. | इस टेबल के लिए कोई सक्रिय KOT नहीं मिला। | এই টেবিলের জন্য কোনো সক্রিয় KOT পাওয়া যায়নি।
+No active KOTs found on this table. | इस टेबल पर कोई सक्रिय KOT नहीं मिला। | এই টেবিলে কোনো সক্রিয় KOT পাওয়া যায়নি।
+No active order to cancel this item from | इस आइटम को रद्द करने के लिए कोई सक्रिय ऑर्डर नहीं | এই আইটেম বাতিলের জন্য কোনো সক্রিয় অর্ডার নেই
+No active order to transfer this item from | इस आइटम को ट्रांसफ़र करने के लिए कोई सक्रिय ऑर्डर नहीं | এই আইটেম সরানোর জন্য কোনো সক্রিয় অর্ডার নেই
+No alternate rates — item always bills at the price above. | कोई वैकल्पिक दर नहीं — आइटम हमेशा ऊपर की कीमत पर बिल होता है। | কোনো বিকল্প দর নেই — আইটেম সবসময় উপরের দামে বিল হয়।
+No Cancelled Bills | कोई रद्द बिल नहीं | কোনো বাতিল বিল নেই
+No Cancelled Orders | कोई रद्द ऑर्डर नहीं | কোনো বাতিল অর্ডার নেই
+No categories | कोई कैटेगरी नहीं | কোনো ক্যাটাগরি নেই
+No category sales data | कैटेगरी बिक्री का कोई डेटा नहीं | ক্যাটাগরি বিক্রির কোনো ডেটা নেই
+No channel orders in period | इस अवधि में कोई चैनल ऑर्डर नहीं | এই সময়ে কোনো চ্যানেল অর্ডার নেই
+No checked-in guests found. | कोई चेक-इन मेहमान नहीं मिला। | কোনো চেক-ইন অতিথি পাওয়া যায়নি।
+No combo matches this search. | इस खोज से कोई कॉम्बो मेल नहीं खाता। | এই খোঁজে কোনো কম্বো মেলেনি।
+No combos yet | अभी कोई कॉम्बो नहीं | এখনও কোনো কম্বো নেই
+No completed orders today yet. | आज अभी तक कोई ऑर्डर पूरा नहीं हुआ। | আজ এখনও কোনো অর্ডার সম্পূর্ণ হয়নি।
+No counter is connected yet. Until then the phone print screen opens. | अभी कोई काउंटर जुड़ा नहीं है। तब तक फ़ोन की प्रिंट स्क्रीन खुलेगी। | এখনও কোনো কাউন্টার যুক্ত নেই। ততক্ষণ ফোনের প্রিন্ট স্ক্রিন খুলবে।
+No dishes found | कोई डिश नहीं मिली | কোনো পদ পাওয়া যায়নি
+No dishes were removed or voided from running tables | चालू टेबलों से कोई डिश हटाई या रद्द नहीं की गई | চলমান টেবিল থেকে কোনো পদ সরানো বা বাতিল হয়নি
+No Individual Cancelled Items | कोई अलग रद्द आइटम नहीं | কোনো আলাদা বাতিল আইটেম নেই
+No ingredients added yet. Click "+ Add Ingredient" below to define recipe portions. | अभी कोई सामग्री नहीं जोड़ी गई। रेसिपी के हिस्से तय करने के लिए नीचे "+ सामग्री जोड़ें" पर क्लिक करें। | এখনও কোনো উপকরণ যোগ হয়নি। রেসিপির অংশ ঠিক করতে নিচে "+ উপকরণ যোগ করুন" ক্লিক করুন।
+No ingredients yet — add the first row below. | अभी कोई सामग्री नहीं — नीचे पहली पंक्ति जोड़ें। | এখনও কোনো উপকরণ নেই — নিচে প্রথম লাইন যোগ করুন।
+No items | कोई आइटम नहीं | কোনো আইটেম নেই
+No items added | कोई आइटम नहीं जोड़ा | কোনো আইটেম যোগ হয়নি
+No items added yet | अभी कोई आइटम नहीं जोड़ा | এখনও কোনো আইটেম যোগ হয়নি
+No items in this section | इस सेक्शन में कोई आइटम नहीं | এই বিভাগে কোনো আইটেম নেই
+No items on {0} — assign an item or reduce the number of bills. | {0} पर कोई आइटम नहीं — आइटम डालें या बिलों की संख्या घटाएँ। | {0}-এ কোনো আইটেম নেই — আইটেম দিন বা বিলের সংখ্যা কমান।
+No items on this KOT yet. | इस KOT पर अभी कोई आइटम नहीं। | এই KOT-এ এখনও কোনো আইটেম নেই।
+No items yet. Choose "Bill {0}" for an item above. | अभी कोई आइटम नहीं। ऊपर किसी आइटम के लिए "बिल {0}" चुनें। | এখনও কোনো আইটেম নেই। উপরে কোনো আইটেমের জন্য "বিল {0}" বাছুন।
+No KOTs here yet. | यहाँ अभी कोई KOT नहीं। | এখানে এখনও কোনো KOT নেই।
+No Liquor Items in Stock Item Master yet — tag one there to link a rate tier to real stock. | स्टॉक आइटम मास्टर में अभी कोई शराब आइटम नहीं — दर स्तर को असली स्टॉक से जोड़ने के लिए वहाँ एक टैग करें। | স্টক আইটেম মাস্টারে এখনও কোনো মদের আইটেম নেই — দরের স্তর আসল স্টকে যুক্ত করতে সেখানে একটি ট্যাগ করুন।
+No matching items. | कोई मिलता आइटम नहीं। | মিলে যাওয়া কোনো আইটেম নেই।
+No menu categories yet. | अभी कोई मेनू कैटेगरी नहीं। | এখনও কোনো মেনু ক্যাটাগরি নেই।
+No menu items found | कोई मेनू आइटम नहीं मिला | কোনো মেনু আইটেম পাওয়া যায়নি
+No Non-Chargeable (NC) Orders | कोई नॉन-चार्जेबल (NC) ऑर्डर नहीं | কোনো নন-চার্জেবল (NC) অর্ডার নেই
+No order activity in the last 30 days. | पिछले 30 दिनों में कोई ऑर्डर गतिविधि नहीं। | গত 30 দিনে কোনো অর্ডার হয়নি।
+No orders billed today yet. | आज अभी तक कोई ऑर्डर बिल नहीं हुआ। | আজ এখনও কোনো অর্ডার বিল হয়নি।
+No orders found | कोई ऑर्डर नहीं मिला | কোনো অর্ডার পাওয়া যায়নি
+No orders were settled as Non-Chargeable for this period | इस अवधि में कोई ऑर्डर नॉन-चार्जेबल सेटल नहीं हुआ | এই সময়ে কোনো অর্ডার নন-চার্জেবল হিসেবে সেটল হয়নি
+No orders yet | अभी कोई ऑर्डर नहीं | এখনও কোনো অর্ডার নেই
+No other occupied tables available to merge right now. | अभी मर्ज करने के लिए कोई दूसरी भरी टेबल नहीं है। | এখন একসঙ্গে করার মতো অন্য কোনো ভরা টেবিল নেই।
+No other tables available to transfer to. | ट्रांसफ़र के लिए कोई दूसरी टेबल उपलब्ध नहीं। | সরানোর মতো অন্য কোনো টেবিল নেই।
+No overdue dining tables | कोई देर वाली डाइनिंग टेबल नहीं | কোনো দেরি হওয়া ডাইনিং টেবিল নেই
+No pending room-service orders. | कोई बाकी रूम-सर्विस ऑर्डर नहीं। | কোনো বাকি রুম-সার্ভিস অর্ডার নেই।
+No pending table reservations | कोई बाकी टेबल रिज़र्वेशन नहीं | কোনো বাকি টেবিল রিজার্ভেশন নেই
+No pending take-away orders. Sent KOTs waiting for payment appear here. | कोई बाकी टेक-अवे ऑर्डर नहीं। भुगतान का इंतज़ार कर रहे भेजे गए KOT यहाँ दिखते हैं। | কোনো বাকি টেক-অ্যাওয়ে অর্ডার নেই। পেমেন্টের অপেক্ষায় থাকা পাঠানো KOT এখানে দেখায়।
+No photo | कोई फ़ोटो नहीं | ছবি নেই
+No Photo | कोई फ़ोटो नहीं | ছবি নেই
+No printers yet. Add them in the Print Agent app on the counter. | अभी कोई प्रिंटर नहीं। काउंटर पर प्रिंट एजेंट ऐप में जोड़ें। | এখনও কোনো প্রিন্টার নেই। কাউন্টারের প্রিন্ট এজেন্ট অ্যাপে যোগ করুন।
+No rate categories yet — add one below (e.g. "Student", "Staff"). | अभी कोई दर कैटेगरी नहीं — नीचे जोड़ें (जैसे "Student", "Staff")। | এখনও কোনো দরের ক্যাটাগরি নেই — নিচে যোগ করুন (যেমন "Student", "Staff")।
+No rate categories yet — add one in the Rate Categories tab first. | अभी कोई दर कैटेगरी नहीं — पहले दर कैटेगरी टैब में जोड़ें। | এখনও কোনো দরের ক্যাটাগরি নেই — আগে দরের ক্যাটাগরি ট্যাবে যোগ করুন।
+No rate categories yet — add one via the "Rate Categories" button above. | अभी कोई दर कैटेगरी नहीं — ऊपर "दर कैटेगरी" बटन से जोड़ें। | এখনও কোনো দরের ক্যাটাগরি নেই — উপরের "দরের ক্যাটাগরি" বোতাম দিয়ে যোগ করুন।
+No rate set yet. | अभी कोई दर सेट नहीं। | এখনও কোনো দর দেওয়া হয়নি।
+No record found for this GSTIN | इस GSTIN का कोई रिकॉर्ड नहीं मिला | এই GSTIN-এর কোনো রেকর্ড পাওয়া যায়নি
+No sales | कोई बिक्री नहीं | কোনো বিক্রি নেই
+No sales data for today yet. | आज का अभी कोई बिक्री डेटा नहीं। | আজকের কোনো বিক্রির ডেটা এখনও নেই।
+No saved bar areas yet. Type a new bar area above. | अभी कोई सहेजा बार एरिया नहीं। ऊपर नया बार एरिया लिखें। | এখনও কোনো সংরক্ষিত বার এলাকা নেই। উপরে নতুন বার এলাকা লিখুন।
+No saved dining areas yet. Type a new area above. | अभी कोई सहेजा डाइनिंग एरिया नहीं। ऊपर नया एरिया लिखें। | এখনও কোনো সংরক্ষিত ডাইনিং এলাকা নেই। উপরে নতুন এলাকা লিখুন।
+No sections yet | अभी कोई सेक्शन नहीं | এখনও কোনো বিভাগ নেই
+No ServeOps server answered at {0} | {0} पर किसी ServeOps सर्वर ने जवाब नहीं दिया | {0}-এ কোনো ServeOps সার্ভার সাড়া দেয়নি
+No settled payments in period | इस अवधि में कोई सेटल भुगतान नहीं | এই সময়ে কোনো সেটল পেমেন্ট নেই
+No staff member has the Waiter role yet. | अभी किसी स्टाफ के पास वेटर भूमिका नहीं है। | এখনও কোনো স্টাফের ওয়েটার ভূমিকা নেই।
+No station | कोई स्टेशन नहीं | কোনো স্টেশন নেই
+No stock deduction | स्टॉक में कोई कटौती नहीं | স্টক থেকে কাটা হবে না
+No Stock Groups available — every group is already routed to another station. | कोई स्टॉक समूह उपलब्ध नहीं — हर समूह पहले से दूसरे स्टेशन पर है। | কোনো স্টক গ্রুপ নেই — প্রতিটি গ্রুপ আগে থেকেই অন্য স্টেশনে যায়।
+No stock groups yet | अभी कोई स्टॉक समूह नहीं | এখনও কোনো স্টক গ্রুপ নেই
+No stock groups yet — add one below (e.g. "Beverage", "Bar"), or load from your existing menu categories above. | अभी कोई स्टॉक समूह नहीं — नीचे जोड़ें (जैसे "Beverage", "Bar"), या ऊपर अपनी मौजूदा मेनू कैटेगरी से लोड करें। | এখনও কোনো স্টক গ্রুপ নেই — নিচে যোগ করুন (যেমন "Beverage", "Bar"), অথবা উপরে বর্তমান মেনু ক্যাটাগরি থেকে আনুন।
+No stock groups yet — create them from the Stock Groups button (tag icon) on the Menu screen. | अभी कोई स्टॉक समूह नहीं — मेनू स्क्रीन पर स्टॉक समूह बटन (टैग आइकन) से बनाएँ। | এখনও কোনো স্টক গ্রুপ নেই — মেনু স্ক্রিনের স্টক গ্রুপ বোতাম (ট্যাগ আইকন) দিয়ে তৈরি করুন।
+No stock groups yet. | अभी कोई स्टॉक समूह नहीं। | এখনও কোনো স্টক গ্রুপ নেই।
+No tables are assigned to you yet, so all tables are shown. | आपको अभी कोई टेबल नहीं दी गई, इसलिए सभी टेबल दिख रही हैं। | আপনাকে এখনও কোনো টেবিল দেওয়া হয়নি, তাই সব টেবিল দেখানো হচ্ছে।
+No tables in this area | इस एरिया में कोई टेबल नहीं | এই এলাকায় কোনো টেবিল নেই
+No Tax | कोई टैक्स नहीं | কোনো কর নেই
+No tickets found in this view | इस व्यू में कोई टिकट नहीं मिला | এই ভিউতে কোনো টিকিট পাওয়া যায়নি
+No tickets in this view | इस व्यू में कोई टिकट नहीं | এই ভিউতে কোনো টিকিট নেই
+No Upcoming Reservations | कोई आगामी रिज़र्वेशन नहीं | কোনো আসন্ন রিজার্ভেশন নেই
+No Upcoming Reservations — all reserved slots are currently clear. | कोई आगामी रिज़र्वेशन नहीं — सभी रिज़र्व स्लॉट अभी खाली हैं। | কোনো আসন্ন রিজার্ভেশন নেই — সব রিজার্ভ স্লট এখন খালি।
+Non Veg ( | नॉन-वेज ( | আমিষ (
+Non-Veg | नॉन-वेज | আমিষ
+Non-Vegetarian | मांसाहारी | আমিষ
+Normal | सामान्य | সাধারণ
+Not assigned — use manual HSN | नियुक्त नहीं — मैनुअल HSN इस्तेमाल करें | দেওয়া হয়নি — নিজের HSN ব্যবহার করুন
+Not assigned — use manual HSN above | नियुक्त नहीं — ऊपर का मैनुअल HSN इस्तेमाल करें | দেওয়া হয়নি — উপরের নিজের HSN ব্যবহার করুন
+Not used on any item yet | अभी किसी आइटम पर इस्तेमाल नहीं | এখনও কোনো আইটেমে ব্যবহার হয়নি
+Notes | नोट | নোট
+Notes / special request | नोट / विशेष अनुरोध | নোট / বিশেষ অনুরোধ
+Nothing in this range. | इस सीमा में कुछ नहीं। | এই পরিসরে কিছু নেই।
+Nothing set to print here | यहाँ प्रिंट के लिए कुछ सेट नहीं | এখানে প্রিন্টের জন্য কিছু ঠিক করা নেই
+Nothing to print on these KOTs. | इन KOT पर प्रिंट करने को कुछ नहीं। | এই KOT-গুলিতে প্রিন্ট করার মতো কিছু নেই।
+Nothing to print on this KOT. | इस KOT पर प्रिंट करने को कुछ नहीं। | এই KOT-এ প্রিন্ট করার মতো কিছু নেই।
+Notifications are off | सूचनाएँ बंद हैं | নোটিফিকেশন বন্ধ
+Nov | नवंबर | নভেম্বর
+November | नवंबर | নভেম্বর
+Number of guests | मेहमानों की संख्या | অতিথির সংখ্যা
+Number of Guests | मेहमानों की संख्या | অতিথির সংখ্যা
+Occupancy: | ऑक्यूपेंसी: | অকুপেন্সি:
+OCCUPIED TABLES — add to the running order | भरी टेबल — चालू ऑर्डर में जोड़ें | ভরা টেবিল — চলমান অর্ডারে যোগ করুন
+OCCUPIED TABLES (ACTIVE BILLS) | भरी टेबल (चालू बिल) | ভরা টেবিল (চালু বিল)
+OCCUPIED TABLES (MERGE) | भरी टेबल (मर्ज) | ভরা টেবিল (একসঙ্গে করা)
+Oct | अक्टूबर | অক্টোবর
+October | अक्टूबर | অক্টোবর
+Offers by time, day and channel | समय, दिन और चैनल के अनुसार ऑफ़र | সময়, দিন ও চ্যানেল অনুযায়ী অফার
+Offline | ऑफ़लाइन | অফলাইন
+Old bills keep their own date's rate | पुराने बिलों में उनकी तारीख की दर रहती है | পুরোনো বিলে সেই তারিখের দরই থাকে
+ON ACCOUNT | ऑन अकाउंट | অন অ্যাকাউন্ট
+On Account needs the guest name and phone, or a Company Bill. | ऑन अकाउंट के लिए मेहमान का नाम और फ़ोन, या कंपनी बिल चाहिए। | অন অ্যাকাউন্টের জন্য অতিথির নাম ও ফোন, অথবা কোম্পানি বিল লাগবে।
+On because Bar Item is on — turn Bar Item off to change this | बार आइटम चालू होने से चालू — इसे बदलने के लिए बार आइटम बंद करें | বার আইটেম চালু তাই চালু — বদলাতে বার আইটেম বন্ধ করুন
+On for every Bar Item — turn Bar Item off to change it | हर बार आइटम के लिए चालू — बदलने के लिए बार आइटम बंद करें | প্রতিটি বার আইটেমে চালু — বদলাতে বার আইটেম বন্ধ করুন
+On save, {0} item(s) will have no station. | सहेजने पर {0} आइटम का कोई स्टेशन नहीं रहेगा। | সংরক্ষণ করলে {0}টি আইটেমের কোনো স্টেশন থাকবে না।
+On save, {0} item(s) will move to this station. | सहेजने पर {0} आइटम इस स्टेशन पर आ जाएँगे। | সংরক্ষণ করলে {0}টি আইটেম এই স্টেশনে আসবে।
+One card per table order with item-level tracking and real-time kitchen timers. | हर टेबल ऑर्डर के लिए एक कार्ड, आइटम स्तर की ट्रैकिंग और रियल-टाइम किचन टाइमर के साथ। | প্রতিটি টেবিল অর্ডারের জন্য একটি কার্ড, আইটেম স্তরের ট্র্যাকিং ও রিয়েল-টাইম কিচেন টাইমারসহ।
+One sale takes | एक बिक्री में लगता है | এক বিক্রিতে লাগে
+One sale takes ({0}) | एक बिक्री में लगता है ({0}) | এক বিক্রিতে লাগে ({0})
+One tax for the whole combo | पूरे कॉम्बो पर एक टैक्स | পুরো কম্বোতে একটি কর
+Online | ऑनलाइन | অনলাইন
+Only 1 item, so it cannot be split item-wise. Use By People to share the amount. | केवल 1 आइटम है, इसलिए आइटम के हिसाब से नहीं बँट सकता। राशि बाँटने के लिए लोगों के अनुसार इस्तेमाल करें। | শুধু 1টি আইটেম, তাই আইটেম অনুযায়ী ভাগ করা যাবে না। টাকা ভাগ করতে লোক অনুযায়ী ব্যবহার করুন।
+Only change this when Softynex support asks you to. The phone saves the address and uses | इसे तभी बदलें जब Softynex सपोर्ट कहे। फ़ोन पता सहेजता है और इस्तेमाल करता है | Softynex সাপোর্ট বললে তবেই এটি বদলান। ফোন ঠিকানাটি সংরক্ষণ করে এবং ব্যবহার করে
+Open | खोलें | খুলুন
+Open in POS | POS में खोलें | POS-এ খুলুন
+Open my floor | मेरा फ़्लोर खोलें | আমার ফ্লোর খুলুন
+Open Order | ऑर्डर खोलें | অর্ডার খুলুন
+Open POS | POS खोलें | POS খুলুন
+Operations | संचालन | পরিচালনা
+Optional — defaults to 1 | वैकल्पिक — डिफ़ॉल्ट 1 | ঐচ্ছিক — ডিফল্ট 1
+Optional — for bill & records | वैकल्पिक — बिल और रिकॉर्ड के लिए | ঐচ্ছিক — বিল ও রেকর্ডের জন্য
+Optional notes | वैकल्पिक नोट | ঐচ্ছিক নোট
+Order | ऑर्डर | অর্ডার
+ORDER ALERTS ON THIS PHONE | इस फ़ोन पर ऑर्डर अलर्ट | এই ফোনে অর্ডারের অ্যালার্ট
+Order cancelled | ऑर्डर रद्द हुआ | অর্ডার বাতিল হয়েছে
+Order closed as Non-Chargeable | ऑर्डर नॉन-चार्जेबल के रूप में बंद हुआ | অর্ডার নন-চার্জেবল হিসেবে বন্ধ হয়েছে
+Order confirmed | ऑर्डर पक्का हुआ | অর্ডার নিশ্চিত হয়েছে
+Order Controls | ऑर्डर नियंत्रण | অর্ডার নিয়ন্ত্রণ
+Order details | ऑर्डर विवरण | অর্ডারের বিবরণ
+Order Elapsed Time: | ऑर्डर का बीता समय: | অর্ডারের পার হওয়া সময়:
+Order Management | ऑर्डर प्रबंधन | অর্ডার ব্যবস্থাপনা
+Order No | ऑर्डर नं | অর্ডার নং
+Order not found | ऑर्डर नहीं मिला | অর্ডার পাওয়া যায়নি
+Order note (KOT + bill) | ऑर्डर नोट (KOT + बिल) | অর্ডারের নোট (KOT + বিল)
+Order saved, but the kitchen was NOT notified: {0} | ऑर्डर सहेजा गया, पर किचन को सूचना नहीं गई: {0} | অর্ডার সংরক্ষিত, কিন্তু রান্নাঘরকে জানানো যায়নি: {0}
+Order status | ऑर्डर स्थिति | অর্ডারের অবস্থা
+Order type | ऑर्डर प्रकार | অর্ডারের ধরন
+Ordered Items (KOT Details) | ऑर्डर किए आइटम (KOT विवरण) | অর্ডার করা আইটেম (KOT বিবরণ)
+Orders | ऑर्डर | অর্ডার
+orders → | ऑर्डर → | অর্ডার →
+Orders and calls from guests | मेहमानों के ऑर्डर और बुलावे | অতিথিদের অর্ডার ও ডাক
+Orders by Hour | घंटे के अनुसार ऑर्डर | ঘণ্টা অনুযায়ী অর্ডার
+Orders received | मिले ऑर्डर | পাওয়া অর্ডার
+Orders Today | आज के ऑर्डर | আজকের অর্ডার
+Orders will appear here as they come in. | ऑर्डर आते ही यहाँ दिखेंगे। | অর্ডার এলেই এখানে দেখাবে।
+orders) | ऑर्डर) | অর্ডার)
+Other | अन्य | অন্যান্য
+OTHER TABLES | अन्य टेबल | অন্য টেবিল
+Out | खत्म | শেষ
+OUT | खत्म | শেষ
+Out of stock | स्टॉक खत्म | স্টক শেষ
+Out of Stock | स्टॉक खत्म | স্টক শেষ
+OUT OF STOCK | स्टॉक खत्म | স্টক শেষ
+Over-allocated by | इतना ज़्यादा बँटा: | এত বেশি ভাগ হয়েছে:
+Over-allocated by {0} — reduce bill amounts before printing. | {0} ज़्यादा बँटा — प्रिंट से पहले बिल राशि घटाएँ। | {0} বেশি ভাগ হয়েছে — প্রিন্টের আগে বিলের টাকা কমান।
+Page | पेज | পেজ
+Pax is required | पैक्स ज़रूरी है | প্যাক্স দরকার
+Pay {0} with two or more methods | {0} का भुगतान दो या ज़्यादा तरीकों से करें | {0} দুই বা তার বেশি পদ্ধতিতে পেমেন্ট করুন
+Pay later | बाद में भुगतान | পরে পেমেন্ট
+Payment App | पेमेंट ऐप | পেমেন্ট অ্যাপ
+Payment Breakdown | भुगतान का विवरण | পেমেন্টের বিভাজন
+Payment collected • Bill {0} | भुगतान मिला • बिल {0} | পেমেন্ট নেওয়া হয়েছে • বিল {0}
+Payment declined on terminal | टर्मिनल पर भुगतान अस्वीकार हुआ | টার্মিনালে পেমেন্ট প্রত্যাখ্যাত
+PAYMENT MODE SPLIT | भुगतान तरीकों का बँटवारा | পেমেন্ট পদ্ধতির ভাগ
+Payment Pending | भुगतान बाकी | পেমেন্ট বাকি
+Payments | भुगतान | পেমেন্ট
+PDF summary | PDF सारांश | PDF সারাংশ
+Peak (>75%) | पीक (>75%) | পিক (>75%)
+PEAK HEATMAP | पीक हीटमैप | পিক হিটম্যাপ
+PEAK HEATMAP (MONTHLY AVERAGE) | पीक हीटमैप (मासिक औसत) | পিক হিটম্যাপ (মাসিক গড়)
+Peak hour | व्यस्त घंटा | ব্যস্ততম ঘণ্টা
+Peak Hour | व्यस्त घंटा | ব্যস্ততম ঘণ্টা
+Peak hour orders | व्यस्त घंटे के ऑर्डर | ব্যস্ততম ঘণ্টার অর্ডার
+Pending | बाकी | বাকি
+Pending orders (KOT sent, not billed) | बाकी ऑर्डर (KOT भेजा, बिल नहीं बना) | বাকি অর্ডার (KOT পাঠানো, বিল হয়নি)
+Pending Take Away | बाकी टेक अवे | বাকি টেক অ্যাওয়ে
+per 1 | प्रति 1 | প্রতি 1
+Per completed order | प्रति पूरा ऑर्डर | প্রতি সম্পূর্ণ অর্ডার
+Permissions updated | अनुमतियाँ अपडेट हुईं | অনুমতি আপডেট হয়েছে
+Personal Info | व्यक्तिगत जानकारी | ব্যক্তিগত তথ্য
+Phone | फ़ोन | ফোন
+Phone (with country code) | फ़ोन (देश कोड सहित) | ফোন (দেশের কোডসহ)
+Phone number is required | फ़ोन नंबर ज़रूरी है | ফোন নম্বর দরকার
+Photo | फ़ोटो | ছবি
+Pick the company from Company Master (new names are blocked for this property). | कंपनी मास्टर से कंपनी चुनें (इस प्रॉपर्टी के लिए नए नाम बंद हैं)। | কোম্পানি মাস্টার থেকে কোম্পানি বাছুন (এই প্রপার্টিতে নতুন নাম বন্ধ)।
+Pick the effective-from date. | लागू होने की तारीख चुनें। | কার্যকর হওয়ার তারিখ বাছুন।
+PINE LABS TERMINAL | PINE LABS टर्मिनल | PINE LABS টার্মিনাল
+Placed | दिया गया | দেওয়া হয়েছে
+Please enter a reason | कृपया कारण लिखें | অনুগ্রহ করে কারণ লিখুন
+Please select a table before printing this bill. | यह बिल प्रिंट करने से पहले कृपया टेबल चुनें। | এই বিল প্রিন্টের আগে টেবিল বাছুন।
+Please select a table before printing this KOT. | यह KOT प्रिंट करने से पहले कृपया टेबल चुनें। | এই KOT প্রিন্টের আগে টেবিল বাছুন।
+PM | PM | PM
+POINT OF SALE | पॉइंट ऑफ़ सेल | পয়েন্ট অফ সেল
+Popular | लोकप्रिय | জনপ্রিয়
+Portion control | हिस्सा नियंत्रण | অংশ নিয়ন্ত্রণ
+PORTION CONTROL | हिस्सा नियंत्रण | অংশ নিয়ন্ত্রণ
+POS Counter | POS काउंटर | POS কাউন্টার
+Posted to Room {0} — Settle at Checkout | कमरा {0} में पोस्ट — चेकआउट पर सेटल करें | রুম {0}-এ পোস্ট — চেকআউটে সেটল করুন
+Posted to Room {0} • Bill {1} | कमरा {0} में पोस्ट • बिल {1} | রুম {0}-এ পোস্ট • বিল {1}
+Posted to Room{0} — Settle at Checkout | कमरे{0} में पोस्ट — चेकआउट पर सेटल करें | রুম{0}-এ পোস্ট — চেকআউটে সেটল করুন
+Pre-book this table for a guest | मेहमान के लिए यह टेबल पहले से बुक करें | অতিথির জন্য এই টেবিল আগে থেকে বুক করুন
+Prep mins | तैयारी मिनट | প্রস্তুতির মিনিট
+Prep Time | तैयारी का समय | প্রস্তুতির সময়
+Prep Time (Mins) | तैयारी का समय (मिनट) | প্রস্তুতির সময় (মিনিট)
+Prep time * | तैयारी का समय * | প্রস্তুতির সময় *
+Prep Time * | तैयारी का समय * | প্রস্তুতির সময় *
+Prepared | तैयार | তৈরি
+Press New Combo to sell several items together at one price. | कई आइटम एक कीमत पर बेचने के लिए नया कॉम्बो दबाएँ। | কয়েকটি আইটেম এক দামে বিক্রি করতে নতুন কম্বো টিপুন।
+Prev | पिछला | আগের
+Price (₹) | कीमत (₹) | দাম (₹)
+Price: high to low | कीमत: ज़्यादा से कम | দাম: বেশি থেকে কম
+Price: low to high | कीमत: कम से ज़्यादा | দাম: কম থেকে বেশি
+Pricing & kitchen | कीमत और किचन | দাম ও রান্নাঘর
+Pricing & Kitchen Logistics | कीमत और किचन व्यवस्था | দাম ও রান্নাঘরের ব্যবস্থা
+Pricing, dietary tags, kitchen routing & recipe costing | कीमत, आहार टैग, किचन रूटिंग और रेसिपी लागत | দাম, খাদ্য ট্যাগ, কিচেন রাউটিং ও রেসিপির খরচ
+Primary unit (e.g. KG, ML, Pcs, Packet) | मुख्य इकाई (जैसे KG, ML, Pcs, पैकेट) | প্রধান একক (যেমন KG, ML, Pcs, প্যাকেট)
+Print All KOTs | सभी KOT प्रिंट करें | সব KOT প্রিন্ট করুন
+Print cancellation notice | रद्दीकरण सूचना प्रिंट करें | বাতিলের নোটিস প্রিন্ট করুন
+Print KOT — | KOT प्रिंट करें — | KOT প্রিন্ট করুন —
+PRINT MODE | प्रिंट मोड | প্রিন্ট মোড
+Print Receipt | रसीद प्रिंट करें | রসিদ প্রিন্ট করুন
+Print Selected ( | चुने हुए प्रिंट करें ( | বাছাইগুলি প্রিন্ট করুন (
+Print Selected ({0}) | चुने हुए प्रिंट करें ({0}) | বাছাইগুলি প্রিন্ট করুন ({0})
+Print Station | प्रिंट स्टेशन | প্রিন্ট স্টেশন
+Print station saved | प्रिंट स्टेशन सहेजा गया | প্রিন্ট স্টেশন সংরক্ষিত
+Print the final bill first — the bill is then available to send. | पहले फ़ाइनल बिल प्रिंट करें — फिर बिल भेजा जा सकता है। | আগে ফাইনাল বিল প্রিন্ট করুন — তারপর বিল পাঠানো যাবে।
+Print this KOT | यह KOT प्रिंट करें | এই KOT প্রিন্ট করুন
+Print transfer slip | ट्रांसफ़र पर्ची प्रिंट करें | স্থানান্তরের স্লিপ প্রিন্ট করুন
+Printer: {0} | प्रिंटर: {0} | প্রিন্টার: {0}
+Printers, taxes & billing | प्रिंटर, टैक्स और बिलिंग | প্রিন্টার, কর ও বিলিং
+Profile | प्रोफ़ाइल | প্রোফাইল
+Profit {0} | लाभ {0} | লাভ {0}
+Provisional bill (Print Final Bill) failed to save: | अस्थायी बिल (फ़ाइनल बिल प्रिंट) सहेजा नहीं जा सका: | অস্থায়ী বিল (ফাইনাল বিল প্রিন্ট) সংরক্ষণ ব্যর্থ:
+Provisional split bills (Print All) failed to save: | अस्थायी स्प्लिट बिल (सभी प्रिंट) सहेजे नहीं जा सके: | অস্থায়ী স্প্লিট বিল (সব প্রিন্ট) সংরক্ষণ ব্যর্থ:
+Puff stock received from Main Inventory | मुख्य इन्वेंटरी से मिला पफ़ स्टॉक | প্রধান ইনভেন্টরি থেকে পাওয়া পাফ স্টক
+Put the rest in the last row | बाकी आख़िरी पंक्ति में डालें | বাকিটা শেষ লাইনে দিন
+QR order | QR ऑर्डर | QR অর্ডার
+QR Table Orders | QR टेबल ऑर्डर | QR টেবিল অর্ডার
+Qty per sale | प्रति बिक्री मात्रा | প্রতি বিক্রিতে পরিমাণ
+Quantities must be whole numbers, 1 or more | मात्रा 1 या ज़्यादा की पूर्ण संख्या होनी चाहिए | পরিমাণ 1 বা তার বেশি পূর্ণ সংখ্যা হতে হবে
+Quantity | मात्रा | পরিমাণ
+Quantity * | मात्रा * | পরিমাণ *
+Quick Area | क्विक एरिया | কুইক এরিয়া
+QUICK BILL | क्विक बिल | কুইক বিল
+Quick Billing | क्विक बिलिंग | কুইক বিলিং
+Quick Filter Tickets | टिकट जल्दी फ़िल्टर करें | দ্রুত টিকিট ফিল্টার
+Quick Preset Categories: | तैयार कैटेगरी: | তৈরি ক্যাটাগরি:
+Quick search dish, category... | डिश, कैटेगरी जल्दी खोजें... | পদ, ক্যাটাগরি দ্রুত খুঁজুন...
+Quick Select | जल्दी चुनें | দ্রুত বাছুন
+Rate * | दर * | দর *
+Rate / {0} | दर / {0} | দর / {0}
+Rate % | दर % | দর %
+Rate % * | दर % * | দর % *
+Rate % is required. | दर % ज़रूरी है। | দর % দরকার।
+Rate ₹ | दर ₹ | দর ₹
+Rate Categories | दर कैटेगरी | দরের ক্যাটাগরি
+Rate category saved | दर कैटेगरी सहेजी गई | দরের ক্যাটাগরি সংরক্ষিত
+Rate category updated | दर कैटेगरी अपडेट हुई | দরের ক্যাটাগরি আপডেট হয়েছে
+Rate History | दर इतिहास | দরের ইতিহাস
+Rate history ({0}) | दर इतिहास ({0}) | দরের ইতিহাস ({0})
+Rate must be between 0 and 100. | दर 0 से 100 के बीच होनी चाहिए। | দর 0 থেকে 100-এর মধ্যে হতে হবে।
+Rate name | दर का नाम | দরের নাম
+Rate options | दर विकल्प | দরের বিকল্প
+Rate Options (optional — different price for different customer type) | दर विकल्प (वैकल्पिक — अलग ग्राहक प्रकार के लिए अलग कीमत) | দরের বিকল্প (ঐচ্ছিক — আলাদা গ্রাহকের জন্য আলাদা দাম)
+Rate: | दर: | দর:
+Rates | दरें | দর
+Raw Material | कच्चा माल | কাঁচামাল
+Ready | तैयार | তৈরি
+Ready to seat | बैठाने के लिए तैयार | বসানোর জন্য তৈরি
+Reason (optional) | कारण (वैकल्पिक) | কারণ (ঐচ্ছিক)
+Reason for Discount (Optional) | छूट का कारण (वैकल्पिक) | ছাড়ের কারণ (ঐচ্ছিক)
+Reason: | कारण: | কারণ:
+Receipt | रसीद | রসিদ
+Receipt sent to printer | रसीद प्रिंटर पर भेजी गई | রসিদ প্রিন্টারে পাঠানো হয়েছে
+Recent Orders | हाल के ऑर्डर | সাম্প্রতিক অর্ডার
+Recipe & ingredient costing | रेसिपी और सामग्री लागत | রেসিপি ও উপকরণের খরচ
+Recipe & ingredient costing for this item (optional) | इस आइटम की रेसिपी और सामग्री लागत (वैकल्पिक) | এই আইটেমের রেসিপি ও উপকরণের খরচ (ঐচ্ছিক)
+Recipe & notes | रेसिपी और नोट | রেসিপি ও নোট
+Recipe code | रेसिपी कोड | রেসিপি কোড
+Recipe Code | रेसिपी कोड | রেসিপি কোড
+Recipe costing | रेसिपी लागत | রেসিপির খরচ
+Recipe Description & Allergen Info | रेसिपी विवरण और एलर्जी जानकारी | রেসিপির বিবরণ ও অ্যালার্জির তথ্য
+Recipe description & allergens | रेसिपी विवरण और एलर्जी | রেসিপির বিবরণ ও অ্যালার্জি
+Recipients and automatic report delivery. | प्राप्तकर्ता और स्वचालित रिपोर्ट भेजना। | প্রাপক ও স্বয়ংক্রিয় রিপোর্ট পাঠানো।
+Refresh | रीफ़्रेश करें | রিফ্রেশ করুন
+Refresh balance | बैलेंस रीफ़्रेश करें | ব্যালেন্স রিফ্রেশ করুন
+Refresh printers | प्रिंटर रीफ़्रेश करें | প্রিন্টার রিফ্রেশ করুন
+rejected if that date has already been closed via Day End. | अगर वह तारीख डे एंड से बंद हो चुकी है तो अस्वीकार। | ওই তারিখ ডে এন্ডে বন্ধ হয়ে থাকলে বাতিল।
+Remaining {0} | बाकी {0} | বাকি {0}
+Remaining to allocate | बाँटना बाकी | ভাগ করা বাকি
+Remark * | टिप्पणी * | মন্তব্য *

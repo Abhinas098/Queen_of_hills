@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/permissions.dart';
 import '../../../core/data/restaurant_repository.dart';
@@ -124,19 +124,19 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
               TextField(
                   controller: name,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Group name * (e.g. Beverage)')),
+                  decoration: InputDecoration(labelText: tr('Group name * (e.g. Beverage)'))),
               const SizedBox(height: 10),
               Row(children: [
                 Expanded(
                   flex: 3,
-                  child: TextField(controller: hsn, decoration: const InputDecoration(labelText: 'HSN (e.g. 2202)')),
+                  child: TextField(controller: hsn, decoration: InputDecoration(labelText: tr('HSN (e.g. 2202)'))),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<String>(
                     initialValue: taxType,
-                    decoration: const InputDecoration(labelText: 'Tax'),
+                    decoration: InputDecoration(labelText: tr('Tax')),
                     items: const [
                       DropdownMenuItem(value: 'GST', child: Text('GST')),
                       DropdownMenuItem(value: 'VAT', child: Text('VAT')),
@@ -159,7 +159,7 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
                   child: TextField(
                     controller: rate,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: editing ? 'New Rate %' : 'Rate % *'),
+                    decoration: InputDecoration(labelText: tr(editing ? 'New Rate %' : 'Rate % *')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -167,7 +167,7 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
                   child: TextField(
                     controller: from,
                     readOnly: true,
-                    decoration: const InputDecoration(labelText: 'Effective from', suffixIcon: Icon(Icons.calendar_month_rounded)),
+                    decoration: InputDecoration(labelText: tr('Effective from'), suffixIcon: Icon(Icons.calendar_month_rounded)),
                     onTap: () async {
                       final d = await showDatePicker(
                           context: ctx,
@@ -251,7 +251,7 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
                   controller: rate,
                   autofocus: true,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Rate % *'),
+                  decoration: InputDecoration(labelText: tr('Rate % *')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -259,7 +259,7 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
                 child: TextField(
                   controller: from,
                   readOnly: true,
-                  decoration: const InputDecoration(labelText: 'Effective from', suffixIcon: Icon(Icons.calendar_month_rounded)),
+                  decoration: InputDecoration(labelText: tr('Effective from'), suffixIcon: Icon(Icons.calendar_month_rounded)),
                   onTap: () async {
                     final d = await showDatePicker(
                         context: ctx,
@@ -388,7 +388,7 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
         actions: [
           if (canEdit)
             IconButton(
-                tooltip: 'Load from menu categories',
+                tooltip: tr('Load from menu categories'),
                 icon: const Icon(Icons.playlist_add_rounded),
                 onPressed: _loadFromCategories),
         ],
@@ -442,9 +442,9 @@ class _StockGroupsScreenState extends ConsumerState<StockGroupsScreen> {
             ]),
           ),
           if (canEdit) ...[
-            IconButton(tooltip: 'Edit', icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _editor(group: g)),
+            IconButton(tooltip: tr('Edit'), icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _editor(group: g)),
             IconButton(
-                tooltip: 'Delete',
+                tooltip: tr('Delete'),
                 icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.error),
                 onPressed: () => _delete(g)),
           ],

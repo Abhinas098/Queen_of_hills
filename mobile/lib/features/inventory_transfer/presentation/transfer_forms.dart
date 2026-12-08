@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import '../../../core/i18n/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/restaurant_repository.dart';
@@ -344,7 +344,7 @@ class _RequestStockFormState extends ConsumerState<RequestStockForm> {
           Row(children: [
             const Expanded(child: FieldLabel('Item from Main', required: true)),
             IconButton(
-                tooltip: 'Remove line',
+                tooltip: tr('Remove line'),
                 onPressed: _lines.length == 1 ? null : () => _remove(line),
                 icon: const Icon(Icons.delete_outline_rounded)),
           ]),
