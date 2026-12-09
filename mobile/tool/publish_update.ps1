@@ -58,7 +58,7 @@ if (-not $SkipBuild) {
 
 $outDir = 'build/mobile-update'
 New-Item -ItemType Directory -Force $outDir | Out-Null
-$apkName = "serveops-restaurant-$version-$build.apk"
+$apkName = "serveops-$version-$build.apk"
 Copy-Item build/app/outputs/flutter-apk/app-release.apk (Join-Path $outDir $apkName) -Force
 $sha = (Get-FileHash (Join-Path $outDir $apkName) -Algorithm SHA256).Hash.ToLower()
 

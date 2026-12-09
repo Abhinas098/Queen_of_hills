@@ -109,7 +109,7 @@ $here = Get-Location
 & (Join-Path $PSScriptRoot 'publish_update.ps1') -SkipBuild -Notes $Notes -Critical:$Critical | Out-Null
 Set-Location $here
 $outDir = Join-Path $mobile 'build\mobile-update'
-$apkName = "serveops-restaurant-$version-$build.apk"
+$apkName = "serveops-$version-$build.apk"
 $manifest = Join-Path $outDir 'release.json'
 if ($DownloadUrl) {
   $json = Get-Content $manifest -Raw | ConvertFrom-Json

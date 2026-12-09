@@ -14,7 +14,7 @@ const path = require("path");
 //       "version": "1.0.2",              // shown to the user
 //       "build": 3,                      // pubspec build number (+3) — the app compares this
 //       "minBuild": 2,                   // builds BELOW this must update before they can be used
-//       "url": "/mobile-updates/serveops-restaurant-1.0.2.apk",   // relative = this server
+//       "url": "/mobile-updates/serveops-1.0.2.apk",   // relative = this server
 //       "notes": ["What changed", "..."],
 //       "sha256": "..."                  // optional: fingerprint of the APK, checked by the app
 //     },
