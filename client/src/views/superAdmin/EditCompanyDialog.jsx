@@ -272,6 +272,7 @@ const FEAT_CATS = [
       { name: 'qrOrderingEnabled', icon: '📱', title: 'QR & NFC Ordering', desc: 'Customers order from their table on their own phone; set up in Restaurant Management → Table QR & NFC', default: false },
       { name: 'billVerifyEnabled', icon: '✅', title: 'Verify Bill', desc: 'Adds a Verify button to the Billing Register that clears a bill (company admin only)', default: false },
       { name: 'separateBarBillEnabled', icon: '🧾', title: 'Separate Bar Bill', desc: 'A table with food and liquor gets two bills: a food bill and a bar bill', default: false },
+      { name: 'plainBarBillEnabled', icon: '🧾', title: 'Plain Bar Bill', desc: 'A bar-only bill prints its Bill No in place of the company heading, with no software name.' },
       { name: 'barDineInMenuEnabled',     icon: '🍽️', title: 'Dine-in Menu in Bar',            desc: 'Show Dining-category items on Bar tables too',                          default: true  },
       { name: 'takeawayBarMenuEnabled',   icon: '🍺', title: 'Bar Menu in Take Away/Delivery',  desc: 'Show Bar-category items on the Take Away/Delivery counter too',         default: false },
       { name: 'itemUomEnabled',           icon: '⚖️', title: 'Item UOM',                        desc: 'Sell menu items by unit — e.g. ML pegs for bar, GM/KG for sweets',    default: false },
@@ -373,6 +374,7 @@ const ERROR_FEATURES = [
   'qrOrderingEnabled',
   'billVerifyEnabled',
   'separateBarBillEnabled',
+  'plainBarBillEnabled',
   'barItemsHiddenFromKdsEnabled',
   'comboEnabled',
   'printAgentEnabled',
@@ -920,6 +922,7 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
       qrOrderingEnabled: company.qrOrderingEnabled ?? false,
       billVerifyEnabled: company.billVerifyEnabled ?? false,
       separateBarBillEnabled: company.separateBarBillEnabled ?? false,
+      plainBarBillEnabled: company.plainBarBillEnabled ?? false,
       // Data Backup self-serve download (2026-11-13) — independent per-tenant switch.
       dataBackupEnabled: company.dataBackupEnabled ?? false,
       // Data Restore (2026-11-13) — separate switch, off by default, see tenantModel.js comment.
@@ -1205,6 +1208,7 @@ export default function EditCompanyDialog({ company, open, onClose, onSaved }) {
         qrOrderingEnabled: form.qrOrderingEnabled,
         billVerifyEnabled: form.billVerifyEnabled,
         separateBarBillEnabled: form.separateBarBillEnabled,
+        plainBarBillEnabled: form.plainBarBillEnabled,
         dataBackupEnabled: form.dataBackupEnabled,
         dataRestoreEnabled: form.dataRestoreEnabled,
         kitchenEnabled: form.kitchenEnabled,

@@ -23880,3 +23880,7 @@ Notes: `.claude/session-notes/2026-12-08-table-speed-and-waiters.md`.
 - Client: `vite:preloadError` reloads once a minute at most; `routes/RouteError.jsx` replaces the router error screen.
 - Dependencies patched within the same major versions. Remaining audit entries need major downgrades or sit in
   unused template packages (firebase, cognito) and in exceljs's own dependencies.
+
+## Plain bar bill (2026-12-11)
+
+`Tenant.plainBarBillEnabled` (default off): a bill with only bar items prints its Bill No in place of the company heading, with no "Powered by" line. Rule: `isPlainBarBill` (web `tables/receiptHeader.js`, Dart `core/print/receipt_template.dart`). A new print renderer or company/software line must respect it. Details: `.claude/session-notes/2026-12-11-plain-bar-bill.md`.

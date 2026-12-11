@@ -53,6 +53,19 @@ List<String> headerLines(Map<String, dynamic> r) {
 }
 
 /// The last line of a compact-header bill.
+/// Web receiptHeader.js isPlainBarBill (Tenant.plainBarBillEnabled): a bar-only bill prints its Bill No
+/// in place of the company heading, with no "Powered by" line.
+bool isPlainBarBill(Map<String, dynamic> c, Map<String, dynamic> restaurant) =>
+    restaurant['plainBarBillEnabled'] == true &&
+    c['billPart'] == 'bar' &&
+    !const {'kot', 'latest-kot', 'order-copy'}.contains(c['receiptType']);
+
+/// The line a plain bar bill prints in the heading's place ('' = no number yet).
+String plainBillTitle(Map<String, dynamic> c) {
+  final no = '${c['receiptLabel'] ?? ''}';
+  return no.isEmpty ? '' : 'Bill No: $no';
+}
+
 String endLine(Map<String, dynamic> r) => r['compactBillHeaderEnabled'] == true
     ? _labelled('FSSAI', _s(r, 'fssai').trim().replaceAll(RegExp(r',+$'), ''))
     : '';

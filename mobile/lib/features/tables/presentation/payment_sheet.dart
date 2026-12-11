@@ -1018,7 +1018,11 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       // Web BillReceiptDialog: the mark is only on a priced bill (never KOT / White / NC / estimate).
       billCopyLabel: white || nc || type == 'estimate' ? '' : _copyLabel,
       // Screen / file title only — the paper itself is the White Bill layout, as on the web.
-    )..addAll({if (nc) 'ncBill': true});
+    )..addAll({
+        if (nc) 'ncBill': true,
+        // A bar-only bill: the plain bar bill rule applies to it.
+        if (widget.billPart == 'bar' || (_lines.isNotEmpty && _lines.every((l) => l.isBar))) 'billPart': 'bar',
+      });
   }
 
   /// [_receiptBase] with the Section-wise Bill layout attached when it applies.

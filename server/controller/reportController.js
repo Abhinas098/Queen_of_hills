@@ -2,7 +2,7 @@
 
 const { billAmount } = require("../utils/billAmount");
 const { batchMenuData, buildTaxedItems } = require("../utils/restaurantBillItems");
-const { PARTS, separates } = require("../utils/barBill");
+const { PARTS, separates, partReader } = require("../utils/barBill");
 const { rowsOfKind } = require("../utils/billKind");
 const { happyHourFields } = require('../utils/happyHourLine');
 const mongoose = require('mongoose');
@@ -571,6 +571,10 @@ const getBillingRegister = catchAsync(async (req, res) => {
 
   const posHeldIds = await findPosHeldBillIds(transactions);
 
+  // Only for Tenant.plainBarBillEnabled: other tenants get no extra query.
+  const partOf = req.tenant?.plainBarBillEnabled
+    ? await partReader(transactions.map((tx) => ({ items: getTxItems(tx) })))
+    : null;
   const txRows = transactions.map((tx) => {
     const bookingDetails = tx.hotelBookingId ? bookingDetailsById[String(tx.hotelBookingId)] : null;
     const order       = tx.order || {};
@@ -656,6 +660,8 @@ const getBillingRegister = catchAsync(async (req, res) => {
       invoiceNo:         tx.invoiceNumber || '—',
       orderNo:           tx.orderNo || '—',
       billNo:            tx.billNo || tx.invoiceNumber || '—',
+      // "bar" when every item is a bar item: its reprint can leave the company off.
+      billPart:          tx.billPart || (partOf && items.length && items.every((i) => partOf(i) === 'bar') ? 'bar' : ''),
       tableCode:         tx.tableCode || order.tableCode || tx.table?.code || (tx.hotelRoomNumber ? `Rm-${tx.hotelRoomNumber}` : '—'),
       tableName:         order.tableName || tx.table?.name || (tx.hotelRoomNumber ? `Room ${tx.hotelRoomNumber}` : '—'),
       arrivalTime:       order.startedAt  || null,

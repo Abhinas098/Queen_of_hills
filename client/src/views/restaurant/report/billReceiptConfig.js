@@ -88,6 +88,7 @@ export function buildReceiptConfig(row, gstRegistered = false, vatRegistered = f
   const isBarPrint = row.orderType === 'bar' || (row.orderType === 'room-service' && row.roomServiceBillMode === 'bar');
 
   return {
+    ...(row.billPart ? { billPart: row.billPart } : {}),
     tableName:         tableDisplayName(row),
     orderNoLabel:      row.orderNo || '',
     receiptLabel:      row.billNo || '',

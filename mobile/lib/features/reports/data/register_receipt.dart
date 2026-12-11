@@ -113,6 +113,7 @@ Map<String, dynamic> registerReceiptConfig(PosTransaction tx, Map<String, dynami
     'waiterName': tx.waiterName,
     'pax': tx.pax,
     if (tx.hotelRoomNumber.isNotEmpty) 'roomNumber': tx.hotelRoomNumber,
+    if (rs('billPart').isNotEmpty) 'billPart': rs('billPart'),
     if (tx.einvoiceStatus == 'generated')
       'einvoice': {
         'irn': tx.irn,

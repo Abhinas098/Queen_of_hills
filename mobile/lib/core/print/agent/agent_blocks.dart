@@ -143,7 +143,7 @@ void _closing(_Doc d, Map<String, dynamic> r, {required bool thanks}) {
 }
 
 /// Time … Pax. [kot] adds "Entered By".
-void _meta(_Doc d, Map<String, dynamic> c, {required bool kot}) {
+void _meta(_Doc d, Map<String, dynamic> c, {required bool kot, bool billNoOnTop = false}) {
   void bold(String label, Object? value) => d.row(label, value, weight: _bold);
   final time = _str(c, 'timeStr'), date = _str(c, 'dateStr');
   if (time.isNotEmpty && date.isNotEmpty) {
@@ -176,7 +176,7 @@ void _meta(_Doc d, Map<String, dynamic> c, {required bool kot}) {
     bold('State', '${co['billingState']}${code.isEmpty ? '' : ' ($code)'}');
   }
   if (_str(co, 'billingPincode').isNotEmpty) bold('PIN', co['billingPincode']);
-  if (_str(c, 'receiptLabel').isNotEmpty) bold('Bill No', c['receiptLabel']);
+  if (!billNoOnTop && _str(c, 'receiptLabel').isNotEmpty) bold('Bill No', c['receiptLabel']);
   // Order No row commented out (2026-12-08, client requirement; web utils.js parity): a bill
   // shows its Bill No, a KOT/BOT its ticket number — never an order number alongside.
   // if (_str(c, 'orderNoLabel').isNotEmpty) bold('Order No', c['orderNoLabel']);
@@ -386,7 +386,12 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
   if (isEstimate) d.center('** NOT FOR PAYMENT **', weight: _bold);
 
   // ── header ──
-  _header(d, restaurant);
+  final plain = isPlainBarBill(c, restaurant);
+  if (plain) {
+    d.center(plainBillTitle(c), size: _large, weight: _bold);
+  } else {
+    _header(d, restaurant);
+  }
   if (_str(c, 'orderTypeLabel') == 'ROOM SERVICE') {
     d.rule();
     d.center('ROOM SERVICE', size: _roomService, weight: _bold);
@@ -406,7 +411,7 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
   if (_str(c, 'billCopyLabel').isNotEmpty) d.center('*** ${c['billCopyLabel']} ***', size: _large, weight: _bold);
   d.rule();
 
-  _meta(d, c, kot: isKot);
+  _meta(d, c, kot: isKot, billNoOnTop: plain);
   d.rule();
 
   // ── items ──
@@ -484,7 +489,7 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
       : '';
   if (isDue) {
     _due(d, payQr);
-    _poweredBy(d);
+    if (!plain) _poweredBy(d);
   } else if (isPaid) {
     final method = _str(c, 'paymentMethod');
     d.center('PAYMENT: ${paymentModeLabel(method)}', weight: _bold);
@@ -506,8 +511,8 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
     d.stamp('PAID');
     d.space();
     d.center('Thank you for visiting!', size: _small);
-    _reviewQrs(d, restaurant);
-    _poweredBy(d);
+    if (!plain) _reviewQrs(d, restaurant);
+    if (!plain) _poweredBy(d);
   } else if (isWhite) {
     d.stamp('WHITE BILL');
     d.center('Prices not shown — for verification only', size: _small);
@@ -519,7 +524,7 @@ List<Block> receiptBlocks(Map<String, dynamic> raw,
     d.stamp('BILL COPY');
     _payQr(d, payQr);
   }
-  _closing(d, restaurant, thanks: !isPaid && !isDue && !isKot && !isWhite);
+  _closing(d, plain ? const {} : restaurant, thanks: !isPaid && !isDue && !isKot && !isWhite);
   _end(d);
   return d.done();
 }
@@ -534,11 +539,16 @@ List<Block> _sectionBlocks(Map<String, dynamic> c, Map<String, dynamic> restaura
   final d = _Doc(serverUrl);
 
   if (isEstimate) d.center('** NOT FOR PAYMENT **', weight: _bold);
-  _header(d, restaurant);
+  final plain = isPlainBarBill(c, restaurant);
+  if (plain) {
+    d.center(plainBillTitle(c), size: _large, weight: _bold);
+  } else {
+    _header(d, restaurant);
+  }
   if (isDue) d.center('SETTLEMENT DUE', size: _small);
   if (_str(c, 'billCopyLabel').isNotEmpty) d.center('*** ${c['billCopyLabel']} ***', size: _large, weight: _bold);
   d.rule();
-  _meta(d, c, kot: false);
+  _meta(d, c, kot: false, billNoOnTop: plain);
   d.rule();
 
   void signed(Object? v) {
@@ -599,15 +609,15 @@ List<Block> _sectionBlocks(Map<String, dynamic> c, Map<String, dynamic> restaura
     d.stamp('PAID');
     d.space();
     d.center('Thank you for visiting!', size: _small);
-    _reviewQrs(d, restaurant);
+    if (!plain) _reviewQrs(d, restaurant);
   } else if (isEstimate) {
     d.stamp('ESTIMATE');
   } else {
     d.stamp('BILL COPY');
     _payQr(d, payQr);
   }
-  _poweredBy(d);
-  _closing(d, restaurant, thanks: !isPaid && !isDue);
+  if (!plain) _poweredBy(d);
+  _closing(d, plain ? const {} : restaurant, thanks: !isPaid && !isDue);
   _end(d);
   return d.done();
 }

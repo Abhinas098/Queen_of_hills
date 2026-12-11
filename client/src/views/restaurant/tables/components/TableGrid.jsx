@@ -1,15 +1,38 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import Box from '@mui/material/Box';
+import Stack from '@mui/material/Stack';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import TableRestaurantRoundedIcon from '@mui/icons-material/TableRestaurantRounded';
 import TableCard from './TableCard';
+import { tableIsBar } from '../utils';
 
 const NO_ORDERS = [];
 // Enough to fill the first screen. The rest follow right after it is painted.
 const FIRST_CARDS = 32;
 const CARD_HANDLERS = ['onOpenTable', 'onReserve', 'onMarkAvailable', 'onDeleteTable', 'onEditTable', 'onClearBillPrinted', 'onQuickKot', 'onQuickPay'];
+
+// One group per area, in the order the tables arrive. A bar area and a dining area with the same
+// name stay separate.
+function groupByArea(tables, getAreaName) {
+  const groups = new Map();
+  tables.forEach((table) => {
+    const name = String(getAreaName(table.area) || '').trim() || 'Dining';
+    const isBar = tableIsBar(table);
+    const key = `${isBar ? 'bar' : 'dining'}|${name.toUpperCase()}`;
+    if (!groups.has(key)) groups.set(key, { key, name, isBar, tables: [] });
+    groups.get(key).tables.push(table);
+  });
+  const list = [...groups.values()];
+  return list.map((group) =>
+    group.isBar && list.some((other) => !other.isBar && other.name.toUpperCase() === group.name.toUpperCase())
+      ? { ...group, name: `${group.name} (Bar)` }
+      : group
+  );
+}
+
+const sameName = (area) => area;
 
 function TableGrid({
   currentTime,
@@ -31,7 +54,8 @@ function TableGrid({
   showReserveAction = true,
   showClearBillPrintedAction = false,
   isSidebarOpen = false,
-  zoom = 100
+  zoom = 100,
+  getAreaName = sameName
 }) {
   // The parent passes new handler functions on every render. These keep one identity, so the
   // memoised cards can skip rendering, and still call the latest handler.
@@ -52,7 +76,7 @@ function TableGrid({
     const timer = window.setTimeout(() => React.startTransition(() => setAllCards(true)), 50);
     return () => window.clearTimeout(timer);
   }, [pending]);
-  const shownTables = pending ? tables.slice(0, FIRST_CARDS) : tables;
+  let cardsLeft = pending ? FIRST_CARDS : Infinity;
 
   if (!tables || tables.length === 0) {
     // isLoading guard (2026-09-16 fix) — without this, the very first render after navigating to
@@ -105,55 +129,78 @@ function TableGrid({
   }
 
   return (
-    <Box
-      sx={{
-        bgcolor: '#FFFFFF',
-        borderRadius: '20px',
-        p: { xs: 1.5, sm: 2 },
-        border: '1px solid #F1ECE8',
-        boxShadow: '0 2px 12px rgba(19, 30, 44, 0.03)'
-      }}
-    >
-      <Box
-        sx={{
-          zoom: zoom / 100,
-          display: 'grid',
-          gridTemplateColumns: {
-            xs: 'repeat(auto-fill, minmax(200px, 1fr))',
-            sm: 'repeat(auto-fill, minmax(220px, 1fr))',
-            md: 'repeat(auto-fill, minmax(230px, 1fr))'
-          },
-          gap: { xs: 1.25, sm: 1.5, md: 1.75 },
-          alignItems: 'stretch'
-        }}
-      >
-        {shownTables.map((table) => {
-          const currentTableOrders = confirmedTableOrders[table.id] || tableOrders[table.id] || NO_ORDERS;
-          return (
-            <TableCard
-              key={table.id}
-              table={table}
-              orders={currentTableOrders}
-              // Only these two states show a time; 0 lets the other cards skip the clock tick.
-              currentTime={table.status === 'Occupied' || table.status === 'Reserved' ? currentTime : 0}
-              isActive={table.id === selectedTableId}
-              onOpenTable={onOpenTable ? stable.onOpenTable : undefined}
-              onReserve={onReserve ? stable.onReserve : undefined}
-              onMarkAvailable={onMarkAvailable ? stable.onMarkAvailable : undefined}
-              onDeleteTable={onDeleteTable ? stable.onDeleteTable : undefined}
-              onEditTable={onEditTable ? stable.onEditTable : undefined}
-              onClearBillPrinted={onClearBillPrinted ? stable.onClearBillPrinted : undefined}
-              onQuickKot={onQuickKot ? stable.onQuickKot : undefined}
-              onQuickPay={onQuickPay ? stable.onQuickPay : undefined}
-              showDeleteAction={showDeleteAction}
-              showEditAction={showEditAction}
-              showReserveAction={showReserveAction}
-              showClearBillPrintedAction={showClearBillPrintedAction}
-            />
-          );
-        })}
-      </Box>
-    </Box>
+    <Stack spacing={1.5}>
+      {groupByArea(tables, getAreaName).map((group) => {
+        const shownTables = group.tables.slice(0, cardsLeft);
+        cardsLeft -= shownTables.length;
+        if (!shownTables.length) return null;
+        const occupied = group.tables.filter((table) => table.status === 'Occupied').length;
+
+        return (
+          <Box
+            key={group.key}
+            sx={{
+              bgcolor: '#FFFFFF',
+              borderRadius: '20px',
+              p: { xs: 1.5, sm: 2 },
+              border: '1px solid #F1ECE8',
+              boxShadow: '0 2px 12px rgba(19, 30, 44, 0.03)'
+            }}
+          >
+            <Stack direction="row" alignItems="center" sx={{ flexWrap: 'wrap', gap: 1, mb: 1.25, pb: 1, borderBottom: '1px solid #F1ECE8' }}>
+              <Box sx={{ width: 4, height: 18, borderRadius: 2, bgcolor: group.isBar ? '#0F766E' : '#DE5A3D', flexShrink: 0 }} />
+              <Typography noWrap sx={{ fontWeight: 900, fontSize: '0.95rem', color: '#131E2C', minWidth: 0 }}>
+                {group.name}
+              </Typography>
+              <Typography sx={{ fontSize: '0.74rem', fontWeight: 700, color: '#64748B' }}>
+                {group.tables.length} {group.tables.length === 1 ? 'table' : 'tables'}
+                {occupied ? ` · ${occupied} occupied` : ''}
+              </Typography>
+            </Stack>
+
+            <Box
+              sx={{
+                zoom: zoom / 100,
+                display: 'grid',
+                gridTemplateColumns: {
+                  xs: 'repeat(auto-fill, minmax(180px, 1fr))',
+                  sm: 'repeat(auto-fill, minmax(200px, 1fr))',
+                  md: 'repeat(auto-fill, minmax(210px, 1fr))'
+                },
+                gap: { xs: 1, sm: 1.25, md: 1.5 },
+                alignItems: 'stretch'
+              }}
+            >
+              {shownTables.map((table) => {
+                const currentTableOrders = confirmedTableOrders[table.id] || tableOrders[table.id] || NO_ORDERS;
+                return (
+                  <TableCard
+                    key={table.id}
+                    table={table}
+                    orders={currentTableOrders}
+                    // Only these two states show a time; 0 lets the other cards skip the clock tick.
+                    currentTime={table.status === 'Occupied' || table.status === 'Reserved' ? currentTime : 0}
+                    isActive={table.id === selectedTableId}
+                    onOpenTable={onOpenTable ? stable.onOpenTable : undefined}
+                    onReserve={onReserve ? stable.onReserve : undefined}
+                    onMarkAvailable={onMarkAvailable ? stable.onMarkAvailable : undefined}
+                    onDeleteTable={onDeleteTable ? stable.onDeleteTable : undefined}
+                    onEditTable={onEditTable ? stable.onEditTable : undefined}
+                    onClearBillPrinted={onClearBillPrinted ? stable.onClearBillPrinted : undefined}
+                    onQuickKot={onQuickKot ? stable.onQuickKot : undefined}
+                    onQuickPay={onQuickPay ? stable.onQuickPay : undefined}
+                    showDeleteAction={showDeleteAction}
+                    showEditAction={showEditAction}
+                    showReserveAction={showReserveAction}
+                    showClearBillPrintedAction={showClearBillPrintedAction}
+                  />
+                );
+              })}
+            </Box>
+          </Box>
+        );
+      })}
+    </Stack>
   );
 }
 
@@ -180,5 +227,6 @@ TableGrid.propTypes = {
   tables: PropTypes.arrayOf(PropTypes.object).isRequired,
   isLoading: PropTypes.bool,
   isSidebarOpen: PropTypes.bool,
-  zoom: PropTypes.number
+  zoom: PropTypes.number,
+  getAreaName: PropTypes.func
 };

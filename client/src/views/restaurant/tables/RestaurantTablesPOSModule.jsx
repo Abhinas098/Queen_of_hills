@@ -4601,6 +4601,7 @@ export default function RestaurantTablesPOSModule({
               ) : null}
               <TableGrid
                 zoom={tableZoom}
+                getAreaName={getFloorZone}
                 frozen={addKotModalOpen}
                 tables={visibleTables}
                 isLoading={floorDataLoading}

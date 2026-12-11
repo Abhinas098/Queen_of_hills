@@ -249,6 +249,7 @@ const getMe = catchAsync(async (req, res, next) => {
           qrOrderingEnabled: req.tenant?.qrOrderingEnabled ?? false,
           billVerifyEnabled: req.tenant?.billVerifyEnabled ?? false,
           separateBarBillEnabled: req.tenant?.separateBarBillEnabled ?? false,
+          plainBarBillEnabled: req.tenant?.plainBarBillEnabled ?? false,
           birthdayOfferEnabled: req.tenant?.birthdayOfferEnabled ?? false,
           hideNormalPriceWithRateOptionsEnabled: req.tenant?.hideNormalPriceWithRateOptionsEnabled ?? false,
           itemCodeEnabled: req.tenant?.itemCodeEnabled ?? false,

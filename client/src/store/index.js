@@ -1,5 +1,6 @@
 // third party
 import { configureStore } from '@reduxjs/toolkit';
+import { setPrintMenu } from '../utils/printConfigStore';
 import { useDispatch as useAppDispatch, useSelector as useAppSelector } from 'react-redux';
 
 import { persistStore } from 'redux-persist';
@@ -15,6 +16,9 @@ const store = configureStore({
 });
 
 const persister = persistStore(store);
+
+// The bill print needs the menu to know a bar-only bill.
+store.subscribe(() => setPrintMenu(store.getState().restaurant?.menuItems));
 
 const { dispatch } = store;
 

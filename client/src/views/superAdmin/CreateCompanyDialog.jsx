@@ -112,6 +112,7 @@ const INITIAL = {
   qrOrderingEnabled: false,
   billVerifyEnabled: false,
   separateBarBillEnabled: false,
+plainBarBillEnabled: false,
   birthdayOfferEnabled: false,
   onlineOrdersEnabled: false,
   happyHourEnabled: false,
@@ -329,6 +330,7 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
         qrOrderingEnabled: form.qrOrderingEnabled,
         billVerifyEnabled: form.billVerifyEnabled,
         separateBarBillEnabled: form.separateBarBillEnabled,
+        plainBarBillEnabled: form.plainBarBillEnabled,
         birthdayOfferEnabled: form.birthdayOfferEnabled,
         onlineOrdersEnabled: form.onlineOrdersEnabled,
         happyHourEnabled: form.happyHourEnabled,
@@ -829,6 +831,13 @@ export default function CreateCompanyDialog({ open, onClose, onCreated }) {
               <FormControlLabel
                 control={<Switch name="separateBarBillEnabled" checked={form.separateBarBillEnabled} onChange={handleChange} size="small" />}
                 label={<Typography variant="caption" fontWeight={600}>Separate Bar Bill (food and liquor on one table are billed separately)</Typography>}
+                labelPlacement="end"
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <FormControlLabel
+                control={<Switch name="plainBarBillEnabled" checked={form.plainBarBillEnabled} onChange={handleChange} size="small" />}
+                label={<Typography variant="caption" fontWeight={600}>Plain Bar Bill (a bar-only bill prints its Bill No in place of the company heading)</Typography>}
                 labelPlacement="end"
               />
             </Grid>

@@ -2,7 +2,7 @@ import { halfRateSuffix, vatRowLabel } from './restaurantTax';
 import mergeBillLines from './mergeBillLines';
 import { logoHtml } from './receiptLogo';
 import { billTotals, grossAmount, itemDiscountTotal, shownNote } from './itemDiscount';
-import { endLine, headerLines } from './receiptHeader';
+import { endLine, headerLines, withoutCompany } from './receiptHeader';
 import { formatINR, formatINRPlain, formatINRDecimal, formatINRPlainDecimal } from '../../../utils/currency';
 import { planAgentPrint, runAgentPrint, sendSlip } from '../printing/agentPrint';
 
@@ -513,7 +513,8 @@ const qrAttr = (value) => String(value || '').replace(/&/g, '&amp;').replace(/"/
  *   paymentMethod, receiptLabel, mergedTableNames
  */
 export function buildThermalReceiptHtml(rawConfig) {
-  const config = applyNicGstPrintSplit(rawConfig);
+  const split = applyNicGstPrintSplit(rawConfig);
+  const config = withoutCompany(split, split.restaurant || getRestaurantInfo());
   const {
     tableName       = '',
     orderNoLabel    = '',
@@ -604,7 +605,9 @@ export function buildThermalReceiptHtml(rawConfig) {
   /* ── header ── */
   const header = `
     ${R.printLogoEnabled && R.logo ? logoHtml(R) : ''}
-    <div class="c b lg mt4">${R.name.toUpperCase()}</div>
+    ${config.plainBill
+      ? receiptLabel ? `<div class="c b lg mt4">Bill No: ${receiptLabel}</div>` : ''
+      : `<div class="c b lg mt4">${R.name.toUpperCase()}</div>`}
     ${headerLines(R).map((line) => `<div class="c sm">${line}</div>`).join('')}
     ${orderTypeLabel === 'ROOM SERVICE' ? `
       <div class="c b mt4" style="font-size:13pt;letter-spacing:1.5px;border-top:1px dashed #999;border-bottom:1px dashed #999;padding:4px 0;">ROOM SERVICE</div>
@@ -653,7 +656,7 @@ export function buildThermalReceiptHtml(rawConfig) {
     companyBillDetails?.billingAddress && R2('Address', companyBillDetails.billingAddress),
     companyBillDetails?.billingState   && R2('State',   `${companyBillDetails.billingState}${companyBillDetails.billingStateCode ? ` (${companyBillDetails.billingStateCode})` : ''}`),
     companyBillDetails?.billingPincode && R2('PIN',     companyBillDetails.billingPincode),
-    receiptLabel && R2('Bill No',  `<strong style="letter-spacing:1px">${receiptLabel}</strong>`),
+    receiptLabel && !config.plainBill && R2('Bill No',  `<strong style="letter-spacing:1px">${receiptLabel}</strong>`),
     // Order No row commented out (2026-12-08, client requirement): documents show only their
     // own number — Bill No on a bill, KOT/BOT number on a ticket slip.
     // orderNoLabel && R2('Order No', orderNoLabel),
@@ -778,7 +781,7 @@ export function buildThermalReceiptHtml(rawConfig) {
       <div class="c mt4"><div class="paid-stamp" style="letter-spacing:5px">DUE</div></div>
       <div class="c sm mt8">Please settle the amount at earliest convenience.</div>
       ${paymentQrHtml}
-      <div class="c sm mt4" style="opacity:0.45">POWERED BY SOFTYNEX</div>
+      ${config.plainBill ? '' : '<div class="c sm mt4" style="opacity:0.45">POWERED BY SOFTYNEX</div>'}
     `
     : isPaid
     ? `
@@ -799,7 +802,7 @@ export function buildThermalReceiptHtml(rawConfig) {
       <div class="c sm mt8">Thank you for visiting!</div>
       ${reviewQrHtml}
       ${reviewQrLinkHtml}
-      <div class="c sm mt4" style="opacity:0.45">POWERED BY SOFTYNEX</div>
+      ${config.plainBill ? '' : '<div class="c sm mt4" style="opacity:0.45">POWERED BY SOFTYNEX</div>'}
     `
     : isWhite
     ? `<div class="c mt4"><div class="stamp">WHITE BILL</div></div>
@@ -1213,7 +1216,8 @@ export function printA4ReceiptInBrowser(config, existingWindow = null) {
 // (badges, item rows, totals, payment reference line) lives here unchanged; buildA4ReceiptHtml
 // below is now a thin single-page wrapper kept for every other existing A4 caller.
 function buildA4PageHtml(rawConfig) {
-  const config = applyNicGstPrintSplit(rawConfig);
+  const split = applyNicGstPrintSplit(rawConfig);
+  const config = withoutCompany(split, split.restaurant || getRestaurantInfo());
   const {
     tableName       = '',
     orderNoLabel    = '',
@@ -1381,7 +1385,7 @@ function buildA4PageHtml(rawConfig) {
 
   <div class="hdr">
     ${R.a4LogoEnabled && R.logo ? `<img src="${R.logo}" alt="logo" class="hdr-logo pos-${R.a4LogoPosition === 'right' ? 'right' : R.a4LogoPosition === 'center' ? 'center' : 'left'}" />` : ''}
-    <div class="hdr-name">${(R.name || 'RESTAURANT').toUpperCase()}</div>
+    <div class="hdr-name">${config.plainBill ? `Bill No: ${receiptLabel || '—'}` : (R.name || 'RESTAURANT').toUpperCase()}</div>
     ${R.address || R.city || R.pin ? `<div class="hdr-sub">${[R.address, R.city, R.pin].filter(Boolean).join(', ')}</div>` : ''}
     ${R.stateName ? `<div class="hdr-sub">State: ${R.stateName}</div>` : ''}
     ${R.tel   ? `<div class="hdr-sub">Tel: ${R.tel}</div>` : ''}
@@ -1397,7 +1401,7 @@ function buildA4PageHtml(rawConfig) {
   <div class="sec">GUEST DETAILS</div>
   <div class="grid">
     <div class="dc"><span class="lbl">Guest Name :</span><span>${customerName || '—'}</span></div>
-    <div class="dc"><span class="lbl">Bill No. :</span><span>${receiptLabel || '—'}</span></div>
+    ${config.plainBill ? '' : `<div class="dc"><span class="lbl">Bill No. :</span><span>${receiptLabel || '—'}</span></div>`}
     <div class="dc"><span class="lbl">Phone :</span><span>${stayDetails.phone || customerPhone || '—'}</span></div>
     <div class="dc"><span class="lbl">Bill Date :</span><span>${today}${timeStr ? ` ${timeStr}` : ''}</span></div>
     ${stayDetails.address ? `<div class="dc full"><span class="lbl">Guest Address :</span><span>${stayDetails.address}</span></div>` : ''}
@@ -1417,7 +1421,7 @@ function buildA4PageHtml(rawConfig) {
   </div>` : `
   <div class="sec">BILL DETAILS</div>
   <div class="grid">
-    <div class="dc"><span class="lbl">Bill No. :</span><span>${receiptLabel || '—'}</span></div>
+    ${config.plainBill ? '' : `<div class="dc"><span class="lbl">Bill No. :</span><span>${receiptLabel || '—'}</span></div>`}
     <div class="dc"><span class="lbl">Date :</span><span>${today}${timeStr ? ` ${timeStr}` : ''}</span></div>
     ${tableDisplay ? `<div class="dc"><span class="lbl">Table :</span><span>${tableDisplay}</span></div>` : ''}
     ${roomNumber ? `<div class="dc"><span class="lbl">Room No. :</span><span>${roomNumber}</span></div>` : ''}

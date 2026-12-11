@@ -90,6 +90,19 @@ function botSamples(receipts) {
   ];
 }
 
+// Bar-only bill: the same bills without the company heading and "Powered by".
+function plainBarSamples(receipts) {
+  const priced = (c) => !c.config.whiteBill && !c.config.compactKot && !String(c.config.receiptType || 'bill').includes('kot') && c.config.receiptType !== 'order-copy';
+  const picks = [
+    ['plain bar bill', receipts.find((c) => priced(c) && !c.config.isPaid && !c.config.sectionBill)],
+    ['plain bar bill, paid', receipts.find((c) => priced(c) && c.config.isPaid && !c.config.sectionBill)],
+    ['plain bar bill, section layout', receipts.find((c) => priced(c) && c.config.sectionBill)]
+  ];
+  return picks
+    .filter(([, base]) => base)
+    .map(([name, base]) => ({ name, restaurant: { ...base.restaurant, plainBarBillEnabled: true }, config: { ...base.config, billPart: 'bar' } }));
+}
+
 // A bar ticket's printer: bar printer, else the KOT one; its own station wins over both.
 function botPlans() {
   const counter = (assignments) => ({
@@ -124,6 +137,7 @@ async function main() {
   const web = await loadWeb();
   const names = new Set(fixture.receipts.map((c) => c.name));
   for (const sample of botSamples(fixture.receipts)) if (!names.has(sample.name)) fixture.receipts.push({ ...sample, blocks: [] });
+  for (const sample of plainBarSamples(fixture.receipts)) if (!names.has(sample.name)) fixture.receipts.push({ ...sample, blocks: [] });
   const planNames = new Set(fixture.plans.map((c) => c.name));
   for (const sample of botPlans()) if (!planNames.has(sample.name)) fixture.plans.push({ ...sample, jobs: [], leftover: [], skipped: [] });
 

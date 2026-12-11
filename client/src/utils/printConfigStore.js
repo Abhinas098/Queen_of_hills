@@ -14,3 +14,13 @@ export function setPrintConfig(printConfig) {
 export function getPrintConfig() {
   return current;
 }
+
+let menu = [];
+
+export function setPrintMenu(menuItems) {
+  menu = menuItems || [];
+}
+
+export function getPrintMenu() {
+  return menu;
+}

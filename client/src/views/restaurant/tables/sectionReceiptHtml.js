@@ -3,7 +3,7 @@
 // rows and footer follow buildThermalReceiptHtml in utils.js so both formats look alike; the item
 // and total part prints one block per Bill Section, then the Net Bill. utils.js's normal bill
 // layout is not changed by this file. SectionBillPreview.jsx is the on-screen twin.
-import { endLine, headerLines } from './receiptHeader';
+import { endLine, headerLines, withoutCompany } from './receiptHeader';
 import { logoHtml } from './receiptLogo';
 import { grossAmount, itemDiscountTotal, shownNote } from './itemDiscount';
 import { formatINRPlainDecimal } from '../../../utils/currency';
@@ -59,7 +59,8 @@ function sectionHtml(section, hideHsn) {
     <div class="dash"></div>`;
 }
 
-export function buildSectionReceiptHtml(config) {
+export function buildSectionReceiptHtml(rawConfig) {
+  const config = withoutCompany(rawConfig, rawConfig.restaurant);
   const bill = config.sectionBill;
   const R = config.restaurant || {};
   const isPaid = config.isPaid === true;
@@ -68,7 +69,9 @@ export function buildSectionReceiptHtml(config) {
 
   const header = `
     ${R.printLogoEnabled && R.logo ? logoHtml(R, esc(R.logo)) : ''}
-    <div class="c b lg mt4">${esc(String(R.name || '').toUpperCase())}</div>
+    ${config.plainBill
+      ? config.receiptLabel ? `<div class="c b lg mt4">Bill No: ${esc(config.receiptLabel)}</div>` : ''
+      : `<div class="c b lg mt4">${esc(String(R.name || '').toUpperCase())}</div>`}
     ${headerLines(R).map((line) => `<div class="c sm">${esc(line)}</div>`).join('')}
     ${isDue ? '<div class="c sm mt4">SETTLEMENT DUE</div>' : ''}
     ${config.billCopyLabel ? `<div class="c b lg mt4" style="letter-spacing:2px;">*** ${esc(config.billCopyLabel)} ***</div>` : ''}`;
@@ -99,7 +102,7 @@ export function buildSectionReceiptHtml(config) {
     cbd?.billingAddress && R2('Address', esc(cbd.billingAddress)),
     cbd?.billingState && R2('State', esc(`${cbd.billingState}${cbd.billingStateCode ? ` (${cbd.billingStateCode})` : ''}`)),
     cbd?.billingPincode && R2('PIN', esc(cbd.billingPincode)),
-    config.receiptLabel && R2('Bill No', `<strong style="letter-spacing:1px">${esc(config.receiptLabel)}</strong>`),
+    config.receiptLabel && !config.plainBill && R2('Bill No', `<strong style="letter-spacing:1px">${esc(config.receiptLabel)}</strong>`),
     // Order No row commented out (2026-12-08, client requirement): only the Bill No prints.
     // config.orderNoLabel && R2('Order No', esc(config.orderNoLabel)),
     config.waiterName && R2('Waiter', esc(config.waiterName)),
@@ -167,7 +170,7 @@ export function buildSectionReceiptHtml(config) {
   ${sections}
   ${totals}
   ${footer}
-  <div class="c sm mt4" style="opacity:0.45">POWERED BY SOFTYNEX</div>
+  ${config.plainBill ? '' : '<div class="c sm mt4" style="opacity:0.45">POWERED BY SOFTYNEX</div>'}
   ${!isPaid && !isDue ? '<div class="c b mt4">Thank You, Visit Again</div>' : ''}
   ${endLine(R) ? `<div class="c b mt4" style="font-size:11pt">${esc(endLine(R))}</div>` : ''}
   <div class="c sm mt8" style="opacity:0.35">— end of receipt —</div>

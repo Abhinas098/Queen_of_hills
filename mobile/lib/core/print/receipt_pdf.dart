@@ -129,7 +129,7 @@ Future<Uint8List> buildReceiptsPdf(List<Map<String, dynamic>> configs,
             marginBottom: 2 * PdfPageFormat.mm),
         build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, mainAxisSize: pw.MainAxisSize.min, children: [
           // Web receiptLogo.js: small 96 x 32 px, medium 140 x 48 px, large 72 px high and paper wide.
-          if (logo != null && !isCompactKot(config)) ...[
+          if (logo != null && !isCompactKot(config) && !isPlainBarBill(config, restaurant)) ...[
             pw.Center(child: pw.SizedBox(
                 width: const {'small': 72.0, 'large': 76 * PdfPageFormat.mm}[logoSizeMark(restaurant)] ?? 105,
                 height: const {'small': 24.0, 'large': 54.0}[logoSizeMark(restaurant)] ?? 36,

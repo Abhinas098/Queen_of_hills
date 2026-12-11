@@ -235,6 +235,8 @@ const tenantSchema = new mongoose.Schema(
     // "Verify" button on the Billing Register: the company admin permanently erases a bill.
     billVerifyEnabled: { type: Boolean, default: false },
     separateBarBillEnabled: { type: Boolean, default: false },
+// A bar-only bill prints its Bill No in place of the company heading.
+    plainBarBillEnabled: { type: Boolean, default: false },
     // Kitchen/Order functions disable switch (2026-09-10, agent.md) — INVERTED polarity from
     // every other flag on this schema: Kitchen/KOT and the standalone Order screen already exist
     // and work for every tenant today, so this defaults to `true` (unchanged behavior) and a

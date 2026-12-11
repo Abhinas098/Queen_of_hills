@@ -362,8 +362,10 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
   final b = StringBuffer();
 
   // ── header ──
-  if (rstr('name').isNotEmpty) b.writeln(center(rstr('name').toUpperCase()));
-  for (final l in headerLines(restaurant)) {
+  final plain = isPlainBarBill(c, restaurant);
+  if (plain && plainBillTitle(c).isNotEmpty) b.writeln(center(plainBillTitle(c)));
+  if (!plain && rstr('name').isNotEmpty) b.writeln(center(rstr('name').toUpperCase()));
+  for (final l in plain ? const <String>[] : headerLines(restaurant)) {
     for (final part in l.split('\n')) {
       for (final wrapped in _wrap(part.trim(), w)) {
         if (wrapped.isNotEmpty) b.writeln(center(wrapped));
@@ -427,7 +429,7 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
     }
     if (cb('billingPincode').isNotEmpty) b.writeln(col('PIN', cb('billingPincode')));
   }
-  if (str('receiptLabel').isNotEmpty) b.writeln(col('Bill No', str('receiptLabel')));
+  if (!plain && str('receiptLabel').isNotEmpty) b.writeln(col('Bill No', str('receiptLabel')));
   // Order No row commented out (2026-12-08, client requirement; web parity): only the
   // document's own number prints (Bill No / KOT-BOT ticket number).
   // if (str('orderNoLabel').isNotEmpty) b.writeln(col('Order No', str('orderNoLabel')));
@@ -549,7 +551,7 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
     for (final l in _wrap('Please settle the amount at earliest convenience.', w)) {
       b.writeln(center(l));
     }
-    b.writeln(center('POWERED BY SOFTYNEX'));
+    if (!plain) b.writeln(center('POWERED BY SOFTYNEX'));
   } else if (isPaid) {
     final method = str('paymentMethod');
     b.writeln(center('PAYMENT: ${paymentModeLabel(method)}'));
@@ -576,7 +578,7 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
     b.writeln();
     b.writeln(center('[ PAID ]'));
     b.writeln(center('Thank you for visiting!'));
-    b.writeln(center('POWERED BY SOFTYNEX'));
+    if (!plain) b.writeln(center('POWERED BY SOFTYNEX'));
   } else if (isWhite) {
     b.writeln(center('[ WHITE BILL ]'));
     b.writeln(center('Prices not shown - for verification only'));
@@ -589,7 +591,7 @@ String receiptToText(Map<String, dynamic> raw, {Map<String, dynamic> restaurant 
   }
   b.writeln();
   if (!isPaid && !isDue && !isKot && !isWhite) b.writeln(center('Thank You, Visit Again'));
-  if (endLine(restaurant).isNotEmpty) b.writeln(center(endLine(restaurant)));
+  if (!plain && endLine(restaurant).isNotEmpty) b.writeln(center(endLine(restaurant)));
   b.writeln(center('-- end of receipt --'));
   return b.toString();
 }

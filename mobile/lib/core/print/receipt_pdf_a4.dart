@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'receipt_pdf.dart';
 import 'receipt_builder.dart';
+import 'receipt_template.dart';
 import 'merge_bill_lines.dart';
 import '../../features/tables/happy_hour.dart';
 
@@ -104,12 +105,12 @@ Future<Uint8List> buildA4ReceiptPdf(Map<String, dynamic> raw,
 
   final detail = <MapEntry<String, String>>[
     if (stay == null) ...[
-      MapEntry('Bill No.', str('receiptLabel').isEmpty ? '-' : str('receiptLabel')),
+      if (!isPlainBarBill(c, restaurant)) MapEntry('Bill No.', str('receiptLabel').isEmpty ? '-' : str('receiptLabel')),
       MapEntry('Date', dateTime),
       if (tableDisplay.isNotEmpty) MapEntry('Table', tableDisplay),
     ] else ...[
       MapEntry('Guest Name', str('customerName').isEmpty ? '-' : str('customerName')),
-      MapEntry('Bill No.', str('receiptLabel').isEmpty ? '-' : str('receiptLabel')),
+      if (!isPlainBarBill(c, restaurant)) MapEntry('Bill No.', str('receiptLabel').isEmpty ? '-' : str('receiptLabel')),
       MapEntry('Phone', (stay['phone'] ?? str('customerPhone')).toString()),
       MapEntry('Bill Date', dateTime),
       if ((stay['address'] ?? '').toString().isNotEmpty) MapEntry('Guest Address', stay['address'].toString()),
@@ -211,7 +212,10 @@ Future<Uint8List> buildA4ReceiptPdf(Map<String, dynamic> raw,
   }
 
   bool on(String k) => restaurant[k] == true || c[k] == true;
-  final logo = on('a4LogoEnabled') ? await image(rstr('logo')) : null;
+  // A plain bar bill shows nothing about the company.
+  final plain = isPlainBarBill(c, restaurant);
+  String hdr(String k) => plain ? '' : rstr(k);
+  final logo = !plain && on('a4LogoEnabled') ? await image(rstr('logo')) : null;
   final logoPos = rstr('a4LogoPosition');
   // Same rules as the web: pay QR only while money is owed, review QRs only once paid.
   final upiId = rstr('paymentUpiId');
@@ -220,8 +224,8 @@ Future<Uint8List> buildA4ReceiptPdf(Map<String, dynamic> raw,
           '&pn=${Uri.encodeComponent(rstr('name').isEmpty ? 'Restaurant' : rstr('name'))}'
           '&am=${(_n(c['grandTotalRounded']) > 0 ? _n(c['grandTotalRounded']) : _n(c['grandTotal'])).toStringAsFixed(2)}&cu=INR'
       : '';
-  final reviewImage = on('reviewQrEnabled') && isPaid ? await image(rstr('reviewQrImage')) : null;
-  final reviewLink = on('reviewQrLinkEnabled') && isPaid ? rstr('reviewQrLink') : '';
+  final reviewImage = !plain && on('reviewQrEnabled') && isPaid ? await image(rstr('reviewQrImage')) : null;
+  final reviewLink = !plain && on('reviewQrLinkEnabled') && isPaid ? rstr('reviewQrLink') : '';
 
   pw.Widget qrBlock(pw.Widget code, String caption) => pw.Padding(
         padding: const pw.EdgeInsets.only(top: 8),
@@ -304,15 +308,15 @@ Future<Uint8List> buildA4ReceiptPdf(Map<String, dynamic> raw,
             pw.Padding(
                 padding: const pw.EdgeInsets.only(bottom: 5),
                 child: pw.SizedBox(width: 165, height: 60, child: pw.Image(logo, fit: pw.BoxFit.contain))),
-          pw.Text(_latin((rstr('name').isEmpty ? 'RESTAURANT' : rstr('name')).toUpperCase()), style: ts(18, bold: true)),
-          if ([rstr('address'), rstr('city'), rstr('pin')].any((e) => e.isNotEmpty))
-            pw.Text(_latin([rstr('address'), rstr('city'), rstr('pin')].where((e) => e.isNotEmpty).join(', ')),
+          pw.Text(_latin(plain ? plainBillTitle(c) : (rstr('name').isEmpty ? 'RESTAURANT' : rstr('name')).toUpperCase()), style: ts(18, bold: true)),
+          if ([hdr('address'), hdr('city'), hdr('pin')].any((e) => e.isNotEmpty))
+            pw.Text(_latin([hdr('address'), hdr('city'), hdr('pin')].where((e) => e.isNotEmpty).join(', ')),
                 style: ts(9, color: faint), textAlign: pw.TextAlign.center),
-          if (rstr('stateName').isNotEmpty) pw.Text(_latin('State: ${rstr('stateName')}'), style: ts(9, color: faint)),
-          if (rstr('tel').isNotEmpty) pw.Text(_latin('Tel: ${rstr('tel')}'), style: ts(9, color: faint)),
-          if (rstr('email').isNotEmpty) pw.Text(_latin('Email: ${rstr('email')}'), style: ts(9, color: faint)),
-          if (rstr('gstin').isNotEmpty) pw.Text(_latin('GSTIN: ${rstr('gstin')}'), style: ts(10, bold: true)),
-          if (rstr('fssai').isNotEmpty) pw.Text(_latin('FSSAI: ${rstr('fssai')}'), style: ts(9, color: faint)),
+          if (hdr('stateName').isNotEmpty) pw.Text(_latin('State: ${hdr('stateName')}'), style: ts(9, color: faint)),
+          if (hdr('tel').isNotEmpty) pw.Text(_latin('Tel: ${hdr('tel')}'), style: ts(9, color: faint)),
+          if (hdr('email').isNotEmpty) pw.Text(_latin('Email: ${hdr('email')}'), style: ts(9, color: faint)),
+          if (hdr('gstin').isNotEmpty) pw.Text(_latin('GSTIN: ${hdr('gstin')}'), style: ts(10, bold: true)),
+          if (hdr('fssai').isNotEmpty) pw.Text(_latin('FSSAI: ${hdr('fssai')}'), style: ts(9, color: faint)),
         ]),
       ),
       ),

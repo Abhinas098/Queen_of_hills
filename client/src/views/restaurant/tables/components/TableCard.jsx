@@ -361,8 +361,8 @@ function getReservationTimestamp(res) {
 
   // Handlers for Occupied Summary Popover (Exclusively on Click, auto-dismiss with animation on mouse leave)
   const handleClickSummary = (e) => {
-    e.stopPropagation();
     if (!isOccupied) return;
+    e.stopPropagation();
     if (summaryCloseTimer.current) clearTimeout(summaryCloseTimer.current);
     setSummaryAnchorEl(summaryAnchorEl ? null : e.currentTarget);
   };
@@ -423,17 +423,28 @@ function getReservationTimestamp(res) {
     setMenuAnchorEl(null);
   };
 
+  // A click on the card itself. The buttons and info rows stop their own clicks.
+  const handleCardClick = (e) => {
+    // Tooltips are portals, so their clicks reach here from outside the card.
+    if (!e.currentTarget.contains(e.target)) return;
+    if (isCleaning) return;
+    if (isAvailable && onQuickKot) onQuickKot(table.id);
+    else onOpenTable(table.id);
+  };
+
   return (
     <>
       <Box
+        onClick={handleCardClick}
         sx={{
           width: '100%',
           minWidth: 0,
-          height: { xs: '154px', sm: '162px' },
-          minHeight: { xs: '154px', sm: '162px' },
-          maxHeight: { xs: '154px', sm: '162px' },
+          height: { xs: '136px', sm: '140px' },
+          minHeight: { xs: '136px', sm: '140px' },
+          maxHeight: { xs: '136px', sm: '140px' },
           boxSizing: 'border-box',
-          p: { xs: '10px 12px', sm: '12px 14px' },
+          cursor: isCleaning ? 'default' : 'pointer',
+          p: { xs: '8px 10px', sm: '9px 11px' },
           borderRadius: '16px',
           bgcolor: '#FFFFFF',
           border: '1.2px solid #F1ECE8',
@@ -467,7 +478,7 @@ function getReservationTimestamp(res) {
               noWrap
               sx={{
                 fontWeight: 900,
-                fontSize: '1.15rem',
+                fontSize: '1.02rem',
                 color: '#131E2C',
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em'
@@ -527,9 +538,9 @@ function getReservationTimestamp(res) {
             onMouseLeave={handleMouseLeaveReservation}
             sx={{
               width: '100%',
-              height: '34px',
-              minHeight: '34px',
-              maxHeight: '34px',
+              height: '30px',
+              minHeight: '30px',
+              maxHeight: '30px',
               boxSizing: 'border-box',
               display: 'flex',
               alignItems: 'center',
@@ -617,9 +628,9 @@ function getReservationTimestamp(res) {
             onMouseLeave={handleMouseLeaveSummary}
             sx={{
               width: '100%',
-              height: '34px',
-              minHeight: '34px',
-              maxHeight: '34px',
+              height: '30px',
+              minHeight: '30px',
+              maxHeight: '30px',
               boxSizing: 'border-box',
               display: 'flex',
               alignItems: 'center',
@@ -708,9 +719,9 @@ function getReservationTimestamp(res) {
                 }}
                 sx={{
                   flex: 1,
-                  height: '32px',
-                  minHeight: '32px',
-                  maxHeight: '32px',
+                  height: '28px',
+                  minHeight: '28px',
+                  maxHeight: '28px',
                   py: 0,
                   borderRadius: '10px',
                   bgcolor: '#EBF2F7',
@@ -733,10 +744,10 @@ function getReservationTimestamp(res) {
                 size="small"
                 onClick={handleOpen3DotMenu}
                 sx={{
-                  width: 32,
-                  height: 32,
-                  minWidth: 32,
-                  minHeight: 32,
+                  width: 28,
+                  height: 28,
+                  minWidth: 28,
+                  minHeight: 28,
                   borderRadius: '10px',
                   border: '1.2px solid #E2E8F0',
                   bgcolor: '#FFFFFF',
@@ -762,9 +773,9 @@ function getReservationTimestamp(res) {
                 }}
                 sx={{
                   flex: 1,
-                  height: '32px',
-                  minHeight: '32px',
-                  maxHeight: '32px',
+                  height: '28px',
+                  minHeight: '28px',
+                  maxHeight: '28px',
                   py: 0,
                   borderRadius: '10px',
                   bgcolor: '#EAF8F0',
@@ -791,10 +802,10 @@ function getReservationTimestamp(res) {
                     if (onReserve) onReserve(table.id);
                   }}
                   sx={{
-                    width: 32,
-                    height: 32,
-                    minWidth: 32,
-                    minHeight: 32,
+                    width: 28,
+                    height: 28,
+                    minWidth: 28,
+                    minHeight: 28,
                     borderRadius: '10px',
                     bgcolor: '#F5F3FF',
                     border: '1.2px solid #DDD6FE',
@@ -812,10 +823,10 @@ function getReservationTimestamp(res) {
                 size="small"
                 onClick={handleOpen3DotMenu}
                 sx={{
-                  width: 32,
-                  height: 32,
-                  minWidth: 32,
-                  minHeight: 32,
+                  width: 28,
+                  height: 28,
+                  minWidth: 28,
+                  minHeight: 28,
                   borderRadius: '10px',
                   border: '1.2px solid #E2E8F0',
                   bgcolor: '#FFFFFF',
@@ -840,9 +851,9 @@ function getReservationTimestamp(res) {
                 }}
                 sx={{
                   flex: 1,
-                  height: '32px',
-                  minHeight: '32px',
-                  maxHeight: '32px',
+                  height: '28px',
+                  minHeight: '28px',
+                  maxHeight: '28px',
                   py: 0,
                   borderRadius: '10px',
                   bgcolor: isUpcomingSoon ? '#F5F3FF' : '#EAF8F0',
@@ -869,10 +880,10 @@ function getReservationTimestamp(res) {
                     if (onReserve) onReserve(table.id);
                   }}
                   sx={{
-                    width: 32,
-                    height: 32,
-                    minWidth: 32,
-                    minHeight: 32,
+                    width: 28,
+                    height: 28,
+                    minWidth: 28,
+                    minHeight: 28,
                     borderRadius: '10px',
                     bgcolor: '#F5F3FF',
                     border: '1.2px solid #DDD6FE',
@@ -890,10 +901,10 @@ function getReservationTimestamp(res) {
                 size="small"
                 onClick={handleOpen3DotMenu}
                 sx={{
-                  width: 32,
-                  height: 32,
-                  minWidth: 32,
-                  minHeight: 32,
+                  width: 28,
+                  height: 28,
+                  minWidth: 28,
+                  minHeight: 28,
                   borderRadius: '10px',
                   border: '1.2px solid #E2E8F0',
                   bgcolor: '#FFFFFF',
@@ -920,9 +931,9 @@ function getReservationTimestamp(res) {
                 }}
                 sx={{
                   flex: 1,
-                  height: '32px',
-                  minHeight: '32px',
-                  maxHeight: '32px',
+                  height: '28px',
+                  minHeight: '28px',
+                  maxHeight: '28px',
                   py: 0,
                   borderRadius: '10px',
                   bgcolor: '#FFF3EE',
@@ -952,10 +963,10 @@ function getReservationTimestamp(res) {
                     else onOpenTable(table.id);
                   }}
                   sx={{
-                    width: 32,
-                    height: 32,
-                    minWidth: 32,
-                    minHeight: 32,
+                    width: 28,
+                    height: 28,
+                    minWidth: 28,
+                    minHeight: 28,
                     borderRadius: '10px',
                     bgcolor: '#66C3A6',
                     color: '#FFFFFF',
@@ -974,10 +985,10 @@ function getReservationTimestamp(res) {
                     else onOpenTable(table.id);
                   }}
                   sx={{
-                    width: 32,
-                    height: 32,
-                    minWidth: 32,
-                    minHeight: 32,
+                    width: 28,
+                    height: 28,
+                    minWidth: 28,
+                    minHeight: 28,
                     borderRadius: '10px',
                     bgcolor: '#DE5A3D',
                     color: '#FFFFFF',
@@ -993,10 +1004,10 @@ function getReservationTimestamp(res) {
                 size="small"
                 onClick={handleOpen3DotMenu}
                 sx={{
-                  width: 32,
-                  height: 32,
-                  minWidth: 32,
-                  minHeight: 32,
+                  width: 28,
+                  height: 28,
+                  minWidth: 28,
+                  minHeight: 28,
                   borderRadius: '10px',
                   border: '1.2px solid #E2E8F0',
                   bgcolor: '#FFFFFF',

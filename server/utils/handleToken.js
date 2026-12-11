@@ -67,6 +67,7 @@ const handleToken = async (user, statusCode, message, isMobile, res, tenantId = 
       qrOrderingEnabled: tenant.qrOrderingEnabled === true,
       billVerifyEnabled: tenant.billVerifyEnabled === true,
       separateBarBillEnabled: tenant.separateBarBillEnabled === true,
+      plainBarBillEnabled: tenant.plainBarBillEnabled === true,
       birthdayOfferEnabled: tenant.birthdayOfferEnabled === true,
       modifiedKotReportEnabled: tenant.modifiedKotReportEnabled === true,
       kotRemarkPopupEnabled: tenant.kotRemarkPopupEnabled === true,
