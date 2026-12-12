@@ -1009,6 +1009,10 @@ function normalizeMasterEntry(item = {}) {
   return { ...item, id: item._id || item.id };
 }
 
+export async function fetchSuppliersPage(params) {
+  const response = await axios.get('/api/v1/restaurant-masters/suppliers', { params });
+  return { rows: (response?.data?.data || []).map(normalizeMasterEntry), meta: response?.data?.meta || {} };
+}
 export async function fetchSuppliers() {
   const response = await axios.get('/api/v1/restaurant-masters/suppliers');
   return (response?.data?.data || []).map(normalizeMasterEntry);
@@ -1026,6 +1030,10 @@ export async function deleteSupplierById(id) {
   return id;
 }
 
+export async function fetchStockItemsPage(params) {
+  const response = await axios.get('/api/v1/restaurant-masters/stock-items', { params });
+  return { rows: (response?.data?.data || []).map(normalizeMasterEntry), meta: response?.data?.meta || {} };
+}
 export async function fetchStockItems() {
   const response = await axios.get('/api/v1/restaurant-masters/stock-items');
   return (response?.data?.data || []).map(normalizeMasterEntry);
@@ -1281,8 +1289,8 @@ export async function importStockItemRows(rows, updateExisting = false) {
 }
 
 // Receipt Note (Purchase) Excel Import (Super Admin switch menuExcelImportEnabled). `rows` come from the sheet.
-export async function importReceiptNoteRows(rows) {
-  const response = await axios.post('/api/v1/receipt-notes/import', { rows });
+export async function importReceiptNoteRows(rows, preview = false) {
+  const response = await axios.post('/api/v1/receipt-notes/import', { rows, preview });
   return response?.data?.data;
 }
 

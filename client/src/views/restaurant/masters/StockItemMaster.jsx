@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -39,13 +39,10 @@ import Grid from '@mui/system/Grid';
 import useAuth from '../../../hooks/useAuth';
 import StockItemImportButton from '../../masters/StockItemImportButton';
 import { openSnackbar } from '../../../store/slices/snackbar';
-import {
-  fetchStockItemsData,
-  createStockItemEntry,
-  updateStockItemEntry,
-  deleteStockItemEntry,
-  fetchItemTypeMastersData
-} from '../../../store/slices/restaurant';
+import { fetchItemTypeMastersData } from '../../../store/slices/restaurant';
+import { createStockItem, deleteStockItemById, fetchStockItemsPage, updateStockItemById } from '../../../api/restaurant';
+import usePagedList from './usePagedList';
+import PagedListFooter from './PagedListFooter';
 
 const GRADIENT = 'linear-gradient(135deg, #DE5A3D 0%, #D44E31 100%)';
 const BRAND = '#DE5A3D';
@@ -60,9 +57,8 @@ export default function StockItemMaster() {
   const dispatch = useDispatch();
   const { modules } = useAuth();
   const barModuleEnabled = !!modules?.includes('bar-module');
-  const stockItems = useSelector((s) => s.restaurant.stockItems || []);
   const itemTypes = useSelector((s) => s.restaurant.itemTypeMasters || []);
-  const mutating = useSelector((s) => s.restaurant.mutating);
+  const [mutating, setMutating] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -74,7 +70,6 @@ export default function StockItemMaster() {
   const [selectedType, setSelectedType] = useState('ALL');
 
   useEffect(() => {
-    dispatch(fetchStockItemsData());
     dispatch(fetchItemTypeMastersData());
   }, [dispatch]);
 
@@ -98,52 +93,42 @@ export default function StockItemMaster() {
 
   const handleSave = async () => {
     if (!form.name.trim()) return;
+    setMutating(true);
     try {
       if (editTarget) {
-        await dispatch(updateStockItemEntry({ id: editTarget.id || editTarget._id, payload: form })).unwrap();
+        await updateStockItemById(editTarget.id || editTarget._id, form);
         dispatch(openSnackbar({ open: true, message: 'Stock item updated successfully', severity: 'success' }));
       } else {
-        await dispatch(createStockItemEntry(form)).unwrap();
+        await createStockItem(form);
         dispatch(openSnackbar({ open: true, message: 'Stock item added successfully', severity: 'success' }));
       }
       setDialogOpen(false);
+      reload();
     } catch (e) {
       dispatch(openSnackbar({ open: true, message: e?.message || 'Operation failed', severity: 'error' }));
+    } finally {
+      setMutating(false);
     }
   };
 
   const handleDelete = async () => {
+    setMutating(true);
     try {
-      await dispatch(deleteStockItemEntry(deleteTarget.id || deleteTarget._id)).unwrap();
+      await deleteStockItemById(deleteTarget.id || deleteTarget._id);
       dispatch(openSnackbar({ open: true, message: `"${deleteTarget.name}" deleted`, severity: 'info' }));
       setDeleteTarget(null);
+      reload();
     } catch (e) {
       dispatch(openSnackbar({ open: true, message: e?.message || 'Delete failed', severity: 'error' }));
+    } finally {
+      setMutating(false);
     }
   };
 
-  const filteredItems = useMemo(() => {
-    return stockItems.filter((item) => {
-      const matchQuery =
-        !searchTerm.trim() ||
-        (item.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (item.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (item.unit || '').toLowerCase().includes(searchTerm.toLowerCase());
-
-      const matchType = selectedType === 'ALL' || item.category === selectedType;
-
-      return matchQuery && matchType;
-    });
-  }, [stockItems, searchTerm, selectedType]);
-
-  const uniqueCategories = useMemo(() => {
-    const list = Array.from(new Set(stockItems.map((s) => s.category).filter(Boolean)));
-    return list;
-  }, [stockItems]);
-
-  const itemsWithReorder = useMemo(() => {
-    return stockItems.filter((i) => Number(i.reorderLevel) > 0).length;
-  }, [stockItems]);
+  const list = usePagedList(fetchStockItemsPage, { search: searchTerm, category: selectedType === 'ALL' ? '' : selectedType });
+  const { rows: filteredItems, meta, reload } = list;
+  const totalCount = meta.total || 0;
+  const uniqueCategories = meta.categories || [];
 
   return (
     <Stack spacing={2.5}>
@@ -210,7 +195,7 @@ export default function StockItemMaster() {
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <StockItemImportButton
               withLiquor={barModuleEnabled}
-              onImported={() => dispatch(fetchStockItemsData())}
+              onImported={reload}
               variant="contained"
               sx={{ bgcolor: 'rgba(255,255,255,0.18)', color: '#FFFFFF', fontWeight: 700, fontSize: '0.8rem', borderRadius: '12px', px: 2, height: 38, textTransform: 'none', boxShadow: 'none', '&:hover': { bgcolor: 'rgba(255,255,255,0.28)' } }}
             />
@@ -259,7 +244,7 @@ export default function StockItemMaster() {
                 TOTAL RAW MATERIALS
               </Typography>
               <Typography sx={{ fontSize: '1.45rem', fontWeight: 900, color: '#0F172A', mt: 0.5, letterSpacing: '-0.02em' }}>
-                {stockItems.length} Items
+                {totalCount} Items
               </Typography>
             </Box>
             <Box
@@ -377,7 +362,7 @@ export default function StockItemMaster() {
             </TextField>
 
             <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#64748B', whiteSpace: 'nowrap' }}>
-              Showing {filteredItems.length} of {stockItems.length} items
+              Showing {filteredItems.length} of {meta.matched || 0} items
             </Typography>
           </Stack>
         </Stack>
@@ -393,7 +378,9 @@ export default function StockItemMaster() {
           boxShadow: '0 4px 16px rgba(15,23,42,0.03)'
         }}
       >
-        {filteredItems.length === 0 ? (
+        {filteredItems.length === 0 && (list.loading || list.error) ? (
+          <PagedListFooter list={list} />
+        ) : filteredItems.length === 0 ? (
           <Box sx={{ py: 8, px: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
             <Box
               sx={{
@@ -632,6 +619,7 @@ export default function StockItemMaster() {
             </Table>
           </TableContainer>
         )}
+        {filteredItems.length > 0 && <PagedListFooter list={list} />}
       </Box>
 
       {/* ── Add / Edit Dialog Modal ───────────────────────────────────────── */}

@@ -136,6 +136,7 @@ export default function ReceiptNoteDialog({ open, mode, receiptNote = null, part
           _key: `existing-${index}`,
           itemName: item.itemName || '',
           category: item.category || '',
+          subCategory: item.subCategory || '',
           location: item.location || '',
           unit: item.unit || '',
           quantity: item.quantity ?? '',
@@ -261,6 +262,7 @@ export default function ReceiptNoteDialog({ open, mode, receiptNote = null, part
       items: items.map((item) => ({
         itemName: item.itemName.trim(),
         category: item.category.trim(),
+        subCategory: item.subCategory || '',
         location: item.location.trim(),
         unit: item.unit.trim(),
         quantity: Number(item.quantity) || 0,

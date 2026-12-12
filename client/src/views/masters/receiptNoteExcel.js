@@ -34,6 +34,32 @@ const EXAMPLES = [
   ['Royal Wines', 'RW-77', '2026-12-02', '', 'no', 'Royal Stag 750', 'Liquor', 'Main Store', 'PCS', 24, 620, 0, 0, '', '', '', '', '']
 ];
 
+// The Bar sheet: Category (Bar), Unit (PCS) and anything about GST are not asked.
+const barColumn = (key, header, width, required, help) => ({ key, header, width, required, help });
+const shared = (key) => COLUMNS.find((column) => column.key === key);
+const BAR_COLUMNS = [
+  shared('party'),
+  shared('invoiceNo'),
+  shared('invoiceDate'),
+  barColumn('item', 'Item', 28, true, 'Brand name without the size. The size is added to the name.'),
+  barColumn('subCategory', 'Sub Category', 18, true, 'For example Whisky, Rum, Beer.'),
+  barColumn('bottleSizeMl', 'Bottle Size (ML)', 18, true, 'For example 750, 650, 180.'),
+  barColumn('quantity', 'Bottles', 10, true, 'Number of bottles, a whole number.'),
+  barColumn('rate', 'Rate', 12, true, 'Price of one bottle.'),
+  shared('discount'),
+  shared('location'),
+  shared('address'),
+  shared('state'),
+  shared('stateCode'),
+  shared('pincode'),
+  shared('contactNumber')
+];
+
+const BAR_EXAMPLES = [
+  ['Royal Wines', 'RW-77', '2026-12-02', 'Royal Stag', 'Whisky', 750, 24, 620, 0, 'Main Store'],
+  ['Royal Wines', 'RW-77', '2026-12-02', 'Kingfisher Strong', 'Beer', 650, 60, 140, 0, 'Main Store']
+];
+
 function fillSheet(sheet, columns, rows) {
   sheet.columns = columns.map((column) => ({ header: column.header, width: column.width }));
   rows.forEach((row) => sheet.addRow(row));
@@ -44,11 +70,11 @@ function fillSheet(sheet, columns, rows) {
   sheet.views = [{ state: 'frozen', ySplit: 1 }];
 }
 
-export async function downloadDemoSheet() {
+async function saveDemo(columns, examples, fileName) {
   const workbook = new ExcelJS.Workbook();
-  fillSheet(workbook.addWorksheet(SHEET), COLUMNS, []);
+  fillSheet(workbook.addWorksheet(SHEET), columns, []);
   // Examples are on their own sheet; only the Purchases sheet is imported.
-  fillSheet(workbook.addWorksheet('Example'), COLUMNS, EXAMPLES);
+  fillSheet(workbook.addWorksheet('Example'), columns, examples);
   const help = workbook.addWorksheet('Instructions');
   fillSheet(
     help,
@@ -57,7 +83,7 @@ export async function downloadDemoSheet() {
       { header: 'Required', width: 12 },
       { header: 'What to write', width: 80 }
     ],
-    COLUMNS.map((column) => [column.header, column.required ? 'Yes' : 'No', column.help])
+    columns.map((column) => [column.header, column.required ? 'Yes' : 'No', column.help])
   );
   help.addRow([]);
   [
@@ -71,10 +97,13 @@ export async function downloadDemoSheet() {
   const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = DEMO_FILE;
+  link.download = fileName;
   link.click();
   URL.revokeObjectURL(url);
 }
+
+export const downloadDemoSheet = () => saveDemo(COLUMNS, EXAMPLES, DEMO_FILE);
+export const downloadBarDemoSheet = () => saveDemo(BAR_COLUMNS, BAR_EXAMPLES, 'bar-purchase-demo.xlsx');
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -95,7 +124,7 @@ function cellText(value) {
 const plain = (header) => header.toLowerCase().replace(/\s+/g, '');
 
 // The filled rows of the Purchases sheet, each with its Excel row number. Throws a message for the user.
-export async function readSheet(data) {
+async function readColumns(data, columns) {
   const workbook = new ExcelJS.Workbook();
   try {
     await workbook.xlsx.load(data);
@@ -107,7 +136,7 @@ export async function readSheet(data) {
 
   const positions = new Map();
   sheet.getRow(1).eachCell((cell, column) => positions.set(plain(cellText(cell.value)), column));
-  const missing = COLUMNS.filter((column) => column.required && !positions.has(plain(column.header)));
+  const missing = columns.filter((column) => column.required && !positions.has(plain(column.header)));
   if (missing.length) throw new Error(`Column missing: ${missing.map((column) => column.header).join(', ')}. Use the demo sheet.`);
 
   const rows = [];
@@ -115,7 +144,7 @@ export async function readSheet(data) {
     if (number === 1) return;
     const entry = { row: number };
     let filled = false;
-    COLUMNS.forEach((column) => {
+    columns.forEach((column) => {
       const position = positions.get(plain(column.header));
       entry[column.key] = position ? cellText(row.getCell(position).value) : '';
       if (entry[column.key]) filled = true;
@@ -126,3 +155,7 @@ export async function readSheet(data) {
   if (rows.length > MAX_ROWS) throw new Error(`The sheet has too many rows. Import at most ${MAX_ROWS} rows at a time.`);
   return rows;
 }
+
+export const readSheet = (data) => readColumns(data, COLUMNS);
+// A Food sheet uploaded as Bar is refused here: it has no Sub Category or Bottle Size column.
+export const readBarSheet = async (data) => (await readColumns(data, BAR_COLUMNS)).map((row) => ({ ...row, bar: true }));

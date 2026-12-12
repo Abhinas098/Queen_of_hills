@@ -47,7 +47,9 @@ function buildComputedItemsAndTotals(rawItems, interstate) {
     const igst = interstate ? gstAmount : 0;
     const totalAmount = round2(amount + cgst + sgst + igst);
 
-    return { itemName, category, location, unit, quantity, rate, discount, gstRate, amount, cgst, sgst, igst, totalAmount };
+    const subCategory = String(raw.subCategory || "").trim();
+
+    return { itemName, category, ...(subCategory && { subCategory }), location, unit, quantity, rate, discount, gstRate, amount, cgst, sgst, igst, totalAmount };
   });
 
   const totals = items.reduce(

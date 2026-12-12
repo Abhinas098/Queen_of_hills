@@ -6,6 +6,7 @@ const receiptNoteItemSchema = new mongoose.Schema(
   {
     itemName: { type: String, required: true, trim: true },
     category: { type: String, trim: true, default: "" }, // e.g. Meat, Vegetable, Spice, Dairy — free text, same as itemName (no managed master, brain.md §23.1)
+    subCategory: { type: String, trim: true }, // Bar purchase import only, e.g. Whisky, Beer
     location: { type: String, trim: true, default: "" }, // e.g. Main Store, Main Kitchen — which store/section received this item; free text, same convention as category
     unit: { type: String, trim: true, default: "" }, // e.g. KG, GM, ML, L, PCS — quantity's unit of measure; needed so a purchase can feed the Restaurant Inventory ledger (server/models/RestaurantStockMovement.js) with a well-defined quantity, not just a bare number
     quantity: { type: Number, required: true, min: 0 },

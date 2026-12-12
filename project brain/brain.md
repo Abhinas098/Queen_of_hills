@@ -23884,3 +23884,14 @@ Notes: `.claude/session-notes/2026-12-08-table-speed-and-waiters.md`.
 ## Plain bar bill (2026-12-11)
 
 `Tenant.plainBarBillEnabled` (default off): a bill with only bar items prints its Bill No in place of the company heading, with no "Powered by" line. Rule: `isPlainBarBill` (web `tables/receiptHeader.js`, Dart `core/print/receipt_template.dart`). A new print renderer or company/software line must respect it. Details: `.claude/session-notes/2026-12-11-plain-bar-bill.md`.
+
+## 270. Purchase import: Food / Bar sheets and a preview (2026-12-12)
+
+Ported from the sister repo `testing-serveops` (commit 26648ee). Import Purchases has a Food and a Bar sheet. Bar rows (`bar: true`) get category Bar, unit PCS, no GST, the size added to the item name and `items[].subCategory` (so the Item Type "Bar" and unit "PCS" must be in the masters). Choosing a file calls the import with `preview: true` (nothing saved, no voucher number drawn); Import saves. Menu and master Excel imports are unchanged. Web only: the phone app has no Excel import.
+
+## 271. Company Master and Stock Item Master load in blocks (2026-12-12)
+
+Ported from `testing-serveops` (commit ced8100).
+
+- `GET /restaurant-masters/suppliers` and `/stock-items` take `limit`, `skip`, `search` (and `category` for stock items) and then also return `meta` (total, matched, withGstin / categories). Without `limit` they return the whole list, which the dropdowns and the phone app still use.
+- The two master pages use `views/restaurant/masters/usePagedList.js` + `PagedListFooter.jsx` (50 rows, more on scroll) and call the API directly, not the Redux thunks.

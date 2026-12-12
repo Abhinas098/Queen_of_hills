@@ -13,9 +13,35 @@ const ErrorHandler = require("../middlewares/errorHandler");
 // simple {..fields, active} recipe as brain.md §22's "SIMPLE HOTEL MASTERS" — get (active only,
 // sorted by name), create, update, soft-delete via active:false.
 
+// The master pages ask for one block of rows (?limit=&skip=&search=). Without `limit` the whole list is
+// returned, as the dropdowns on other pages need it.
+function pagedQuery(query, searchFields) {
+  const limit = Math.min(Math.max(parseInt(query.limit, 10) || 0, 0), 500);
+  if (!limit) return null;
+  const filter = { active: true };
+  const search = String(query.search || "").trim();
+  if (search) {
+    const regex = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+    filter.$or = searchFields.map((field) => ({ [field]: regex }));
+  }
+  return { filter, limit, skip: Math.max(parseInt(query.skip, 10) || 0, 0) };
+}
+
+const findPage = (Model, { filter, limit, skip }) => Model.find(filter).sort({ name: 1, _id: 1 }).skip(skip).limit(limit);
+
 // ─── SUPPLIER / COMPANY MASTER ──────────────────────────────────────────────
 
 const getSuppliers = catchAsync(async (req, res) => {
+  const paged = pagedQuery(req.query, ["name", "gstin", "contactPerson", "phone", "address"]);
+  if (paged) {
+    const [data, matched, total, withGstin] = await Promise.all([
+      findPage(SupplierMaster, paged),
+      SupplierMaster.countDocuments(paged.filter),
+      SupplierMaster.countDocuments({ active: true }),
+      SupplierMaster.countDocuments({ active: true, gstin: { $nin: ["", null] } }),
+    ]);
+    return res.status(200).json({ success: true, status: 200, data, meta: { matched, total, withGstin } });
+  }
   const suppliers = await SupplierMaster.find({ active: true }).sort({ name: 1 });
   res.status(200).json({ success: true, status: 200, message: "Suppliers fetched successfully", data: suppliers });
 });
@@ -73,6 +99,18 @@ const deleteSupplier = catchAsync(async (req, res, next) => {
 // ─── STOCK ITEM MASTER (RAW MATERIALS) ──────────────────────────────────────
 
 const getStockItems = catchAsync(async (req, res) => {
+  const paged = pagedQuery(req.query, ["name", "category", "unit"]);
+  if (paged) {
+    const category = String(req.query.category || "");
+    if (category) paged.filter.category = category;
+    const [data, matched, total, categories] = await Promise.all([
+      findPage(StockItemMaster, paged),
+      StockItemMaster.countDocuments(paged.filter),
+      StockItemMaster.countDocuments({ active: true }),
+      StockItemMaster.distinct("category", { active: true }),
+    ]);
+    return res.status(200).json({ success: true, status: 200, data, meta: { matched, total, categories: categories.filter(Boolean).sort() } });
+  }
   const stockItems = await StockItemMaster.find({ active: true }).sort({ name: 1 });
   res.status(200).json({ success: true, status: 200, message: "Stock items fetched successfully", data: stockItems });
 });

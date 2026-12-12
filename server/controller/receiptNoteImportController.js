@@ -33,11 +33,22 @@ const importReceiptNotes = catchAsync(async (req, res, next) => {
     locations: asMap(locations),
   });
 
+  // `preview` saves nothing and draws no voucher number: it returns what an import would add.
+  const preview = req.body.preview === true;
   const notes = [];
   const failed = [];
   for (const invoice of invoices) {
     try {
       const { items, totals } = buildComputedItemsAndTotals(invoice.items, invoice.header.interstate);
+      if (preview) {
+        notes.push({
+          party: invoice.party,
+          invoiceNo: invoice.invoiceNo,
+          grandTotal: totals.grandTotal,
+          lines: items.map((i) => ({ name: i.itemName, category: i.category, subCategory: i.subCategory || "", quantity: i.quantity, unit: i.unit, rate: i.rate, total: i.totalAmount })),
+        });
+        continue;
+      }
       const note = await ReceiptNote.create({
         voucherNumber: await getNextVoucherNumber(), // drawn only after the invoice passed every check
         supplierInvoiceNumber: invoice.invoiceNo,
@@ -72,7 +83,7 @@ const importReceiptNotes = catchAsync(async (req, res, next) => {
         const name = item.itemName.toLowerCase();
         if (known.has(name) || seen.has(name)) continue;
         seen.add(name);
-        warnings.push({ row: invoice.firstRow, name: item.itemName, reason: "Saved, but this item is not in the Stock Item Master" });
+        warnings.push({ row: invoice.firstRow, name: item.itemName, reason: preview ? "Not in the Stock Item Master" : "Saved, but this item is not in the Stock Item Master" });
       }
     }
   }
@@ -83,8 +94,9 @@ const importReceiptNotes = catchAsync(async (req, res, next) => {
     status: 200,
     message: "Import finished",
     data: {
-      addedCount: notes.length,
-      notes,
+      addedCount: preview ? 0 : notes.length,
+      notes: preview ? [] : notes,
+      ...(preview && { invoices: notes }),
       skipped: skipped.map(asEntry),
       errors: [...errors, ...failed].map(asEntry),
       warnings,

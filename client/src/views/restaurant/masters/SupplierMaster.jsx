@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
 
@@ -37,7 +37,9 @@ import Grid from '@mui/system/Grid';
 import GstinField from '../../../ui-component/GstinField';
 import CompanyImportButton from '../../masters/CompanyImportButton';
 import { openSnackbar } from '../../../store/slices/snackbar';
-import { fetchSuppliersData, createSupplierEntry, updateSupplierEntry, deleteSupplierEntry } from '../../../store/slices/restaurant';
+import { createSupplier, deleteSupplierById, fetchSuppliersPage, updateSupplierById } from '../../../api/restaurant';
+import usePagedList from './usePagedList';
+import PagedListFooter from './PagedListFooter';
 
 const GRADIENT = 'linear-gradient(135deg, #DE5A3D 0%, #D44E31 100%)';
 const BRAND = '#DE5A3D';
@@ -48,8 +50,7 @@ function getInitialForm() {
 
 export default function SupplierMaster() {
   const dispatch = useDispatch();
-  const suppliers = useSelector((s) => s.restaurant.suppliers || []);
-  const mutating = useSelector((s) => s.restaurant.mutating);
+  const [mutating, setMutating] = useState(false);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -58,10 +59,6 @@ export default function SupplierMaster() {
   const [form, setForm] = useState(getInitialForm());
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
-
-  useEffect(() => {
-    dispatch(fetchSuppliersData());
-  }, [dispatch]);
 
   const handleOpenAdd = () => {
     setEditTarget(null);
@@ -87,47 +84,40 @@ export default function SupplierMaster() {
 
   const handleSave = async () => {
     if (!form.name.trim()) return;
+    setMutating(true);
     try {
       if (editTarget) {
-        await dispatch(updateSupplierEntry({ id: editTarget.id || editTarget._id, payload: form })).unwrap();
+        await updateSupplierById(editTarget.id || editTarget._id, form);
         dispatch(openSnackbar({ open: true, message: 'Company details updated', severity: 'success' }));
       } else {
-        await dispatch(createSupplierEntry(form)).unwrap();
+        await createSupplier(form);
         dispatch(openSnackbar({ open: true, message: 'Company created successfully', severity: 'success' }));
       }
       setDialogOpen(false);
+      reload();
     } catch (e) {
       dispatch(openSnackbar({ open: true, message: e?.message || 'Operation failed', severity: 'error' }));
+    } finally {
+      setMutating(false);
     }
   };
 
   const handleDelete = async () => {
+    setMutating(true);
     try {
-      await dispatch(deleteSupplierEntry(deleteTarget.id || deleteTarget._id)).unwrap();
+      await deleteSupplierById(deleteTarget.id || deleteTarget._id);
       dispatch(openSnackbar({ open: true, message: `"${deleteTarget.name}" removed`, severity: 'info' }));
       setDeleteTarget(null);
+      reload();
     } catch (e) {
       dispatch(openSnackbar({ open: true, message: e?.message || 'Delete failed', severity: 'error' }));
+    } finally {
+      setMutating(false);
     }
   };
 
-  const filteredSuppliers = useMemo(() => {
-    if (!searchTerm.trim()) return suppliers;
-    const term = searchTerm.toLowerCase();
-    return suppliers.filter(
-      (s) =>
-        (s.name || '').toLowerCase().includes(term) ||
-        (s.gstin || '').toLowerCase().includes(term) ||
-        (s.contactPerson || '').toLowerCase().includes(term) ||
-        (s.phone || '').toLowerCase().includes(term) ||
-        (s.address || '').toLowerCase().includes(term)
-    );
-  }, [suppliers, searchTerm]);
-
-  const uniqueStates = useMemo(() => {
-    const list = Array.from(new Set(suppliers.map((s) => s.state).filter(Boolean)));
-    return list;
-  }, [suppliers]);
+  const list = usePagedList(fetchSuppliersPage, { search: searchTerm });
+  const { rows: filteredSuppliers, meta, reload } = list;
 
   return (
     <Stack spacing={2.5}>
@@ -194,7 +184,7 @@ export default function SupplierMaster() {
           <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <CompanyImportButton
               type="restaurant"
-              onImported={() => dispatch(fetchSuppliersData())}
+              onImported={reload}
               variant="contained"
               sx={{
                 bgcolor: 'rgba(255,255,255,0.18)',
@@ -256,7 +246,7 @@ export default function SupplierMaster() {
                 REGISTERED COMPANIES
               </Typography>
               <Typography sx={{ fontSize: '1.45rem', fontWeight: 900, color: '#0F172A', mt: 0.5, letterSpacing: '-0.02em' }}>
-                {suppliers.length} Vendors
+                {meta.total || 0} Vendors
               </Typography>
             </Box>
             <Box
@@ -297,7 +287,7 @@ export default function SupplierMaster() {
                 GST REGISTERED
               </Typography>
               <Typography sx={{ fontSize: '1.45rem', fontWeight: 900, color: '#0F766E', mt: 0.5, letterSpacing: '-0.02em' }}>
-                {suppliers.filter((s) => Boolean(s.gstin)).length} Active
+                {meta.withGstin || 0} Active
               </Typography>
             </Box>
             <Box
@@ -373,7 +363,9 @@ export default function SupplierMaster() {
           overflow: 'hidden'
         }}
       >
-        {filteredSuppliers.length === 0 ? (
+        {filteredSuppliers.length === 0 && (list.loading || list.error) ? (
+          <PagedListFooter list={list} />
+        ) : filteredSuppliers.length === 0 ? (
           <Box sx={{ py: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, bgcolor: '#FFFFFF' }}>
             <Box sx={{ width: 56, height: 56, borderRadius: '16px', bgcolor: '#FFF1EE', display: 'grid', placeItems: 'center' }}>
               <DomainRoundedIcon sx={{ fontSize: 28, color: BRAND }} />
@@ -535,6 +527,7 @@ export default function SupplierMaster() {
             </Table>
           </TableContainer>
         )}
+        {filteredSuppliers.length > 0 && <PagedListFooter list={list} />}
       </Box>
 
       {/* ── Add / Edit Dialog ─────────────────────────────────────────────── */}

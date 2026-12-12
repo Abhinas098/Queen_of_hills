@@ -29,7 +29,26 @@ function readDay(value) {
 const NUMBER = (value) => (text(value) === "" ? null : Number(text(value)));
 
 // Reads and checks one sheet row. Returns { line } or { error }.
-function readLine(raw, { units, itemTypes, locations }) {
+// A row of the Bar sheet (raw.bar): bought by the bottle, so the item is named with its size, the
+// category is Bar and the unit PCS. Returns { row } in the Food sheet's shape, or { error }.
+function barRow(raw) {
+  const size = Number(text(raw.bottleSizeMl));
+  const bottles = Number(text(raw.quantity));
+  const name = text(raw.item);
+  if (name && !(size > 0)) return { error: "Bottle Size (ML) must be a number above 0" };
+  if (!Number.isInteger(bottles) || bottles <= 0) return { error: "Bottles must be a whole number above 0" };
+  if (!text(raw.subCategory)) return { error: "Sub Category is required" };
+  const sized = new RegExp(`\\b${size}\\s*ml$`, "i").test(name) ? name : `${name} ${size} ML`;
+  return { row: { ...raw, item: name && sized, category: "Bar", unit: "PCS", gstRate: 0 } };
+}
+
+function readLine(input, { units, itemTypes, locations }) {
+  let raw = input;
+  if (input.bar === true) {
+    const read = barRow(input);
+    if (read.error) return read;
+    raw = read.row;
+  }
   const party = text(raw.party);
   const invoiceNo = text(raw.invoiceNo);
   const invoiceDate = readDay(raw.invoiceDate);
@@ -83,7 +102,7 @@ function readLine(raw, { units, itemTypes, locations }) {
         pincode: text(raw.pincode),
         contactNumber: text(raw.contactNumber),
       },
-      item: { itemName, category: type || "", location: place, unit: measure, quantity, rate, discount, gstRate },
+      item: { itemName, category: type || "", subCategory: raw.bar === true ? text(raw.subCategory) : "", location: place, unit: measure, quantity, rate, discount, gstRate },
     },
   };
 }

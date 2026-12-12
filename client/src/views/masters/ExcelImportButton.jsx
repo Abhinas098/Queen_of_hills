@@ -43,7 +43,9 @@ export default function ExcelImportButton({
   onImported,
   variant = 'outlined',
   sx,
-  managePath
+  managePath,
+  sheetTypes,
+  previewRows
 }) {
   const { printConfig } = useAuth();
   const theme = useTheme();
@@ -53,6 +55,10 @@ export default function ExcelImportButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  // With `previewRows`, choosing a file only shows what it holds; Import saves these rows.
+  const [pending, setPending] = useState(null);
+  const [sheetType, setSheetType] = useState(sheetTypes?.[0]?.value || '');
+  const sheet = sheetTypes?.find((type) => type.value === sheetType) || { downloadDemo, readSheet };
   // Update and Delete / Trash exist only where `managePath` is given.
   const [mode, setMode] = useState('import');
   const [updateExisting, setUpdateExisting] = useState(false);
@@ -66,8 +72,24 @@ export default function ExcelImportButton({
     setOpen(false);
     setError('');
     setResult(null);
+    setPending(null);
     setMode('import');
     setUpdateExisting(false);
+  };
+
+  const confirmImport = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const data = await importRows(pending.rows, updateExisting);
+      setPending(null);
+      setResult(data);
+      if (data?.addedCount || data?.updatedCount) onImported?.();
+    } catch (e) {
+      setError(e?.message || 'Could not import the file');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleFile = async (event) => {
@@ -77,8 +99,13 @@ export default function ExcelImportButton({
     setBusy(true);
     setError('');
     setResult(null);
+    setPending(null);
     try {
-      const rows = await readSheet(await file.arrayBuffer());
+      const rows = await sheet.readSheet(await file.arrayBuffer());
+      if (previewRows) {
+        setPending({ rows, data: await previewRows(rows) });
+        return;
+      }
       const data = await importRows(rows, updateExisting);
       setResult(data);
       if (data?.addedCount || data?.updatedCount) onImported?.();
@@ -170,14 +197,39 @@ export default function ExcelImportButton({
                   />
                 )}
                 <Typography variant="body2" color="text.secondary">
-                  Download the demo sheet, fill it, then choose the file. The {noun} are added as soon as you choose it. {skipText}
+                  Download the demo sheet, fill it, then choose the file.{' '}
+                  {previewRows ? `You see a preview first; the ${noun} are added when you press Import.` : `The ${noun} are added as soon as you choose it.`}{' '}
+                  {skipText}
                 </Typography>
+                {sheetTypes && (
+                  <ToggleButtonGroup
+                    exclusive
+                    fullWidth
+                    size="small"
+                    value={sheetType}
+                    disabled={busy}
+                    onChange={(_, value) => {
+                      if (!value) return;
+                      setSheetType(value);
+                      setError('');
+                      setResult(null);
+                      setPending(null);
+                    }}
+                    sx={{ bgcolor: '#fff' }}
+                  >
+                    {sheetTypes.map((type) => (
+                      <ToggleButton key={type.value} value={type.value}>
+                        {type.label}
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                )}
                 {/* Side by side; they wrap on a very narrow screen. */}
                 <Stack direction="row" flexWrap="wrap" gap={1.5}>
                   <Button
                     variant="outlined"
                     startIcon={<FileDownloadRoundedIcon />}
-                    onClick={downloadDemo}
+                    onClick={sheet.downloadDemo}
                     sx={{ borderRadius: 2 }}
                   >
                     Download Demo Sheet
@@ -195,11 +247,50 @@ export default function ExcelImportButton({
                       '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' }
                     }}
                   >
-                    {busy ? 'Importing…' : 'Choose Excel File'}
+                    {busy ? 'Please wait…' : 'Choose Excel File'}
                   </Button>
                 </Stack>
 
                 {error && <Alert severity="error">{error}</Alert>}
+                {pending && (
+                  <Stack spacing={1}>
+                    <Alert severity="info">
+                      Preview only, nothing is saved yet. {pending.data.invoices.length} to add, {pending.data.skipped.length} skipped
+                      (already there), {pending.data.errors.length} with a mistake.
+                    </Alert>
+                    {pending.data.errors.map((item, index) => (
+                      <Typography key={`e${index}`} variant="body2" color="error.main">
+                        Row {item.row} — {item.name}: {item.reason}
+                      </Typography>
+                    ))}
+                    {pending.data.skipped.map((item, index) => (
+                      <Typography key={`s${index}`} variant="body2" color="text.secondary">
+                        Row {item.row} — {item.name}: {item.reason}
+                      </Typography>
+                    ))}
+                    {pending.data.invoices.map((invoice) => (
+                      <Box
+                        key={`${invoice.party}|${invoice.invoiceNo}`}
+                        sx={{ bgcolor: '#fff', border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 1.5 }}
+                      >
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>
+                          {invoice.party} / {invoice.invoiceNo} — ₹{invoice.grandTotal}
+                        </Typography>
+                        {invoice.lines.map((line, index) => (
+                          <Typography key={index} variant="caption" display="block" color="text.secondary">
+                            {line.name} · {[line.category, line.subCategory].filter(Boolean).join(' / ') || 'No category'} · {line.quantity}{' '}
+                            {line.unit} × ₹{line.rate} = ₹{line.total}
+                          </Typography>
+                        ))}
+                      </Box>
+                    ))}
+                    {(pending.data.warnings || []).map((item, index) => (
+                      <Typography key={`w${index}`} variant="body2" color="warning.main">
+                        {item.name}: {item.reason}
+                      </Typography>
+                    ))}
+                  </Stack>
+                )}
                 {result && (
                   <Stack spacing={1}>
                     <Alert severity={result.addedCount ? 'success' : 'info'}>
@@ -234,8 +325,18 @@ export default function ExcelImportButton({
         </DialogContent>
         <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, bgcolor: '#fff', borderTop: '1px solid', borderColor: 'divider' }}>
           <Button color="secondary" onClick={close} disabled={busy} sx={{ borderRadius: 2 }}>
-            Close
+            {pending ? 'Cancel' : 'Close'}
           </Button>
+          {pending && mode === 'import' && (
+            <Button
+              variant="contained"
+              onClick={confirmImport}
+              disabled={busy || !pending.data.invoices.length}
+              sx={{ borderRadius: 2, px: 3, color: '#fff', background: GRADIENT, '&.Mui-disabled': { background: 'rgba(0,0,0,0.12)' } }}
+            >
+              Import
+            </Button>
+          )}
         </DialogActions>
       </Dialog>
     </>
@@ -253,5 +354,7 @@ ExcelImportButton.propTypes = {
   onImported: PropTypes.func,
   variant: PropTypes.string,
   sx: PropTypes.object,
-  managePath: PropTypes.string
+  managePath: PropTypes.string,
+  sheetTypes: PropTypes.arrayOf(PropTypes.object),
+  previewRows: PropTypes.func
 };
